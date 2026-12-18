@@ -1603,7 +1603,7 @@ function bind(){
   // --- v17 Wolt home interactions ---
   var hs=document.getElementById('home-search');
   if(hs)hs.oninput=function(){homeQuery=hs.value;var pos=hs.selectionStart;render();var n=document.getElementById('home-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
-  document.querySelectorAll('[data-home-cat]').forEach(function(b){b.onclick=function(){homeCat=b.dataset.homeCat;render();var el=document.querySelector('[data-home-cat="'+homeCat+'"]');if(el)el.focus();};});
+  document.querySelectorAll('[data-home-cat]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();var y=window.scrollY||0;homeCat=b.dataset.homeCat;render();window.scrollTo(0,y);var el=document.querySelector('[data-home-cat="'+homeCat+'"]');if(el){try{el.focus({preventScroll:true});}catch(err){}}};});
   document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){openTool(b.dataset.tool);};});
   document.querySelectorAll('[data-pin]').forEach(function(b){b.onclick=function(e){e.stopPropagation();uiPrefs().pins=C.togglePin(uiPrefs().pins,b.dataset.pin);save(true);render();};});
   document.querySelectorAll('[data-open-sheet]').forEach(function(b){b.onclick=function(){
@@ -2148,26 +2148,24 @@ window.addEventListener('hashchange',render);
 (function(){
   var appEl=document.getElementById('app');
   if(!appEl||!appEl.addEventListener)return;
-  var sx=0,sy=0;
+  var sx=0,sy=0,suppressClickUntil=0,suppressX=0,suppressY=0;
+  // No tab-swipe: horizontal scrolling (chips/tool/promo rows) kept being read as a
+  // tab swipe and threw Razan from Home to Temps (2026-12-18). Tabs are tapped only.
   appEl.addEventListener('touchstart',function(e){
     if(e.touches&&e.touches[0]){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}
   },{passive:true});
   appEl.addEventListener('touchend',function(e){
     try{
-      if(location.hash.indexOf('menu=')>=0||setupMode||tab==='play')return;
-      var tg=e.target&&e.target.tagName;
-      if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
       var t0=e.changedTouches&&e.changedTouches[0];if(!t0)return;
       var dx=t0.clientX-sx,dy=t0.clientY-sy;
-      if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-      var order=TABS.map(function(x){return x[0];});
-      var i=order.indexOf(tab);if(i<0)return;
-      var rtl=document.documentElement.dir==='rtl';
-      var next=(dx<0)!==rtl?i+1:i-1;
-      if(next<0||next>=order.length)return;
-      tab=order[next];render();window.scrollTo(0,0);
+      // A horizontal drag (scrolling a chip/tool/promo row) must not fire a ghost
+      // click on release and open whatever is under the finger.
+      if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){suppressClickUntil=Date.now()+450;suppressX=t0.clientX;suppressY=t0.clientY;}
     }catch(err){}
   },{passive:true});
+  appEl.addEventListener('click',function(e){
+    if(Date.now()<suppressClickUntil&&Math.abs((e.clientX||0)-suppressX)<48&&Math.abs((e.clientY||0)-suppressY)<48){e.preventDefault();e.stopPropagation();}
+  },true);
 })();
 window.addEventListener('keydown',function(e){if(e.key==='Escape'&&(a11yOpen||sheetState)){a11yOpen=false;sheetState=null;render();}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
@@ -2177,7 +2175,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=17').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=18').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

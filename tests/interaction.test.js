@@ -330,5 +330,35 @@ d.querySelector('#topbar [data-lang="ar"]').click();
 check('v17 Arabic wolt home RTL labels', d.documentElement.dir==='rtl' && app().includes('متتبع الروتين المباشر') && app().includes('كرر مبارح'));
 d.querySelector('#topbar [data-lang="en"]').click();
 
+
+// --- v18 chip tap / horizontal touch must not swipe tabs (Razan bug 2026-12-18) ---
+clickTab('home');
+const touch=(el,type,x,y)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});
+  const pt={clientX:x,clientY:y};
+  if(type==='touchend')e.changedTouches=[pt];else e.touches=[pt];
+  el.dispatchEvent(e);};
+const dailyChip=()=>d.querySelector('[data-home-cat="daily"]');
+// Horizontal drag starting on the Daily safety chip (scrolling the chip row)
+touch(dailyChip(),'touchstart',300,200);
+touch(dailyChip(),'touchend',180,205); // dx=-120: would have swiped Home -> Temps
+check('v18 horizontal touch on chip does not change tab', !!d.querySelector('.wolt-hero') && !d.getElementById('log-form'));
+// Ghost click right after that drag is swallowed (chip not activated by release)
+dailyChip().dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:180,clientY:205}));
+check('v18 ghost click after chip drag suppressed', d.querySelectorAll('.cat-card').length===6);
+// Plain tap on chip filters in place, stays on Home
+dailyChip().click();
+check('v18 chip tap filters in place on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===1);
+d.querySelector('[data-home-cat="all"]').click();
+check('v18 All chip restores categories on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===6);
+// Horizontal drag on a promo/tool row button also cannot swipe
+const promo=d.querySelector('.promo');
+touch(promo,'touchstart',320,300); touch(promo,'touchend',190,305);
+check('v18 horizontal touch on promo row does not change tab', !!d.querySelector('.wolt-hero'));
+// Tab-swipe removed entirely: even a plain-area horizontal swipe stays on Home
+const hero=d.querySelector('.wolt-hero');
+touch(hero,'touchstart',320,400); touch(hero,'touchend',200,405);
+check('v18 plain-area swipe no longer switches tab', !!d.querySelector('.wolt-hero') && !d.getElementById('log-form'));
+clickTab('home');
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
