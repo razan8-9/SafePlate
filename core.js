@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var ALLERGENS = [
-    {id:'gluten', icon:'🌾', en:'Gluten', ar:'الغلوتين', he:'גלוטן'},
+    {id:'gluten', icon:'🌾', en:'Cereals containing gluten', ar:'الغلوتين', he:'גלוטן'},
     {id:'crustaceans', icon:'🦐', en:'Crustaceans', ar:'القشريات', he:'סרטנים'},
     {id:'eggs', icon:'🥚', en:'Eggs', ar:'البيض', he:'ביצים'},
     {id:'fish', icon:'🐟', en:'Fish', ar:'السمك', he:'דגים'},
@@ -13,16 +13,16 @@
     {id:'celery', icon:'🥬', en:'Celery', ar:'الكرفس', he:'סלרי'},
     {id:'mustard', icon:'🟡', en:'Mustard', ar:'الخردل', he:'חרדל'},
     {id:'sesame', icon:'⚪', en:'Sesame', ar:'السمسم', he:'שומשום'},
-    {id:'sulphites', icon:'🍷', en:'Sulphites', ar:'الكبريتيت', he:'סולפיטים'},
+    {id:'sulphites', icon:'🍷', en:'Sulphur dioxide / sulphites (>10 mg/kg or L)', ar:'الكبريتيت', he:'סולפיטים'},
     {id:'lupin', icon:'🌼', en:'Lupin', ar:'الترمس', he:'תורמוס'},
     {id:'molluscs', icon:'🦪', en:'Molluscs', ar:'الرخويات', he:'רכיכות'}
   ];
   var TEMP_RULES = {
-    fridge: {min:0, max:5, label:'Fridge 0–5°C'},
+    fridge: {min:0, max:4, label:'Fridge 0–4°C'},
     freezer: {min:-30, max:-18, label:'Freezer ≤ −18°C'},
-    hot: {min:60, max:100, label:'Hot holding ≥ 60°C'},
-    coldDisplay: {min:0, max:8, label:'Cold display 0–8°C'},
-    custom: {min:0, max:5, label:'Custom range'}
+    hot: {min:65, max:100, label:'Hot holding ≥ 65°C'},
+    coldDisplay: {min:0, max:4, label:'Cold display 0–4°C'},
+    custom: {min:0, max:4, label:'Custom range'}
   };
   var CHECKS = {
     opening: [
@@ -132,7 +132,7 @@
   function tempStats(logs, equipmentById) {
     var total=(logs||[]).length;
     var out=(logs||[]).filter(function(l){return !logOk(l, equipmentById);}).length;
-    return {total:total, outOfRange:out, inRange:total-out, compliance: total?Math.round((total-out)/total*100):100};
+    return {total:total, outOfRange:out, inRange:total-out, compliance: total?Math.round((total-out)/total*100):null};
   }
   function addDays(dateStr, days) {
     var d = new Date(dateStr + 'T12:00:00');
@@ -266,7 +266,7 @@
   var TIPS=[
     {en:'Cool cooked food fast: shallow trays, fridge within 2 hours.',ar:'برّد الطعام المطبوخ بسرعة: صواني ضحلة، إلى الثلاجة خلال ساعتين.',he:'קררו מזון מבושל מהר: מגשים רדודים, למקרר תוך שעתיים.'},
     {en:'Raw meat below ready-to-eat food — always. Drips carry bacteria down.',ar:'اللحم النيئ تحت الطعام الجاهز للأكل — دائمًا. القطرات تنقل البكتيريا لأسفل.',he:'בשר נא מתחת למזון מוכן לאכילה — תמיד. טפטופים מעבירים חיידקים למטה.'},
-    {en:'The danger zone is 5–60°C. Keep cold food cold and hot food hot.',ar:'منطقة الخطر ٥–٦٠°C. أبقِ البارد باردًا والساخن ساخنًا.',he:'אזור הסכנה הוא 5–60°C. שמרו קר קר וחם חם.'},
+    {en:'Keep cold food at 4°C or below and hot food at 65°C or above (Israel defaults — follow stricter local/product rules).',ar:'أبقِ البارد عند ٤°C أو أقل والساخن عند ٦٥°C أو أكثر (افتراضي إسرائيل — اتبع القواعد الأشد).',he:'שמרו מזון קר ב-4°C או פחות וחם ב-65°C או יותר (ברירת מחדל בישראל — פעלו לפי כללים מחמירים יותר).'},
     {en:'Label everything opened: name, date opened, use-by. Future you says thanks.',ar:'ضع ملصقًا على كل ما يُفتح: الاسم وتاريخ الفتح والانتهاء.',he:'תייגו כל דבר שנפתח: שם, תאריך פתיחה, תפוגה.'},
     {en:'Wash hands 20 seconds after touching money, phones or bins.',ar:'اغسل يديك ٢٠ ثانية بعد لمس النقود أو الهاتف أو السلال.',he:'שטפו ידיים 20 שניות אחרי נגיעה בכסף, טלפון או פח.'},
     {en:'First in, first out: new stock behind old stock, every delivery.',ar:'الأول يدخل يخرج أولًا: الجديد خلف القديم في كل توصيلة.',he:'ראשון נכנס ראשון יוצא: מלאי חדש מאחורי הישן בכל משלוח.'},
@@ -290,7 +290,7 @@
     {id:'quiz-whiz',icon:'🧠',en:'Quiz Whiz',ar:'عبقري الأسئلة',he:'אלוף החידון',hint:{en:'Win Temperature Quiz',ar:'افُز بمسابقة الحرارة',he:'נצחו בחידון הטמפרטורה'}},
     {id:'star-100',icon:'⭐',en:'100-Point Star',ar:'نجم ١٠٠ نقطة',he:'כוכב 100 נקודות',hint:{en:'Reach 100 points',ar:'اجمع ١٠٠ نقطة',he:'הגיעו ל-100 נקודות'}},
     {id:'menu-maker',icon:'📱',en:'Menu Maker',ar:'صانع القوائم',he:'יוצר תפריט',hint:{en:'Add 5 dishes',ar:'أضف ٥ أطباق',he:'הוסיפו 5 מנות'}},
-    {id:'inspector-pro',icon:'🕵️',en:'Inspector-Ready',ar:'جاهز للمفتش',he:'מוכן למבקר',hint:{en:'Win Mock Inspector',ar:'افُز ببروفة المفتش',he:'נצחו בביקורת המדומה'}},
+    {id:'inspector-pro',icon:'🕵️',en:'Records Ready',ar:'سجلات جاهزة',he:'רשומות מוכנות',hint:{en:'Win Mock Inspector',ar:'افُز ببروفة المفتش',he:'נצחו בביקורת המדומה'}},
     {id:'bacteria-buster',icon:'🦠',en:'Bacteria Buster',ar:'قاهر البكتيريا',he:'צייד חיידקים',hint:{en:'Finish a danger-zone clock session',ar:'أنهِ جلسة ساعة منطقة الخطر',he:'סיימו שעון אזור סכנה'}},
     {id:'guest-guardian',icon:'🚨',en:'Guest Guardian',ar:'حارس الزبائن',he:'שומר האורחים',hint:{en:'Check a guest allergy against a dish',ar:'افحص حساسية زبون مقابل طبق',he:'בדקו אלרגיית אורח מול מנה'}},
     {id:'fit-team',icon:'🤒',en:'Fit Team',ar:'فريق سليم',he:'צוות כשיר',hint:{en:'Log a staff fitness-to-work check',ar:'سجّل فحص لياقة طاقم للعمل',he:'רשמו בדיקת כשירות צוות'}},
@@ -345,8 +345,8 @@
   }
   var TEMP_QUIZ=[
     {type:'fridge',value:3.5},{type:'fridge',value:8},{type:'freezer',value:-20},{type:'freezer',value:-10},
-    {type:'hot',value:68},{type:'hot',value:45},{type:'coldDisplay',value:6},{type:'coldDisplay',value:12},
-    {type:'fridge',value:5},{type:'hot',value:60}
+    {type:'hot',value:68},{type:'hot',value:45},{type:'coldDisplay',value:3},{type:'coldDisplay',value:12},
+    {type:'fridge',value:4},{type:'hot',value:65}
   ];
   function tempQuizRound(seed){
     var r=rng(seed);var q=TEMP_QUIZ[Math.floor(r()*TEMP_QUIZ.length)];
@@ -413,7 +413,7 @@
     if (!alertOnly) {
       lines.push('🌡️ ' + (L.kpiTemps || 'Logged') + ': ' + d.equipmentLogged + '/' + d.equipmentTotal);
       lines.push('✅ ' + (L.kpiChecks || 'Checks') + ': ' + d.checks.overall.percent + '%');
-      lines.push('📊 ' + (L.kpiWeek || '7-day') + ': ' + d.weekCompliance + '%');
+      lines.push('📊 ' + (L.kpiWeek || '7-day') + ': ' + (d.weekCompliance===null?'—':d.weekCompliance + '%'));
       if (d.missingEquipment.length)
         lines.push('⏳ ' + (L.missingTemp || 'Not logged') + ': ' + d.missingEquipment.map(function(e){return e.name;}).join(', '));
       var exp = expiryAlerts(state.expiry, today);
@@ -487,7 +487,7 @@
     });
     return out;
   }
-  // Danger zone (5–60°C): educational model — bacteria roughly double every
+  // Danger zone (between cold/hot holding limits): educational model — bacteria roughly double every
   // 20 min; perishable food should not sit out over 2 hours (1h if very hot).
   function dangerZone(minutes) {
     var m = Math.max(0, Number(minutes) || 0);
@@ -531,10 +531,10 @@
       qs.push({kind:'expiryItem', options:shuffled([item.item.name, '—', (state.dishes[0] || {}).name || '—'], (seed || 1) + 19), correct:item.item.name});
     }
     var knowledge = [
-      {kind:'dangerZone', options:['5–60°C', '0–5°C', '60–100°C'], correct:'5–60°C'},
+      {kind:'dangerZone', options:['4–65°C', '0–4°C', '65–100°C'], correct:'4–65°C'},
       {kind:'handwash', options:['20', '5', '60'], correct:'20'},
       {kind:'reheat', options:['75°C', '50°C', '100°C'], correct:'75°C'},
-      {kind:'fridgeMax', options:['5°C', '8°C', '12°C'], correct:'5°C'},
+      {kind:'fridgeMax', options:['4°C', '8°C', '12°C'], correct:'4°C'},
       {kind:'outLimit', options:['2', '6', '12'], correct:'2'}
     ];
     var out = shuffled(qs, (seed || 1) + 23).slice(0, 5);
@@ -605,7 +605,7 @@
     var list = logs || [];
     var ok = list.filter(function(l){ return evaluateCooking(l.value).ok; }).length;
     return {total:list.length, ok:ok, below:list.length - ok,
-      compliance: list.length ? Math.round(ok / list.length * 100) : 100,
+      compliance: list.length ? Math.round(ok / list.length * 100) : null,
       open: list.filter(function(l){ return !evaluateCooking(l.value).ok && l.status !== 'resolved'; }).length};
   }
 

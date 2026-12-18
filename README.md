@@ -2,7 +2,7 @@
 
 **Live:** https://razan8-9.github.io/SafePlate/
 
-A professional, mobile-first, offline-friendly web app that replaces the paper pile in small cafés, bakeries and market stalls: a status dashboard, temperature logs with a corrective-action workflow, daily HACCP checklists, a dish → allergen matrix, a label designer, a weekly compliance report, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
+A mobile-first, offline-friendly web app that replaces the paper pile in small cafés, bakeries and market stalls: a status dashboard, temperature logs with a corrective-action workflow, daily HACCP checklists, a dish → allergen matrix, a label designer, a weekly compliance report, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
 
 Built by Razan Jaber, a software developer and microbiologist who spent 2021–2025 doing food-safety / HACCP work in a bio lab. This is the tool she wished the small places she inspected had.
 
@@ -27,7 +27,7 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
 - 🔍 **Find anything (v9)** — a 🔍 button in the top bar opens **All features**: every page, action, dish and fridge grouped with icons, searchable in Arabic, Hebrew or English (try `ملصقات`, `גיבוי`, `labels`). Tap a result and SafePlate jumps straight to that section and flashes it — no hunting through tabs.
 - ⚙️ **Settings page (v9)** — one clear ⚙️ page for language, business profile, staff, equipment, dark mode, sound, accessibility, backup export/import, demo/reset and About (Developed by Razan Jaber / رزان جبر / רזאן ג׳בר), instead of settings scattered inside More.
-- 🏷️ **Scan-to-Log QR stickers (v11)** — printable sticker sheet, one QR per fridge; staff scan and quick-log opens with that unit preselected (`?log=equipmentId` deep link). No typing, no wrong fridge.
+- 🏷️ **Scan-to-Log QR stickers (v11)** — printable sticker sheet, one QR per fridge; staff scan and quick-log opens with that unit preselected (`?log=equipmentId` deep link). Less typing, fewer wrong-fridge logs.
 - 💬 **WhatsApp shift handover (v11)** — one tap sends the owner a prefilled WhatsApp summary (logs, checks, open alerts with corrective actions, expiring items) or an alert-only message. No API, no account.
 - 🥜 **Ingredient→allergen auto-detect (v11)** — type ingredients in English, Arabic or Hebrew (tahini / طحينة / טחינה) against a ~200-item Levantine dictionary; Saffy suggests allergens, the owner taps to confirm — never auto-added.
 - 🦠 **Danger-zone bacteria clock (v11)** — food-out timer with multiplying cartoon bacteria (doubling ~every 20 min), warnings at 1h/2h, session saved to the logbook. Educational visual with disclaimer.
@@ -36,10 +36,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 
 ## Decisions & trade-offs
 
-- **No backend, on purpose.** A QR menu that needs a server dies when the subscription lapses. Encoding the menu in the URL means the printed QR works forever, for free, on GitHub Pages. Trade-off: very large menus make dense QR codes — fine for a café, wrong for a 200-dish chain.
+- **No backend, on purpose.** A QR menu that needs a server dies when the subscription lapses. Encoding the menu in the URL means no menu database or subscription is needed; the printed QR keeps working while the SafePlate page is hosted at that address. Trade-off: very large menus make dense QR codes — fine for a café, wrong for a 200-dish chain.
 - **Vanilla JS, no build step.** One `core.js` of pure functions (temperature rules, dashboard/weekly stats, allergen filtering, menu encoding) shared by the browser app and the Node test suite. The only bundled dependency is the MIT-licensed `qrcode-generator` (`qr.js`) so QR codes work offline with no CDN.
 - **Records live on the phone** (localStorage). Private and offline in a kitchen with bad signal. Trade-off: no multi-device sync — JSON backup/import is the escape hatch, and a sync backend is the obvious paid tier.
-- **Honest scope.** SafePlate supports HACCP-style record-keeping. It is **not** certification, inspection, or legal advice, and says so in the app in all three languages. Allergen data is only as good as what the business enters.
+- **Honest scope.** SafePlate supports HACCP-style record-keeping. It is **not** certification, inspection, medical or legal advice, and says so in the app in all three languages. Allergen data is only as good as what the business enters. Default temperature targets are Israel-oriented (fridge/cold display 0–4°C, freezer ≤−18°C, hot holding ≥65°C, cooking/reheating ≥75°C); product labels and the business license may be stricter and always win. The allergen list is the EU 14 — in Israel, broad beans (fava, G6PD sensitivity) should also be checked separately.
+- **Privacy.** No account, analytics or tracking code. Records stay in localStorage on the device; data leaves only when the user shares/exports it (WhatsApp, QR menu link, backup file). The web host can see normal page requests.
+- **AI disclosure.** SafePlate was built with AI assistance and reviewed/tested by Razan Jaber. Ask Saffy is not an AI model — it is offline keyword matching over the business's own records.
 
 ## Tests
 

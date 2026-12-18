@@ -256,7 +256,7 @@ d.querySelector('#topbar [data-goto="ask"]').click();
 check('v14 ask saffy chat + chips', !!d.getElementById('ask-input') && d.querySelectorAll('[data-ask-chip]').length>=5);
 d.getElementById('ask-input').value='Is the fridge at 7 degrees OK?';
 d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
-check('v14 ask fridge temp answer + action', app().includes('OUTSIDE the fridge range') && !!d.querySelector('[data-ask-go]'));
+check('v14 ask fridge temp answer + action', app().includes('OUTSIDE the default fridge range') && !!d.querySelector('[data-ask-go]'));
 d.getElementById('ask-input').value='what is expiring?';
 d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
 check('v14 ask expiry answer from records', app().includes('Cream cheese') || app().includes('Expiring soon'));
