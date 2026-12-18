@@ -125,8 +125,35 @@ function migrate(old){
   s.checks=old.checks||{};
   return s;
 }
+
+function normalize(s){
+  var base=sample();
+  if(!s||typeof s!=='object')return base;
+  s.version=2;
+  if(s.mode!=='demo'&&s.mode!=='business')s.mode='demo';
+  if(['en','ar','he'].indexOf(s.lang)<0)s.lang='en';
+  if(!s.profile||typeof s.profile!=='object')s.profile=base.profile;
+  ['name','address','phone','owner','logoText'].forEach(function(k){if(typeof s.profile[k]!=='string')s.profile[k]='';});
+  if(!Array.isArray(s.equipment)||!s.equipment.length)s.equipment=base.equipment;
+  s.equipment=s.equipment.filter(function(e){return e&&typeof e==='object';}).map(function(e,i){
+    return{id:e.id||('eq-'+i),name:String(e.name||'Unit'),type:e.type||'fridge',
+      min:isFinite(e.min)?Number(e.min):0,max:isFinite(e.max)?Number(e.max):5,
+      location:String(e.location||''),active:e.active!==false};});
+  if(!Array.isArray(s.staff))s.staff=[];
+  s.staff=s.staff.filter(function(x){return typeof x==='string';});
+  if(!Array.isArray(s.temps))s.temps=[];
+  s.temps=s.temps.filter(function(l){return l&&typeof l==='object'&&l.date;});
+  if(!s.checks||typeof s.checks!=='object'||Array.isArray(s.checks))s.checks={};
+  if(!Array.isArray(s.dishes))s.dishes=[];
+  s.dishes=s.dishes.filter(function(d){return d&&typeof d==='object';}).map(function(d){
+    return{id:d.id||uid(),name:String(d.name||''),price:d.price||'',desc:String(d.desc||''),allergens:C.validAllergens(d.allergens)};});
+  if(!s.settings||typeof s.settings!=='object')s.settings={backupEveryDays:7,lastBackup:null};
+  if(!isFinite(s.settings.backupEveryDays))s.settings.backupEveryDays=7;
+  if(s.settings.lastBackup!==null&&typeof s.settings.lastBackup!=='string')s.settings.lastBackup=null;
+  return s;
+}
 var state;
-try{state=migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1')));}catch(e){state=sample();}
+try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1'))));}catch(e){state=sample();}
 var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:''}, currentStaff='', setupMode=false;
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–5°C'};
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
@@ -440,7 +467,7 @@ function bind(){
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='safeplate-backup-'+todayStr()+'.json';a.click();render();};
   var imp=document.getElementById('import');
   if(imp)imp.onchange=function(){var f=imp.files[0];if(!f)return;f.text().then(function(txt){
-    try{var obj=JSON.parse(txt);state=migrate(obj);save();render();}catch(e){toast('Invalid JSON');}});};
+    try{var obj=JSON.parse(txt);state=normalize(migrate(obj));save();render();}catch(e){toast('Invalid JSON');}});};
   var sp=document.getElementById('save-profile');
   if(sp)sp.onclick=function(){readProfile('p');save();render();};
   function readEquipment(){
@@ -467,6 +494,14 @@ function bind(){
   if(can)can.onclick=function(){var lang=state.lang;state=sample();state.lang=lang;setupMode=false;save(true);tab='home';render();};
 }
 function render(){
+  try{renderInner();window.__spBooted=true;var f=document.getElementById('boot-fallback');if(f)f.hidden=true;}
+  catch(e){
+    if(!render._retried){render._retried=true;var lang=state&&state.lang;state=sample();if(lang)state.lang=lang;try{renderInner();window.__spBooted=true;return;}catch(e2){}}
+    var app=document.getElementById('app');
+    if(app)app.innerHTML='<section class="card"><h1>🍽️ SafePlate</h1><p>Something went wrong loading your records. Your saved data is still on this phone.</p><p><button class="btn" onclick="location.replace(location.pathname+\'?fresh=\'+Date.now())">Reload SafePlate</button></p></section>';
+  }
+}
+function renderInner(){
   document.documentElement.lang=state.lang;
   document.documentElement.dir=(state.lang==='en')?'ltr':'rtl';
   var hash=location.hash.match(/menu=([A-Za-z0-9_-]+)/);
@@ -479,6 +514,14 @@ function render(){
   bind();
 }
 window.addEventListener('hashchange',render);
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController)return;
+    try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js?v=3').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+}
 render();
 })();
