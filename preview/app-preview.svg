@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="1200" height="780" fill="#eef4f0"/>
+<rect width="1200" height="110" fill="#14532d"/>
+<text x="48" y="58" font-size="40" font-weight="800" fill="#ffffff">SafePlate</text>
+<text x="48" y="90" font-size="17" fill="#bbf7d0">HACCP + allergen kit for small food sellers</text>
+<rect x="918" y="34" width="234" height="34" rx="17" fill="#dcfce7"/>
+<text x="1035" y="56" font-size="14" text-anchor="middle" fill="#166534">App preview · sample data</text>
+<g>
+<rect x="48" y="140" width="352" height="150" rx="16" fill="#ffffff" stroke="#d7e3da"/>
+<text x="72" y="180" font-size="16" fill="#5b6b60">Temps logged today</text>
+<text x="72" y="232" font-size="48" font-weight="800" fill="#14532d">6/7</text>
+<rect x="424" y="140" width="352" height="150" rx="16" fill="#ffffff" stroke="#d7e3da"/>
+<text x="448" y="180" font-size="16" fill="#5b6b60">Checklist</text>
+<text x="448" y="232" font-size="48" font-weight="800" fill="#14532d">82%</text>
+<rect x="800" y="140" width="352" height="150" rx="16" fill="#fff7ed" stroke="#fed7aa"/>
+<text x="824" y="180" font-size="16" fill="#9a3412">Open alerts</text>
+<text x="824" y="232" font-size="48" font-weight="800" fill="#c2410c">1</text>
+</g>
+<g font-size="16" fill="#26332a">
+<rect x="48" y="320" width="704" height="400" rx="16" fill="#ffffff" stroke="#d7e3da"/>
+<text x="72" y="362" font-size="20" font-weight="700">Equipment</text>
+<text x="72" y="412">🧊 Fridge 1</text><text x="520" y="412" font-weight="700" fill="#166534">3.4°C ✓</text>
+<text x="72" y="462">❄️ Freezer</text><text x="520" y="462" font-weight="700" fill="#166534">−19.2°C ✓</text>
+<text x="72" y="512">🔥 Hot holding</text><text x="520" y="512" font-weight="700" fill="#166534">64°C ✓</text>
+<text x="72" y="562">🥗 Cold display</text><text x="520" y="562" font-weight="700" fill="#c2410c">9.1°C ⚠ out of range</text>
+<text x="72" y="612" fill="#5b6b60">Corrective action: moved salads to Fridge 1 · RJ</text>
+<text x="72" y="672" fill="#5b6b60">7-day compliance</text>
+<rect x="72" y="686" width="560" height="16" rx="8" fill="#e5e7eb"/><rect x="72" y="686" width="515" height="16" rx="8" fill="#22c55e"/>
+</g>
+<g>
+<rect x="776" y="320" width="376" height="400" rx="16" fill="#ffffff" stroke="#d7e3da"/>
+<text x="800" y="362" font-size="20" font-weight="700" fill="#26332a">Allergen menu</text>
+<text x="800" y="412" font-size="16" fill="#26332a">Hummus plate</text>
+<text x="800" y="440" font-size="14" fill="#5b6b60">Sesame · Gluten</text>
+<text x="800" y="492" font-size="16" fill="#26332a">Shakshuka</text>
+<text x="800" y="520" font-size="14" fill="#5b6b60">Egg</text>
+<text x="800" y="572" font-size="16" fill="#26332a">Cheese burekas</text>
+<text x="800" y="600" font-size="14" fill="#5b6b60">Milk · Gluten · Egg</text>
+<rect x="800" y="632" width="64" height="64" fill="#14532d"/><rect x="812" y="644" width="16" height="16" fill="#fff"/><rect x="836" y="668" width="16" height="16" fill="#fff"/>
+<text x="880" y="660" font-size="14" fill="#5b6b60">QR menu for</text>
+<text x="880" y="682" font-size="14" fill="#5b6b60">customers</text>
+</g>
+</svg>
