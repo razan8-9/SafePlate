@@ -144,5 +144,24 @@ fsearch('بكتيريا');
 check('v11 finder finds danger clock', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🦠')));
 fsearch('inspector');
 check('v11 finder finds mock inspector', d.querySelectorAll('[data-find]').length>=1);
+
+// --- v12 help/guide (Arabic UI here) ---
+check('v12 topbar help button present', !!d.querySelector('#topbar [data-goto="guide"]'));
+d.querySelector('#topbar [data-goto="guide"]').click();
+check('v12 guide arabic: title+routine+faq+credit', app().includes('كيف يعمل SafePlate') && app().includes('روتينك اليومي') && d.querySelectorAll('[data-guide-step]').length===6 && d.querySelectorAll('.guide-faq').length===6 && app().includes('رزان جبر'));
+const gs=d.querySelector('[data-guide-step="0"]'); gs.checked=true; gs.dispatchEvent(new w.Event('change'));
+check('v12 guide routine tick updates progress', app().includes('1/6'));
+d.querySelector('[data-guide-go="temps:log-form"]').click();
+check('v12 guide jump opens temps log form', !!d.getElementById('log-form'));
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('مساعدة');
+check('v12 finder finds help guide', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('❓')));
+d.querySelector('#topbar [data-goto="settings"]').click();
+check('v12 settings has help button', !!d.querySelector('[data-goto="guide"]'));
+d.querySelector('#topbar [data-lang="he"]').click();
+d.querySelector('#topbar [data-goto="guide"]').click();
+check('v12 guide hebrew + credit', app().includes('איך SafePlate עובד') && app().includes('רזאן ג׳בר'));
+d.querySelector('#topbar [data-lang="en"]').click();
+check('v12 guide english', app().includes('How SafePlate works') && app().includes('Developed by Razan Jaber'));
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

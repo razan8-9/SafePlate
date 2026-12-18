@@ -302,9 +302,9 @@ function langsHtml(){
 }
 function creditHtml(){return '<p class="credit">🍽️ '+esc(t().credit)+'</p>';}
 function renderChrome(customer){
-  var tools=customer?'':'<div class="row" style="gap:6px"><button class="icon-btn" data-goto="finder" aria-label="'+esc(t().finderBtn)+'" title="'+esc(t().finder)+'">🔍</button><button class="icon-btn" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'" title="'+esc(t().settings)+'">⚙️</button></div>';
+  var tools=customer?'':'<div class="row" style="gap:6px"><button class="icon-btn" data-goto="finder" aria-label="'+esc(t().finderBtn)+'" title="'+esc(t().finder)+'">🔍</button><button class="icon-btn" data-goto="guide" aria-label="'+esc(g().helpBtn)+'" title="'+esc(g().help)+'">❓</button><button class="icon-btn" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'" title="'+esc(t().settings)+'">⚙️</button></div>';
   document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+
-    (customer?'':'<button data-goto="finder" class="'+(tab==='finder'?'active':'')+'"><span class="ic">🔍</span>'+t().allFeatures+'</button><button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
+    (customer?'':'<button data-goto="finder" class="'+(tab==='finder'?'active':'')+'"><span class="ic">🔍</span>'+t().allFeatures+'</button><button data-goto="guide" class="'+(tab==='guide'?'active':'')+'"><span class="ic">❓</span>'+g().help+'</button><button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
     '</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
   document.getElementById('topbar').innerHTML=brandHtml()+'<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'+tools+langsHtml()+'</div>';
   var tabs=document.getElementById('tabs');
@@ -614,7 +614,7 @@ function viewHome(){
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
   html+='<section class="card hero" id="sec-home"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
-    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button></p>'+
+    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button><button class="btn secondary" data-goto="guide">❓ '+g().help+'</button></p>'+
     '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
   html+='<div class="kpis">'+
     '<div class="kpi '+(d.missingEquipment.length?'warn':'good')+'"><div class="n">'+d.equipmentLogged+'/'+d.equipmentTotal+'</div><div class="l">'+t().kpiTemps+'</div></div>'+
@@ -816,6 +816,7 @@ function viewMore(){
 function hubCardsHtml(){
   return '<div class="hub-grid no-print">'+
   '<button class="hub-card" data-goto="finder"><span>🔍</span><b>'+t().allFeatures+'</b><small>'+t().finderSub+'</small></button>'+
+  '<button class="hub-card" data-goto="guide"><span>❓</span><b>'+g().help+'</b><small>'+g().title+' · '+g().routineTitle+' · '+g().faqTitle+'</small></button>'+
   '<button class="hub-card" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+t().profile+' · '+t().equipment+' · '+t().language+' · '+t().dark+'</small></button></div>';
 }
 function viewSettings(){
@@ -827,7 +828,7 @@ function viewSettings(){
   '<button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
   '<button class="btn secondary" id="sound-toggle" aria-pressed="'+!!state.settings.sound+'">🔊 '+t().sound+': '+(state.settings.sound?'✓ ON':'○ OFF')+'</button>'+
   '<button class="btn secondary" id="a11y-open">♿ '+t().openA11y+'</button>'+
-  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button></p></section>'+
+   '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button>'+'<button class="btn secondary" data-goto="guide">❓ '+g().help+'</button></p></section>'+
   '<section class="card no-print" id="sec-backup"><h2>💾 '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
   '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
   '<p class="row"><button class="btn" id="download">⬇️ '+t().download+'</button><button class="btn secondary" data-goto="more">🖨️ '+t().printPack+'</button></p>'+
@@ -946,6 +947,78 @@ function inspectorQuestionHtml(g){
   (g.answered?'<p><button class="btn" id="game-next">'+(g.round>=4?t().finishGame:t().nextRound)+' →</button></p>':'')+
   '</section>';
 }
+
+// ---- v12 Help / Guide: explain the app, daily routine, FAQ (trilingual) ----
+var GUIDE={
+en:{help:'Help & guide',helpBtn:'Open help and guide',title:'How SafePlate works',sub:'SafePlate is your phone HACCP notebook: temperatures, daily checks, allergens, labels and a customer QR menu — offline, no account, in Arabic, Hebrew and English.',
+whoTitle:'Who is it for?',who:'Small cafés, bakeries, home caterers and food stalls that need tidy food-safety records without paper or expensive software. Start in Demo to explore, then tap “Start my business” and enter your real fridges, dishes and staff initials.',
+routineTitle:'Your daily routine',routineSub:'Tick each step here, or tap “Open” to jump straight to it.',open:'Open',routineDone:'Routine complete — great shift! 🎉',
+routine:[['🌅 Morning temperatures','temps','log-form','Log every fridge, freezer and hot unit. Scan its QR sticker if you printed one. Out of range? Choose the corrective action you took.'],
+['✅ Opening checks','checks','sec-checks-opening','Hands washed, surfaces clean, food stored correctly, dates checked. Tick with your initials.'],
+['🥛 Expiry check','more','sec-expiry','Use or discard anything expired or “use today”. Add newly opened ingredients.'],
+['🍽️ Dishes & allergens','dishes','sec-dishes','Keep dishes and ingredients updated. Saffy suggests allergens — you always confirm.'],
+['📱 Customer QR menu','menu','sec-qr','Print the table tent or share the link. Customers filter dishes by allergen themselves.'],
+['🌙 Closing + handover','home','sec-handover','Finish closing checks, resolve alerts, then send the WhatsApp handover to the owner.']],
+tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps','Log temperatures, see gauges/history, print scan-to-log QR stickers.'],['✅ Checks','Opening, cleaning and closing HACCP checklists with staff initials and time.'],['🍽️ Dishes','Allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Business profile, equipment, language, accessibility, backup and demo/reset.']],
+faqTitle:'Questions',faq:[['Is SafePlate a certificate?','No. It helps you keep HACCP-style records. Always follow Ministry of Health / municipal rules and verify every allergen.'],
+['Where is my data?','On this phone only (localStorage). Export a JSON backup regularly from Settings so a lost phone does not lose records.'],
+['Does it work offline?','Yes, after the first load. Records, games and the QR menu work without internet.'],
+['How do I install it like an app?','iPhone Safari: Share → Add to Home Screen. Android Chrome: ⋮ menu → Install app / Add to Home screen.'],
+['Demo or my business?','Demo is fictional sample data for exploring. “Start my business” clears it and sets up your real records.'],
+['A temperature is out of range — now what?','Act first (move food, adjust, call technician or discard), choose that corrective action in SafePlate, then mark the alert resolved when safe.']],
+installTitle:'Install on your phone',install:'iPhone: open in Safari → Share → Add to Home Screen. Android: Chrome ⋮ → Install app. The SafePlate icon then opens full-screen, like a real app.'},
+ar:{help:'مساعدة ودليل',helpBtn:'فتح المساعدة والدليل',title:'كيف يعمل SafePlate',sub:'SafePlate دفتر HACCP على هاتفك: حرارة، فحوصات يومية، حساسية، ملصقات وقائمة QR للزبائن — دون إنترنت، بدون حساب، بالعربية والعبرية والإنجليزية.',
+whoTitle:'لمن هذا التطبيق؟',who:'للكافيهات والمخابز الصغيرة وطبّاخي البيت وأكشاك الطعام الذين يحتاجون سجلات سلامة غذاء مرتبة بدون ورق أو برامج غالية. ابدأ بالوضع التجريبي للاستكشاف، ثم اضغط «ابدأ عملي» وأدخل ثلاجاتك وأطباقك وأحرف طاقمك الحقيقية.',
+routineTitle:'روتينك اليومي',routineSub:'علّم كل خطوة هنا، أو اضغط «افتح» للانتقال إليها مباشرة.',open:'افتح',routineDone:'اكتمل الروتين — وردية رائعة! 🎉',
+routine:[['🌅 حرارة الصباح','temps','log-form','سجّل كل ثلاجة ومجمد ووحدة ساخنة. امسح ملصق QR إن طبعته. خارج النطاق؟ اختر الإجراء التصحيحي الذي اتخذته.'],
+['✅ فحوصات الافتتاح','checks','sec-checks-opening','غسل اليدين، أسطح نظيفة، تخزين صحيح وتواريخ مفحوصة. علّم بأحرفك.'],
+['🥛 فحص الانتهاء','more','sec-expiry','استخدم أو تخلص من المنتهي أو «استخدم اليوم». أضف المكونات المفتوحة حديثًا.'],
+['🍽️ الأطباق والحساسية','dishes','sec-dishes','حدّث الأطباق والمكونات. صافي يقترح مسببات الحساسية — وأنت تؤكد دائمًا.'],
+['📱 قائمة QR للزبائن','menu','sec-qr','اطبع بطاقة الطاولة أو شارك الرابط. الزبائن يفلترون الأطباق حسب الحساسية بأنفسهم.'],
+['🌙 الإغلاق والتسليم','home','sec-handover','أنهِ فحوصات الإغلاق وحلّ التنبيهات، ثم أرسل تسليم واتساب للمالك.']],
+tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة','تسجيل الحرارة، مقاييس وسجل، وطباعة ملصقات QR للتسجيل بالمسح.'],['✅ الفحوصات','قوائم HACCP للافتتاح والتنظيف والإغلاق مع أحرف الموظف والوقت.'],['🍽️ الأطباق','جدول الحساسية، كشف تلقائي من المكونات وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','ملف المحل، المعدات، اللغة، إمكانية الوصول، النسخ الاحتياطي والتجريبي.']],
+faqTitle:'أسئلة',faq:[['هل SafePlate شهادة؟','لا. يساعدك على حفظ سجلات بأسلوب HACCP. اتبع دائمًا قواعد وزارة الصحة والبلدية وتحقق من كل مسبب حساسية.'],
+['أين بياناتي؟','على هذا الهاتف فقط. صدّر نسخة JSON احتياطية بانتظام من الإعدادات حتى لا تضيع السجلات مع الهاتف.'],
+['هل يعمل دون إنترنت؟','نعم، بعد أول تحميل. السجلات والألعاب وقائمة QR تعمل بدون إنترنت.'],
+['كيف أثبته مثل تطبيق؟','آيفون Safari: مشاركة ← إضافة إلى الشاشة الرئيسية. أندرويد Chrome: قائمة ⋮ ← تثبيت التطبيق.'],
+['تجريبي أم عملي؟','التجريبي بيانات خيالية للاستكشاف. «ابدأ عملي» يمسحها ويجهز سجلاتك الحقيقية.'],
+['الحرارة خارج النطاق — ماذا الآن؟','تصرّف أولًا (انقل الطعام، اضبط، اتصل بالفني أو تخلص)، اختر ذلك الإجراء في SafePlate، ثم حدّد التنبيه كمحلول عند الأمان.']],
+installTitle:'التثبيت على هاتفك',install:'آيفون: افتح في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية. أندرويد: Chrome ⋮ ← تثبيت التطبيق. أيقونة SafePlate تفتح بعدها بملء الشاشة مثل تطبيق حقيقي.'},
+he:{help:'עזרה ומדריך',helpBtn:'פתיחת עזרה ומדריך',title:'איך SafePlate עובד',sub:'SafePlate הוא מחברת ה-HACCP בטלפון: טמפרטורות, בדיקות יומיות, אלרגנים, תוויות ותפריט QR ללקוחות — אופליין, בלי חשבון, בערבית, עברית ואנגלית.',
+whoTitle:'למי זה מתאים?',who:'לבתי קפה ומאפיות קטנים, מבשלים ביתיים ודוכני מזון שצריכים רשומות בטיחות מזון מסודרות בלי נייר או תוכנה יקרה. התחילו בדמו כדי לחקור, ואז לחצו «התחלת העסק שלי» והזינו מקררים, מנות וראשי תיבות אמיתיים.',
+routineTitle:'השגרה היומית',routineSub:'סמנו כל שלב כאן, או לחצו «פתיחה» כדי לקפוץ ישר אליו.',open:'פתיחה',routineDone:'השגרה הושלמה — משמרת מעולה! 🎉',
+routine:[['🌅 טמפרטורות בוקר','temps','log-form','רשמו כל מקרר, מקפיא ויחידה חמה. סרקו מדבקת QR אם הדפסתם. מחוץ לתחום? בחרו את הפעולה המתקנת שבוצעה.'],
+['✅ בדיקות פתיחה','checks','sec-checks-opening','ידיים שטופות, משטחים נקיים, אחסון נכון ותאריכים בדוקים. סמנו בראשי התיבות.'],
+['🥛 בדיקת תפוגה','more','sec-expiry','השתמשו או זרקו כל מה שפג או «לשימוש היום». הוסיפו מרכיבים שנפתחו.'],
+['🍽️ מנות ואלרגנים','dishes','sec-dishes','עדכנו מנות ומרכיבים. סאפי מציע אלרגנים — אתם תמיד מאשרים.'],
+['📱 תפריט QR ללקוחות','menu','sec-qr','הדפיסו מעמד שולחן או שתפו קישור. הלקוחות מסננים מנות לפי אלרגיה בעצמם.'],
+['🌙 סגירה ומסירה','home','sec-handover','סיימו בדיקות סגירה, טפלו בחריגות, ושלחו מסירת וואטסאפ לבעלים.']],
+tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות','רישום טמפרטורות, מדדים והיסטוריה, הדפסת מדבקות QR לסריקה.'],['✅ בדיקות','רשימות HACCP לפתיחה, ניקיון וסגירה עם ראשי תיבות ושעה.'],['🍽️ מנות','מטריצת אלרגנים, זיהוי אוטומטי ממרכיבים ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','פרופיל עסק, ציוד, שפה, נגישות, גיבוי ודמו/איפוס.']],
+faqTitle:'שאלות',faq:[['האם SafePlate הוא הסמכה?','לא. הוא עוזר לשמור רשומות בסגנון HACCP. פעלו תמיד לפי כללי משרד הבריאות והרשות ואמתו כל אלרגן.'],
+['איפה הנתונים שלי?','בטלפון זה בלבד. ייצאו גיבוי JSON באופן קבוע מההגדרות כדי שטלפון אבוד לא ימחק רשומות.'],
+['האם זה עובד אופליין?','כן, אחרי הטעינה הראשונה. רשומות, משחקים ותפריט QR עובדים בלי אינטרנט.'],
+['איך מתקינים כמו אפליקציה?','אייפון Safari: שיתוף ← הוספה למסך הבית. אנדרואיד Chrome: תפריט ⋮ ← התקנת אפליקציה.'],
+['דמו או העסק שלי?','הדמו הוא נתונים דמיוניים לחקירה. «התחלת העסק שלי» מוחק אותם ומגדיר רשומות אמיתיות.'],
+['טמפרטורה מחוץ לתחום — מה עכשיו?','פעלו קודם (העבירו מזון, כווננו, קראו לטכנאי או זרקו), בחרו את הפעולה ב-SafePlate, וסמנו חריגה כטופלה כשבטוח.']],
+installTitle:'התקנה בטלפון',install:'אייפון: פתחו ב-Safari ← שיתוף ← הוספה למסך הבית. אנדרואיד: Chrome ⋮ ← התקנת אפליקציה. סמל SafePlate ייפתח במסך מלא, כמו אפליקציה אמיתית.'}};
+function g(){return GUIDE[state.lang]||GUIDE.en;}
+var guideDone={};
+function viewGuide(){
+  var G=g();
+  var doneCount=G.routine.filter(function(r,i){return guideDone[i];}).length;
+  return '<section class="card hero" id="sec-guide"><h1>❓ '+G.title+'</h1><p class="muted">'+G.sub+'</p>'+
+  '<p class="row"><button class="btn" data-guide-go="temps:log-form">🌡️ '+G.routine[0][0]+'</button><button class="btn secondary" data-goto="finder">🔍 '+t().allFeatures+'</button></p></section>'+
+  '<section class="card"><h2>👋 '+G.whoTitle+'</h2><p>'+G.who+'</p></section>'+
+  '<section class="card" id="sec-guide-routine"><h2>🗓️ '+G.routineTitle+' · '+doneCount+'/'+G.routine.length+'</h2><p class="muted">'+G.routineSub+'</p>'+
+  '<div class="progress"><i style="width:'+Math.round(doneCount/G.routine.length*100)+'%"></i></div>'+
+  G.routine.map(function(r,i){return '<div class="guide-step'+(guideDone[i]?' done':'')+'"><label class="check guide-check"><input type="checkbox" data-guide-step="'+i+'" '+(guideDone[i]?'checked':'')+'><span><b>'+r[0]+'</b><br><span class="muted">'+r[3]+'</span></span></label><button class="btn secondary small" data-guide-go="'+r[1]+':'+r[2]+'">'+G.open+' ›</button></div>';}).join('')+
+  (doneCount===G.routine.length?'<p class="ok">✓ '+G.routineDone+'</p>':'')+'</section>'+
+  '<section class="card"><h2>🧭 '+G.tabsTitle+'</h2><div class="guide-tabs">'+G.tabs.map(function(x){return '<div class="guide-tab"><b>'+x[0]+'</b><span class="muted">'+x[1]+'</span></div>';}).join('')+'</div></section>'+
+  '<section class="card"><h2>📲 '+G.installTitle+'</h2><p>'+G.install+'</p></section>'+
+  '<section class="card"><h2>💬 '+G.faqTitle+'</h2>'+G.faq.map(function(x){return '<details class="guide-faq"><summary>'+x[0]+'</summary><p class="muted">'+x[1]+'</p></details>';}).join('')+'</section>'+
+  '<section class="card"><h2>🍽️ '+t().about+'</h2>'+creditHtml()+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
+}
+
 // ---- Global finder: every feature/page/action/dish/fridge, one search ----
 function catalog(){
   var L=t();
@@ -996,6 +1069,7 @@ function catalog(){
    e('🦠',L.danger,'grpDaily','home','sec-danger','danger zone bacteria clock food out timer منطقة خطر بكتيريا ساعة مؤقت אזור סכנה חיידקים שעון'),
    e('🕵️',L.inspector,'grpFun','play',null,'mock inspector rehearsal quiz records مفتش بروفة اختبار سجلات מבקר ביקורת מדומה חידון',{game:'inspector'}),
    e('🥜',L.ingredients,'grpFood','dishes','sec-dishes','ingredients allergen auto detect tahini مكونات كشف حساسية طحينة מרכיבים זיהוי אלרגנים טחינה'),
+   e('❓',g().help,'grpSettings','guide','sec-guide','help guide how to use instructions routine faq install مساعدة دليل كيف أستخدم روتين أسئلة تثبيت עזרה מדריך איך משתמשים שגרה שאלות התקנה'),
    e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
   ];
   state.dishes.forEach(function(d){
@@ -1067,6 +1141,8 @@ function bind(){
   document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){state.lang=b.dataset.lang;save(true);render();};});
   document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;setupMode=false;render();window.scrollTo(0,0);};});
   document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){tab=b.dataset.goto;setupMode=false;if(tab==='finder')focusFinder=true;render();window.scrollTo(0,0);};});
+  document.querySelectorAll('[data-guide-go]').forEach(function(b){b.onclick=function(){var p=b.dataset.guideGo.split(':');tab=p[0];setupMode=false;pendingAnchor=p[1]||null;render();};});
+  document.querySelectorAll('[data-guide-step]').forEach(function(cb){cb.onchange=function(){guideDone[cb.dataset.guideStep]=cb.checked;render();var el=document.getElementById('sec-guide-routine');try{if(el)el.scrollIntoView();}catch(e){}};});
   var sm=document.getElementById('start-mine');
   if(sm)sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};
   document.querySelectorAll('[data-resolve]').forEach(function(b){b.onclick=function(){
@@ -1406,7 +1482,7 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():viewMore())+tourHtml()+a11yHtml();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():viewMore())+tourHtml()+a11yHtml();
   if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
   bind();celebrateProgress();
   if(pendingEq){var sel=document.getElementById('t-eq');if(sel)sel.value=pendingEq;pendingEq='';}
@@ -1447,7 +1523,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=11').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=12').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

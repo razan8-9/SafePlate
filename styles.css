@@ -269,3 +269,19 @@ body.dark .badge-cell.earned{background:linear-gradient(160deg,#33270d,#3a2c10);
 @keyframes bugwiggle{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-6px) rotate(8deg)}}
 .pill.suggest{min-height:44px}
 @media print{.sticker{break-inside:avoid}#sec-handover,#sec-danger{display:none!important}}
+
+/* v12 guide + tidy */
+.hub-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.hub-grid{grid-template-columns:1fr}}
+.guide-step{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.guide-step:last-of-type{border-bottom:0}
+.guide-step.done{opacity:.72}
+.guide-check{flex:1;border-bottom:0!important}
+.guide-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.guide-tabs{grid-template-columns:1fr}}
+.guide-tab{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;background:#fbfdfb}
+body.dark .guide-tab{background:#122019}
+.guide-faq{border-bottom:1px solid var(--line);padding:10px 2px}
+.guide-faq summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.topbar .icon-btn{width:40px;height:40px}
+@media(max-width:420px){.topbar{gap:6px}.topbar .langs button{padding:6px 8px}}

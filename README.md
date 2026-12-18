@@ -62,3 +62,5 @@ Multi-site sync, staff PINs, supplier temperature checks, PDF inspection pack, p
 ## License
 
 MIT — see [LICENSE](LICENSE). Bundled `qr.js` is qrcode-generator by Kazuhiko Arase (MIT).
+
+- ❓ Help & guide (v12): trilingual guide with daily routine, tab explanations, install help and FAQ.
