@@ -9,7 +9,7 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## What it does
 
 - 📊 **Dashboard** — today's status at a glance: equipment logged, checklist %, open alerts, 7-day compliance, and an overdue list (missing temperature logs, unfinished checks).
-- 🧪 **Demo vs. my business** — explore with sample café data, then one tap clears it into a setup flow for your real business profile (name, logo text, address, phone, owner, staff initials).
+- 🧪 **Demo vs. my business** — explore with sample data for the clearly fictional **Demo Café — Sample Kitchen** (مقهى تجريبي — مطبخ نموذجي / בית קפה לדוגמה — מטבח לדוגמה; not a real business), then one tap clears it into a setup flow for your real business profile (name, logo text, address, phone, owner, staff initials).
 - 🌡️ **Equipment & temperature logs** — your own fridges/freezers/hot-holding units, each with a custom safe range and location. Out-of-range readings trigger a **corrective-action workflow** (moved food / called technician / discarded / reheated…) and stay as open alerts until marked resolved. Every log carries staff initials.
 - ✅ **Daily HACCP checklists** — opening, cleaning and closing checks, **fully trilingual** (AR/HE/EN), ticked with staff initials and timestamps, stored per date.
 - 🍽️ **Dish → allergen matrix** — EU 14 allergens, tap-to-tag editor, print-ready A4 matrix.
@@ -42,7 +42,7 @@ node tests/core.test.js   # 36 tests: temp ranges (incl. custom equipment), dash
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus `tests/boot.test.js` (7 corrupt/partial-state boot scenarios — never a blank page) and `tests/interaction.test.js` (48 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle).
+Plus `tests/boot.test.js` (10 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (48 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle).
 
 ## Run locally
 

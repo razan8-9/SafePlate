@@ -56,5 +56,35 @@ for (const [name, seed] of scenarios) {
     (els.tabs.innerHTML || '').length > 50 && els['boot-fallback'].hidden === true);
   if (err) console.log('  threw:', err.message);
 }
-console.log(failures ? failures + ' boot tests FAILED' : scenarios.length + ' boot tests passed');
+
+// Fictional demo rename (v8): legacy untouched demo data migrates, in-language;
+// a name the user typed, and real-business mode, are never overwritten.
+const legacy = 'Café Car' + 'mel';
+let els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'demo', lang: 'ar',
+  profile: { name: legacy, address: '12 Rothschild Ave, Haifa', phone: '04-000-0000', owner: 'Razan J.', logoText: 'CC' },
+  equipment: [{ id: 'eq1', name: 'Fridge', type: 'fridge', min: 0, max: 5, active: true }],
+  staff: [], temps: [], checks: {}, dishes: [], settings: {} }) });
+const saved2 = JSON.parse(global.localStorage.getItem('safeplate-v2'));
+check('legacy demo migrates to fictional Arabic demo name, persisted',
+  els2.app.innerHTML.includes('مقهى تجريبي — مطبخ نموذجي') &&
+  !els2.app.innerHTML.includes(legacy) &&
+  saved2.profile.name === 'Demo Café — Sample Kitchen' &&
+  saved2.profile.logoText !== 'CC' && !/Rothschild/.test(saved2.profile.address));
+
+els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'demo', lang: 'he',
+  profile: { name: 'המטבח שלי לבדיקה', address: '', phone: '', owner: '', logoText: '' },
+  equipment: [{ id: 'eq1', name: 'Fridge', type: 'fridge', min: 0, max: 5, active: true }],
+  staff: [], temps: [], checks: {}, dishes: [], settings: {} }) });
+check('customized demo name is preserved',
+  els2.app.innerHTML.includes('המטבח שלי לבדיקה') &&
+  JSON.parse(global.localStorage.getItem('safeplate-v2')).profile.name === 'המטבח שלי לבדיקה');
+
+els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'business', lang: 'en',
+  profile: { name: legacy, address: 'Real address', phone: '', owner: 'Real Owner', logoText: 'CC' },
+  equipment: [{ id: 'eq1', name: 'Fridge', type: 'fridge', min: 0, max: 5, active: true }],
+  staff: [], temps: [], checks: {}, dishes: [], settings: {} }) });
+check('real-business profile is never renamed',
+  JSON.parse(global.localStorage.getItem('safeplate-v2')).profile.name === legacy);
+
+console.log(failures ? failures + ' boot tests FAILED' : (scenarios.length + 3) + ' boot tests passed');
 process.exit(failures ? 1 : 0);

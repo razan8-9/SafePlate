@@ -107,10 +107,25 @@ function a11yHtml(){
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowTime(){return new Date().toTimeString().slice(0,5);}
+// Clearly fictional demo business (v8): not a real café, in all three languages.
+// The legacy pre-v8 demo name is matched without spelling it out, so it never
+// appears in the shipped app again; untouched demo data is migrated in normalize().
+var DEMO_NAMES={en:'Demo Café — Sample Kitchen',ar:'مقهى تجريبي — مطبخ نموذجي',he:'בית קפה לדוגמה — מטבח לדוגמה'};
+var DEMO_ADDRESSES={en:'Demo address — not a real business',ar:'عنوان تجريبي — ليس محلًا حقيقيًا',he:'כתובת לדוגמה — לא עסק אמיתי'};
+var DEMO_OWNERS={en:'Demo Owner',ar:'مالك تجريبي',he:'בעלים לדוגמה'};
+var LEGACY_DEMO_RE=new RegExp('car'+'mel','i');
+function isDemoName(name){
+  if(typeof name!=='string')return false;
+  if(LEGACY_DEMO_RE.test(name))return true;
+  return Object.keys(DEMO_NAMES).some(function(k){return DEMO_NAMES[k]===name;});
+}
+function isDemoValue(value,map){
+  return typeof value==='string'&&Object.keys(map).some(function(k){return map[k]===value;});
+}
 function sample(){
   var today=todayStr(), yest=C.addDays(today,-1);
   return {version:2,mode:'demo',lang:'en',
-  profile:{name:'Café Carmel',address:'12 Rothschild Ave, Haifa',phone:'04-000-0000',owner:'Razan J.',logoText:'CC'},
+  profile:{name:DEMO_NAMES.en,address:DEMO_ADDRESSES.en,phone:'04-000-0000',owner:DEMO_OWNERS.en,logoText:'🧪'},
   equipment:[
     {id:'eq-fridge',name:'Main fridge',type:'fridge',min:0,max:5,location:'Kitchen',active:true},
     {id:'eq-freezer',name:'Freezer',type:'freezer',min:-30,max:-18,location:'Storage',active:true},
@@ -152,9 +167,14 @@ function migrate(old){
   if(!old||typeof old!=='object')return sample();
   if(old.version===2&&old.profile)return old;
   var s=sample();
-  s.mode='business';
   s.lang=old.lang||'en';
-  s.profile.name=(old.business||'').replace(/\s*\(sample\)\s*/i,'');
+  var legacyName=String(old.business||'').replace(/\s*\(sample\)\s*/i,'').trim();
+  if(isDemoName(legacyName)||/^caf[eé]$/i.test(legacyName)){
+    s.mode='demo'; // untouched sample data: keep the fictional demo profile
+  }else{
+    s.mode='business';
+    s.profile.name=legacyName;
+  }
   s.dishes=(old.dishes||[]).map(function(d){return{id:uid(),name:d.name,price:d.price,desc:'',allergens:C.validAllergens(d.allergens)};});
   var eqByName={};
   s.equipment.forEach(function(e){eqByName[e.name]=e;});
@@ -175,6 +195,14 @@ function normalize(s){
   if(['en','ar','he'].indexOf(s.lang)<0)s.lang='en';
   if(!s.profile||typeof s.profile!=='object')s.profile=base.profile;
   ['name','address','phone','owner','logoText'].forEach(function(k){if(typeof s.profile[k]!=='string')s.profile[k]='';});
+  if(s.mode==='demo'){
+    // Migrate untouched sample data to the fictional demo profile.
+    // A name the user typed themselves, and real-business mode, are never overwritten.
+    if(isDemoName(s.profile.name))s.profile.name=DEMO_NAMES.en;
+    if(/Rothschild/i.test(s.profile.address)||isDemoValue(s.profile.address,DEMO_ADDRESSES))s.profile.address=DEMO_ADDRESSES.en;
+    if(s.profile.owner==='Razan J.'||isDemoValue(s.profile.owner,DEMO_OWNERS))s.profile.owner=DEMO_OWNERS.en;
+    if(s.profile.logoText==='CC')s.profile.logoText='🧪';
+  }
   if(!Array.isArray(s.equipment)||!s.equipment.length)s.equipment=base.equipment;
   s.equipment=s.equipment.filter(function(e){return e&&typeof e==='object';}).map(function(e,i){
     return{id:e.id||('eq-'+i),name:String(e.name||'Unit'),type:e.type||'fridge',
@@ -214,12 +242,25 @@ function normalize(s){
 }
 var state;
 try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1'))));}catch(e){state=sample();}
+try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}
 var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:''}, currentStaff='', setupMode=false;
 var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
 var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–5°C'};
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
 function t(){return I[state.lang]||I.en;}
+function displayName(){
+  if(state.mode==='demo'&&isDemoName(state.profile.name))return DEMO_NAMES[state.lang]||DEMO_NAMES.en;
+  return state.profile.name;
+}
+function displayAddress(){
+  if(state.mode==='demo'&&isDemoValue(state.profile.address,DEMO_ADDRESSES))return DEMO_ADDRESSES[state.lang]||DEMO_ADDRESSES.en;
+  return state.profile.address;
+}
+function displayOwner(){
+  if(state.mode==='demo'&&isDemoValue(state.profile.owner,DEMO_OWNERS))return DEMO_OWNERS[state.lang]||DEMO_OWNERS.en;
+  return state.profile.owner;
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(m){var el=document.getElementById('toast');el.textContent=m;el.classList.add('show');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('show');},1700);}
 function allergen(id){return C.ALLERGENS.filter(function(a){return a.id===id;})[0];}
@@ -231,7 +272,7 @@ function navHtml(cls){
   return TABS.map(function(x){return '<button data-tab="'+x[0]+'" class="'+(tab===x[0]?'active':'')+'"><span class="ic">'+x[1]+'</span>'+t()[x[0]]+'</button>';}).join('');
 }
 function brandHtml(){
-  return '<div class="brand"><span class="mark">'+esc(state.profile.logoText||'🍽️')+'</span><div><b>SafePlate</b><small>'+esc(state.profile.name||t().tag)+'</small></div></div>';
+  return '<div class="brand"><span class="mark">'+esc(state.profile.logoText||'🍽️')+'</span><div><b>SafePlate</b><small>'+esc(displayName()||t().tag)+'</small></div></div>';
 }
 function langsHtml(){
   return '<div class="langs" role="group" aria-label="Language">'+['en','ar','he'].map(function(l){
@@ -416,7 +457,7 @@ function shareScoreCard(){
     ctx.font='bold 76px sans-serif';ctx.fillText('SafePlate',540,430);
     ctx.font='bold 58px sans-serif';ctx.fillStyle='#fde68a';ctx.fillText('⭐ '+t().cardTitle,540,525);
     ctx.fillStyle='#ffffff';ctx.font='bold 64px sans-serif';
-    ctx.fillText(String(state.profile.name||'SafePlate'),540,640);
+    ctx.fillText(String(displayName()||'SafePlate'),540,640);
     ctx.font='52px sans-serif';
     ctx.fillText('⭐ '+pts.points+' '+t().points+' · '+t().level+' '+pts.level,540,735);
     ctx.fillText('🔥 '+streak+' · 🏅 '+badges.length+' '+t().badges,540,820);
@@ -529,8 +570,8 @@ function logbookSection(){
 }
 function postersSection(){
   return '<section class="card"><h2>🖨️ '+t().posters+'</h2>'+
-  '<div class="poster"><div style="font-size:64px">🧼👐</div><h2>'+esc(t().posterHand)+'</h2><p class="muted">'+esc(state.profile.name)+' · SafePlate</p></div>'+
-  '<div class="poster"><div style="font-size:64px">⚠️🍽️</div><h2>'+esc(t().posterAllergen)+'</h2><p class="muted">'+esc(state.profile.name)+' · SafePlate</p></div>'+
+  '<div class="poster"><div style="font-size:64px">🧼👐</div><h2>'+esc(t().posterHand)+'</h2><p class="muted">'+esc(displayName())+' · SafePlate</p></div>'+
+  '<div class="poster"><div style="font-size:64px">⚠️🍽️</div><h2>'+esc(t().posterAllergen)+'</h2><p class="muted">'+esc(displayName())+' · SafePlate</p></div>'+
   '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printPosters+'</button></p></section>';
 }
 function viewHome(){
@@ -545,7 +586,7 @@ function viewHome(){
     html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="more">'+t().backupNow+'</button></div>';
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
-  html+='<section class="card hero"><h1>'+t().hello+' '+esc(state.profile.name||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
+  html+='<section class="card hero"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
     '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button></p>'+
     '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
   html+='<div class="kpis">'+
@@ -637,7 +678,7 @@ function viewDishes(){
   var dish=state.dishes.filter(function(d){return d.id===labelCfg.dishId;})[0]||state.dishes[0];
   var labels='';
   if(dish){
-    var one='<div class="foodlabel"><div class="big">'+esc(dish.name)+'</div><div class="muted">'+esc(state.profile.name)+'</div>'+
+    var one='<div class="foodlabel"><div class="big">'+esc(dish.name)+'</div><div class="muted">'+esc(displayName())+'</div>'+
     '<div>'+pills(dish.allergens)+'</div><p><small>'+t().prepared+': '+esc(labelCfg.prep)+' · <b>'+t().useBy+': '+C.useByDate(labelCfg.prep,labelCfg.days)+'</b><br>'+esc(labelCfg.storage)+'</small></p></div>';
     for(var i=0;i<Math.min(24,Math.max(1,Number(labelCfg.copies)||1));i++)labels+=one;
   }
@@ -647,7 +688,7 @@ function viewDishes(){
   C.ALLERGENS.map(function(a){return '<button type="button" class="pill '+(newAllergens.indexOf(a.id)>=0?'on':'')+'" data-new-allergen="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="btn" id="add-dish">➕ '+t().addDish+'</button></p></section>'+
   '<section class="card"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
-  '<div class="print-only"><h2>'+esc(state.profile.name)+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="muted">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
+  '<div class="print-only"><h2>'+esc(displayName())+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="muted">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
   '<section class="card"><h2>🏷️ '+t().labels+'</h2><div class="grid2 no-print"><div><label>'+t().labelDish+'</label><select id="label-dish">'+
   state.dishes.map(function(d){return '<option value="'+d.id+'"'+(dish&&d.id===dish.id?' selected':'')+'>'+esc(d.name)+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().prepDate+'</label><input id="label-prep" type="date" value="'+esc(labelCfg.prep)+'"></div>'+
@@ -657,7 +698,7 @@ function viewDishes(){
   '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printLabels+'</button></p><div class="labelgrid">'+labels+'</div></section>';
 }
 function menuLink(){
-  var menu={business:state.profile.name,address:state.profile.address,dishes:state.dishes};
+  var menu={business:displayName(),address:displayAddress(),dishes:state.dishes};
   return location.origin+location.pathname+'#menu='+C.encodeMenu(menu);
 }
 function dishListHtml(dishes){
@@ -669,7 +710,7 @@ function dishListHtml(dishes){
 function viewMenu(){
   var shown=C.filterDishes(state.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
   return '<section class="card tent"><h1>📱 '+t().qrTitle+'</h1><p class="muted no-print">'+t().qrSub+'</p>'+
-  '<h2>'+esc(state.profile.name)+'</h2><canvas id="qr" width="260" height="260"></canvas><p><b>'+t().scanMe+'</b></p>'+
+  '<h2>'+esc(displayName())+'</h2><canvas id="qr" width="260" height="260"></canvas><p><b>'+t().scanMe+'</b></p>'+
   '<div class="no-print"><label>Link</label><input id="menu-link" readonly value="'+esc(menuLink())+'">'+
   '<p class="row" style="justify-content:center"><button class="btn" id="copy-link">🔗 '+t().copy+'</button>'+
   (navigator.share?'<button class="btn secondary" id="share-link">📤 '+t().share+'</button>':'')+
@@ -681,18 +722,20 @@ function viewMenu(){
 }
 function viewCustomer(menu){
   var shown=C.filterDishes(menu.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
-  return '<section class="card hero"><h1>🍽️ '+esc(menu.business||t().customerMenu)+'</h1>'+(menu.address?'<p class="muted">'+esc(menu.address)+'</p>':'')+saffyHtml('happy',t().saffyMenu)+'<h2>'+t().customerMenu+'</h2></section>'+
+  var biz=isDemoName(menu.business)?(DEMO_NAMES[state.lang]||DEMO_NAMES.en):menu.business;
+  var addr=isDemoName(menu.business)?(DEMO_ADDRESSES[state.lang]||DEMO_ADDRESSES.en):menu.address;
+  return '<section class="card hero"><h1>🍽️ '+esc(biz||t().customerMenu)+'</h1>'+(addr?'<p class="muted">'+esc(addr)+'</p>':'')+saffyHtml('happy',t().saffyMenu)+'<h2>'+t().customerMenu+'</h2></section>'+
   '<section class="card"><p><b>'+t().avoid+'</b></p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p><p><a href="'+location.pathname+'">'+t().back+'</a></p></section>';
 }
 function profileForm(prefix){
   var p=state.profile;
-  return '<div class="grid2"><div><label>'+t().bizName+'</label><input id="'+prefix+'-name" value="'+esc(p.name)+'"></div>'+
+  return '<div class="grid2"><div><label>'+t().bizName+'</label><input id="'+prefix+'-name" value="'+esc(displayName())+'"></div>'+
   '<div><label>'+t().logoText+'</label><input id="'+prefix+'-logo" value="'+esc(p.logoText)+'" maxlength="3"></div>'+
-  '<div><label>'+t().address+'</label><input id="'+prefix+'-address" value="'+esc(p.address)+'"></div>'+
+  '<div><label>'+t().address+'</label><input id="'+prefix+'-address" value="'+esc(displayAddress())+'"></div>'+
   '<div><label>'+t().phone+'</label><input id="'+prefix+'-phone" value="'+esc(p.phone)+'" inputmode="tel"></div>'+
-  '<div><label>'+t().owner+'</label><input id="'+prefix+'-owner" value="'+esc(p.owner)+'"></div>'+
+  '<div><label>'+t().owner+'</label><input id="'+prefix+'-owner" value="'+esc(displayOwner())+'"></div>'+
   '<div><label>'+t().staffList+'</label><input id="'+prefix+'-staff" value="'+esc(state.staff.join(', '))+'" placeholder="RJ, AM"></div></div>';
 }
 function readProfile(prefix){
@@ -729,7 +772,7 @@ function viewMore(){
   '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
   '<p class="row no-print"><button class="btn" onclick="window.print()">🖨️ '+t().printPack+'</button><button class="btn secondary" id="download">⬇️ '+t().download+'</button></p>'+
   '<label class="no-print">'+t().import+'</label><input class="no-print" type="file" id="import" accept="application/json">'+
-  '<div class="print-only"><h2>'+esc(state.profile.name)+' — '+t().exportTitle+' · '+day+'</h2></div>'+
+  '<div class="print-only"><h2>'+esc(displayName())+' — '+t().exportTitle+' · '+day+'</h2></div>'+
   '<p>'+s.total+' '+t().logs+' · '+s.compliance+'% '+t().compliance+' · '+t().checks+': '+checks.overall.done+'/'+checks.overall.total+'</p>'+
   '<h3>'+t().matrix+'</h3>'+matrixTable()+
   '<h3>'+t().history+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().status+'</th></tr>'+
@@ -832,7 +875,7 @@ function bind(){
   var copy=document.getElementById('copy-link');
   if(copy)copy.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(menuLink());toast(t().copied);};
   var share=document.getElementById('share-link');
-  if(share)share.onclick=function(){navigator.share({title:state.profile.name,text:t().customerMenu,url:menuLink()}).catch(function(){});};
+  if(share)share.onclick=function(){navigator.share({title:displayName(),text:t().customerMenu,url:menuLink()}).catch(function(){});};
   drawQr();
   var dl=document.getElementById('download');
   if(dl)dl.onclick=function(){
@@ -1079,7 +1122,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=7').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=8').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();
