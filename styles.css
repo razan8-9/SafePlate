@@ -117,3 +117,6 @@ th{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.
   .matrix-table th,.matrix-table td{padding:4px 3px;text-align:center}
   .matrix-table td:first-child,.matrix-table th:first-child{text-align:start}
 }
+
+.credit{color:var(--muted);font-size:.82rem;text-align:center;margin:14px 0 4px}
+.sidebar .credit{text-align:start}

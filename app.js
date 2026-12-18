@@ -24,7 +24,7 @@ profile:'Business profile',bizName:'Business name',address:'Address',phone:'Phon
 mode:'Mode',demoMode:'Demo data',myBusiness:'My business',resetDemo:'Reset demo data',startFresh:'Start fresh (clear all)',confirmFresh:'Clear ALL records and start your real business? Export a backup first if unsure.',
 disclaimer:'SafePlate helps you keep HACCP-style records. It is not certification, inspection, or legal advice. Always follow your local Ministry of Health / municipal requirements and verify allergen information for every dish.',
 saved:'Saved on this device',fridge:'Fridge',freezer:'Freezer',hot:'Hot holding',coldDisplay:'Cold display',custom:'Custom',date:'Date',time:'Time',status:'Status',open:'Open',
-setupTitle:'Set up your business',setupSub:'Two minutes now saves paper every day. You can change everything later in Settings.',finish:'Start using SafePlate'},
+credit:'Developed by Razan Jaber',about:'About SafePlate',setupTitle:'Set up your business',setupSub:'Two minutes now saves paper every day. You can change everything later in Settings.',finish:'Start using SafePlate'},
 ar:{tag:'عدة HACCP والحساسية',home:'الرئيسية',temps:'الحرارة',checks:'الفحوصات',dishes:'الأطباق',menu:'قائمة QR',more:'المزيد',reports:'التقارير',settings:'الإعدادات',
 demoBanner:'وضع تجريبي — بيانات مقهى نموذجية. استكشف بحرية؛ ليست سجلاتك الحقيقية.',startMine:'ابدأ عملي',keepDemo:'متابعة الاستكشاف',
 hello:'اليوم في',sub:'سجلات حرارة، فحوصات HACCP، جدول حساسية، ملصقات وقائمة QR للزبائن — سجلات احترافية على هاتفك، دون إنترنت، بالعربية والعبرية والإنجليزية.',
@@ -47,7 +47,7 @@ profile:'ملف العمل',bizName:'اسم المحل',address:'العنوان'
 mode:'الوضع',demoMode:'بيانات تجريبية',myBusiness:'عملي',resetDemo:'إعادة البيانات التجريبية',startFresh:'بداية جديدة (مسح الكل)',confirmFresh:'مسح كل السجلات وبدء عملك الحقيقي؟ صدّر نسخة احتياطية أولًا إن لم تكن متأكدًا.',
 disclaimer:'يساعدك SafePlate على حفظ سجلات بأسلوب HACCP. ليس شهادة أو تفتيشًا أو استشارة قانونية. اتبع دائمًا متطلبات وزارة الصحة والبلدية وتحقق من معلومات الحساسية لكل طبق.',
 saved:'حُفظ على هذا الجهاز',fridge:'ثلاجة',freezer:'مجمد',hot:'حفظ ساخن',coldDisplay:'عرض بارد',custom:'مخصص',date:'التاريخ',time:'الوقت',status:'الحالة',open:'مفتوح',
-setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
+credit:'طوّرته رزان جابر',about:'حول SafePlate',setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
 he:{tag:'ערכת HACCP ואלרגנים',home:'בית',temps:'טמפרטורות',checks:'בדיקות',dishes:'מנות',menu:'תפריט QR',more:'עוד',reports:'דוחות',settings:'הגדרות',
 demoBanner:'מצב דמו — נתוני בית קפה לדוגמה. אפשר לחקור בחופשיות; אלה לא הרשומות האמיתיות שלכם.',startMine:'התחלת העסק שלי',keepDemo:'המשך חקירה',
 hello:'היום ב',sub:'יומני טמפרטורה, בדיקות HACCP, מטריצת אלרגנים, תוויות ותפריט QR ללקוחות — רשומות מקצועיות בטלפון, אופליין, בערבית, עברית ואנגלית.',
@@ -70,7 +70,7 @@ profile:'פרופיל העסק',bizName:'שם העסק',address:'כתובת',pho
 mode:'מצב',demoMode:'נתוני דמו',myBusiness:'העסק שלי',resetDemo:'איפוס נתוני דמו',startFresh:'התחלה מחדש (מחיקת הכול)',confirmFresh:'למחוק את כל הרשומות ולהתחיל את העסק האמיתי? ייצאו גיבוי קודם אם אינכם בטוחים.',
 disclaimer:'SafePlate עוזר לשמור רשומות בסגנון HACCP. זו אינה הסמכה, ביקורת או ייעוץ משפטי. פעלו תמיד לפי דרישות משרד הבריאות והרשות המקומית ואמתו מידע אלרגנים לכל מנה.',
 saved:'נשמר במכשיר זה',fridge:'מקרר',freezer:'מקפיא',hot:'החזקה חמה',coldDisplay:'תצוגה קרה',custom:'מותאם',date:'תאריך',time:'שעה',status:'סטטוס',open:'פתוח',
-setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
+credit:'פותח על ידי רזאן ג\'אבר',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowTime(){return new Date().toTimeString().slice(0,5);}
@@ -176,8 +176,9 @@ function langsHtml(){
     return '<button data-lang="'+l+'" class="'+(state.lang===l?'active':'')+'">'+(l==='en'?'EN':l==='ar'?'عربي':'עברית')+'</button>';
   }).join('')+'</div>';
 }
+function creditHtml(){return '<p class="credit">🍽️ '+esc(t().credit)+'</p>';}
 function renderChrome(customer){
-  document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+'</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p></div>';
+  document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+'</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
   document.getElementById('topbar').innerHTML=brandHtml()+langsHtml();
   var tabs=document.getElementById('tabs');
   tabs.style.display=customer?'none':'';
@@ -208,7 +209,7 @@ function viewHome(){
     '<div class="kpi '+(d.weekCompliance>=90?'good':d.weekCompliance>=70?'warn':'bad')+'"><div class="n">'+d.weekCompliance+'%</div><div class="l">'+t().kpiWeek+'</div></div></div>';
   html+='<section class="card"><h2>📌 '+t().overdue+'</h2>'+(overdue.length?overdue.map(function(o){return '<p>'+o+'</p>';}).join(''):'<p class="ok">'+t().allDone+'</p>')+'</section>';
   if(d.openAlerts.length)html+='<section class="card"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
-  html+='<p class="disclaimer">'+t().disclaimer+'</p>';
+  html+='<p class="disclaimer">'+t().disclaimer+'</p>'+creditHtml();
   return html;
 }
 function lastLogFor(eqId){
@@ -373,7 +374,8 @@ function viewMore(){
   '<section class="card no-print"><h2>⚙️ '+t().profile+'</h2>'+profileForm('p')+'<p><button class="btn" id="save-profile">💾 '+t().save+'</button></p>'+
   '<h3>🧊 '+t().equipment+'</h3>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p>'+
   '<h3>'+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h3>'+
-  '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>';
+  '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
+  '<section class="card no-print"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
 }
 function viewSetup(){
   return '<section class="card hero"><h1>🍽️ '+t().setupTitle+'</h1><p class="muted">'+t().setupSub+'</p></section>'+
@@ -521,7 +523,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=3').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=4').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();
