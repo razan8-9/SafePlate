@@ -45,3 +45,13 @@ t('hazards 5 trilingual',()=>{assert.strictEqual(C.HAZARDS.length,5);C.HAZARDS.f
 t('gauge percent clamped, safe band middle',()=>{assert.strictEqual(C.gaugePercent({min:0,max:5},2.5),50);assert.strictEqual(C.gaugePercent({min:0,max:5},99),100);assert.strictEqual(C.gaugePercent({min:0,max:5},-99),4);assert.strictEqual(C.gaugePercent(null,3),0)});
 t('game points feed points/level + nextLevelAt',()=>{const p=C.points({checks:{},temps:[],equipment:[],game:{points:95}});assert.strictEqual(p.points,95);assert.strictEqual(p.level,3);assert.strictEqual(p.nextLevelAt,180)});
 console.log('v7 core additions passed');
+// --- v9 finder ---
+t('finder search trilingual + multiword + empty',()=>{
+  const items=[{title:'Labels',search:'labels ملصقات תוויות print'},{title:'Backup',search:'backup גיבוי نسخة'},{title:'Dark mode',search:'dark night ليلي כהה'}];
+  assert.strictEqual(C.searchCatalog(items,'').length,3);
+  assert.strictEqual(C.searchCatalog(items,'ملصقات')[0].title,'Labels');
+  assert.strictEqual(C.searchCatalog(items,'גיבוי')[0].title,'Backup');
+  assert.strictEqual(C.searchCatalog(items,'dark mode')[0].title,'Dark mode');
+  assert.strictEqual(C.searchCatalog(items,'zzz').length,0);
+  assert.strictEqual(C.normalizeSearch('  Café  '),'cafe');});
+console.log('v9 core additions passed');

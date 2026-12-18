@@ -47,6 +47,9 @@ d.getElementById('x-name').value='Opened yogurt'; d.getElementById('add-expiry')
 check('expiry item added', app().includes('Opened yogurt'));
 d.getElementById('lb-title').value='Fridge deep clean'; d.getElementById('add-log').click();
 check('logbook entry added', app().includes('Fridge deep clean'));
+check('more hub cards finder+settings', !!d.querySelector('[data-goto="finder"]') && !!d.querySelector('[data-goto="settings"]'));
+d.querySelector('#topbar [data-goto="settings"]').click();
+check('settings page: profile+equipment+language+backup+about', app().includes('Business profile') && !!d.getElementById('sec-equipment') && !!d.getElementById('sec-language') && !!d.getElementById('download') && app().includes('Developed by Razan Jaber'));
 d.getElementById('dark-toggle').click(); check('dark mode class', d.body.classList.contains('dark'));
 // Arabic RTL + a11y labels
 d.querySelector('#topbar [data-lang="ar"]').click();
@@ -89,11 +92,25 @@ d.querySelector('[data-answer]').click(); check('quiz feedback + next', !!d.getE
 // Gauge on temps
 clickTab('temps');
 check('thermometer gauge rendered', app().includes('gauge') && app().includes('gauge-band'));
-// Sound toggle on More
-clickTab('more');
+// Sound toggle in Settings
+d.querySelector('#topbar [data-goto="settings"]').click();
 check('sound toggle present (off default)', !!d.getElementById('sound-toggle'));
 d.getElementById('sound-toggle').click();
 check('sound on persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.sound===true);
 check('credit still present', app().includes('رزان جبر'));
+// --- v9 finder (Arabic UI here) ---
+d.querySelector('#topbar [data-goto="finder"]').click();
+check('finder directory grouped, many items', !!d.getElementById('finder-search') && d.querySelectorAll('[data-find]').length>=35);
+const fsearch=q=>{const el=d.getElementById('finder-search');el.value=q;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
+fsearch('ملصقات'); check('finder arabic search finds labels', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('مصمم')));
+[...d.querySelectorAll('[data-find]')].find(b=>b.textContent.includes('مصمم')).click(); check('finder tap navigates to labels section', !!d.getElementById('sec-labels'));
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('גיבוי');
+check('finder hebrew search finds backup', d.querySelectorAll('[data-find]').length>=1);
+d.querySelector('[data-find]').click(); check('finder backup -> settings backup section', !!d.getElementById('sec-backup'));
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('hummus');
+check('finder finds dish by name', d.querySelectorAll('[data-find]').length>=1);
+d.querySelector('[data-find]').click(); check('finder dish -> matrix filtered', !!d.getElementById('sec-matrix') && d.querySelector('.matrix-table').innerHTML.includes('Hummus'));
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('zzzzqq');
+check('finder no results message', d.querySelectorAll('[data-find]').length===0);
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

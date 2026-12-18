@@ -240,3 +240,19 @@ body.dark .badge-cell.earned{background:linear-gradient(160deg,#33270d,#3a2c10);
 @keyframes dishin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media print{.confetti,.saffy-wrap,.challenge,.play-card{display:none!important}}
 .hazard-cell.tried{opacity:.45;filter:grayscale(.6)}
+
+/* v9 finder + settings hub */
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:40px;height:40px;font-size:1.05rem;display:grid;place-items:center;flex:none}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:560px){.hub-grid{grid-template-columns:1fr}}
+.hub-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:16px;border-radius:var(--radius);border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.hub-card span{font-size:1.8rem}.hub-card small{color:var(--muted)}
+.hub-card:hover,.hub-card:focus-visible{border-color:var(--accent)}
+.finder-list{display:flex;flex-direction:column}
+.find-item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px;color:var(--ink);font-size:1rem;min-height:52px}
+.find-item:last-child{border-bottom:0}
+.find-ic{font-size:1.35rem;width:34px;text-align:center;flex:none}
+#finder-search{font-size:1.05rem;padding:14px}
+.flash{animation:flashring 1.6s ease}
+@keyframes flashring{0%,60%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:var(--shadow)}}
+@media print{.hub-grid{display:none!important}}

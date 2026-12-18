@@ -1,4 +1,4 @@
-const C='safeplate-v8';const A=['./','index.html','styles.css?v=8','core.js?v=8','app.js?v=8','qr.js?v=8','manifest.webmanifest','icon.svg'];
+const C='safeplate-v9';const A=['./','index.html','styles.css?v=9','core.js?v=9','app.js?v=9','qr.js?v=9','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).catch(()=>{}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 // Network-first: a stale cache must never mix old HTML with new JS (blank-page bug, 2026-12-18). Cache is offline fallback only.

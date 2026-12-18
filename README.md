@@ -25,6 +25,8 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - 🌡️ **Living thermometer gauges** — equipment cards show an animated liquid-fill thermometer with safe-range band and green/red glow, next to the trend sparkline.
 - 📸 **Shareable Food-Safety Star card** — one tap renders a PNG score card (points, level, streak, badges) to share or download. Swipe between tabs on the phone; customer dishes animate in with a live "showing N dishes" filter count.
 - ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
+- 🔍 **Find anything (v9)** — a 🔍 button in the top bar opens **All features**: every page, action, dish and fridge grouped with icons, searchable in Arabic, Hebrew or English (try `ملصقات`, `גיבוי`, `labels`). Tap a result and SafePlate jumps straight to that section and flashes it — no hunting through tabs.
+- ⚙️ **Settings page (v9)** — one clear ⚙️ page for language, business profile, staff, equipment, dark mode, sound, accessibility, backup export/import, demo/reset and About (Developed by Razan Jaber / رزان جبر / רזאן ג׳בר), instead of settings scattered inside More.
 - 📈 **Weekly compliance report + inspection pack** — 7-day logs/alerts/checklist completion, printable inspector summary, JSON backup export/import with a backup reminder.
 
 ## Decisions & trade-offs
@@ -37,12 +39,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## Tests
 
 ```bash
-node tests/core.test.js   # 36 tests: temp ranges (incl. custom equipment), dashboard
+node tests/core.test.js   # 37 tests: temp ranges (incl. custom equipment), dashboard
                           # overdue/alerts, weekly report, trilingual checklists,
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus `tests/boot.test.js` (10 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (48 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle).
+Plus `tests/boot.test.js` (10 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (58 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page).
 
 ## Run locally
 

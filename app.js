@@ -81,6 +81,12 @@ en:{saffy:'Saffy',saffyHi:'Hi! I’m Saffy, your food-safety buddy 🍽️ Tap m
 ar:{saffy:'صافي',saffyHi:'مرحبًا! أنا صافي، رفيقك في سلامة الغذاء 🍽️ اضغط عليّ لنصيحة!',saffyAlert:'انتبه! تنبيه مفتوح يحتاج إجراء ⚠️',saffyTodo:'بقيت أشياء قليلة اليوم — أنت قدّها!',saffyDone:'كل شيء منجز اليوم. عمل نجوم! 🎉',saffyMenu:'افحص الحساسية قبل الطلب — اسألنا أي شيء!',play:'العب وتدرّب',playSub:'ألعاب تدريب ٦٠ ثانية لكل الفريق. اجمع نقاطًا وشارات!',gameAllergen:'مطابقة الحساسية',gameAllergenSub:'أي مسبب حساسية في هذا الطبق؟',gameQuiz:'مسابقة الحرارة',gameQuizSub:'ضمن النطاق أم خطر؟',gameHazard:'اصطد الخطر',gameHazardSub:'اعثر على ٥ مخاطر في المطبخ',round:'الجولة',score:'النتيجة',correct:'صحيح! 🎉',wrong:'ليس تمامًا —',nextRound:'التالي',finishGame:'النتيجة',playAgain:'العب مجددًا',backHome:'عودة للرئيسية',youWon:'فزت! 🏆',goodTry:'تدريب جيد! 💪',pointsEarned:'نقطة مكتسبة',inRangeQ:'✓ ضمن النطاق',outQ:'⚠️ خارج النطاق',hazardFound:'مخاطر وُجدت',hazardTap:'اضغط كل خطر تراه في هذا المطبخ:',safeItem:'هذا آمن ✓',badges:'رف الشارات',badgesSub:'اجمعها كلها — اضغط شارة مقفلة لمهمتها',locked:'مقفلة',mission:'المهمة',challenge:'تحدي اليوم',challengeDone:'اكتمل التحدي! +١٥ ⭐',doChallenge:'أنجزته +١٥ ⭐',levelUp:'مستوى جديد!',newBadge:'شارة جديدة!',sound:'المؤثرات الصوتية',shareCard:'شارك بطاقة نجم سلامة الغذاء',cardTitle:'نجم سلامة الغذاء',swipeHint:'اسحب ← → لتبديل التبويبات',showing:'يُعرض',dishesWord:'أطباق',clearFilter:'مسح الفلاتر',toNext:'للمستوى التالي',maxLevel:'أعلى مستوى — أسطورة! 🏆',tapSaffy:'اضغط صافي لنصيحة'},
 he:{saffy:'סאפי',saffyHi:'שלום! אני סאפי, חבר בטיחות המזון שלכם 🍽️ לחצו עלי לטיפ!',saffyAlert:'זהירות! חריגה פתוחה דורשת פעולה ⚠️',saffyTodo:'נותרו כמה דברים היום — אתם יכולים!',saffyDone:'הכול הושלם היום. עבודת כוכבים! 🎉',saffyMenu:'בדקו אלרגנים לפני הזמנה — שאלו אותנו הכול!',play:'משחק והדרכה',playSub:'משחקי הדרכה של 60 שניות לכל הצוות. צברו נקודות ותגים!',gameAllergen:'התאמת אלרגנים',gameAllergenSub:'איזה אלרגן יש במנה הזו?',gameQuiz:'חידון טמפרטורה',gameQuizSub:'בתחום או סכנה?',gameHazard:'צייד הסכנות',gameHazardSub:'מצאו 5 סכנות במטבח',round:'סיבוב',score:'ניקוד',correct:'נכון! 🎉',wrong:'לא בדיוק —',nextRound:'הבא',finishGame:'לתוצאה',playAgain:'שחקו שוב',backHome:'חזרה לבית',youWon:'ניצחתם! 🏆',goodTry:'הדרכה טובה! 💪',pointsEarned:'נקודות נצברו',inRangeQ:'✓ בתחום',outQ:'⚠️ מחוץ לתחום',hazardFound:'סכנות נמצאו',hazardTap:'לחצו על כל סכנה במטבח הזה:',safeItem:'זה בטוח ✓',badges:'מדף התגים',badgesSub:'אספו את כולם — לחצו על תג נעול למשימה',locked:'נעול',mission:'משימה',challenge:'אתגר יומי',challengeDone:'האתגר הושלם! +15 ⭐',doChallenge:'בוצע +15 ⭐',levelUp:'עליתם רמה!',newBadge:'תג חדש!',sound:'אפקטי קול',shareCard:'שיתוף כרטיס כוכב בטיחות המזון',cardTitle:'כוכב בטיחות מזון',swipeHint:'החליקו ← → להחלפת לשוניות',showing:'מוצגות',dishesWord:'מנות',clearFilter:'ניקוי מסננים',toNext:'לרמה הבאה',maxLevel:'רמה מרבית — אגדה! 🏆',tapSaffy:'לחצו על סאפי לטיפ'}};
 ['en','ar','he'].forEach(function(l){Object.keys(F[l]).forEach(function(k){I[l][k]=F[l][k];});});
+var N={
+en:{finder:'Find anything',finderSub:'Everything in SafePlate in one place — search in English, Arabic or Hebrew, tap, and you are there. No hunting through tabs.',searchAll:'Search features, dishes, fridges… e.g. labels, ثلاجة, גיבוי',allFeatures:'All features',noResults:'Nothing matches — try another word 🔍',results:'results',language:'Language',appearance:'Appearance & sound',grpDaily:'Every day',grpFood:'Food & customers',grpFun:'Fun & training',grpReports:'Reports & records',grpSettings:'Settings',alertsTitle:'Open alerts',trendTitle:'14-day trend',staffTitle:'Staff initials',openA11y:'Accessibility options',finderBtn:'Search SafePlate',settingsBtn:'Open settings'},
+ar:{finder:'ابحث عن أي شيء',finderSub:'كل شيء في SafePlate في مكان واحد — ابحث بالعربية أو العبرية أو الإنجليزية، اضغط، وتصل فورًا. بدون تدوير بين التبويبات.',searchAll:'ابحث عن ميزة أو طبق أو ثلاجة… مثل: ملصقات، labels, גיבוי',allFeatures:'كل الميزات',noResults:'لا نتائج — جرّب كلمة أخرى 🔍',results:'نتيجة',language:'اللغة',appearance:'المظهر والصوت',grpDaily:'كل يوم',grpFood:'الطعام والزبائن',grpFun:'لعب وتدريب',grpReports:'تقارير وسجلات',grpSettings:'الإعدادات',alertsTitle:'تنبيهات مفتوحة',trendTitle:'اتجاه ١٤ يومًا',staffTitle:'أحرف الموظفين',openA11y:'خيارات إمكانية الوصول',finderBtn:'ابحث في SafePlate',settingsBtn:'فتح الإعدادات'},
+he:{finder:'חיפוש הכול',finderSub:'כל SafePlate במקום אחד — חפשו בעברית, ערבית או אנגלית, לחצו, והגעתם. בלי לחפש בין לשוניות.',searchAll:'חיפוש תכונה, מנה או מקרר… למשל: תוויות, labels, ثلاجة',allFeatures:'כל התכונות',noResults:'אין תוצאות — נסו מילה אחרת 🔍',results:'תוצאות',language:'שפה',appearance:'מראה וצליל',grpDaily:'כל יום',grpFood:'מזון ולקוחות',grpFun:'משחק והדרכה',grpReports:'דוחות ורשומות',grpSettings:'הגדרות',alertsTitle:'חריגות פתוחות',trendTitle:'מגמת 14 ימים',staffTitle:'ראשי תיבות צוות',openA11y:'אפשרויות נגישות',finderBtn:'חיפוש ב-SafePlate',settingsBtn:'פתיחת הגדרות'}};
+['en','ar','he'].forEach(function(l){Object.keys(N[l]).forEach(function(k){I[l][k]=N[l][k];});});
+
 var A11Y={
 en:{title:'Accessibility',text:'Larger text',contrast:'High contrast',motion:'Reduce motion',dyslexia:'Dyslexia-friendly spacing',targets:'Bigger touch targets',focus:'Strong focus highlight',read:'Read this screen aloud',stop:'Stop reading',close:'Close',normal:'Normal',large:'Large',xlarge:'Extra large',open:'Open accessibility options'},
 ar:{title:'إمكانية الوصول',text:'نص أكبر',contrast:'تباين عالٍ',motion:'تقليل الحركة',dyslexia:'تباعد مناسب لعسر القراءة',targets:'أزرار لمس أكبر',focus:'إبراز تركيز قوي',read:'اقرأ هذه الشاشة بصوت عالٍ',stop:'إيقاف القراءة',close:'إغلاق',normal:'عادي',large:'كبير',xlarge:'كبير جدًا',open:'فتح خيارات إمكانية الوصول'},
@@ -245,6 +251,7 @@ try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||loc
 try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}
 var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:''}, currentStaff='', setupMode=false;
 var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
+var finderQuery='', pendingAnchor=null, pendingEq='', focusFinder=false, lastCatalog=[];
 var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–5°C'};
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
@@ -281,8 +288,11 @@ function langsHtml(){
 }
 function creditHtml(){return '<p class="credit">🍽️ '+esc(t().credit)+'</p>';}
 function renderChrome(customer){
-  document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+'</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
-  document.getElementById('topbar').innerHTML=brandHtml()+langsHtml();
+  var tools=customer?'':'<div class="row" style="gap:6px"><button class="icon-btn" data-goto="finder" aria-label="'+esc(t().finderBtn)+'" title="'+esc(t().finder)+'">🔍</button><button class="icon-btn" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'" title="'+esc(t().settings)+'">⚙️</button></div>';
+  document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+
+    (customer?'':'<button data-goto="finder" class="'+(tab==='finder'?'active':'')+'"><span class="ic">🔍</span>'+t().allFeatures+'</button><button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
+    '</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
+  document.getElementById('topbar').innerHTML=brandHtml()+'<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'+tools+langsHtml()+'</div>';
   var tabs=document.getElementById('tabs');
   tabs.style.display=customer?'none':'';
   tabs.innerHTML=navHtml();
@@ -365,7 +375,7 @@ function saffyHtml(mood,message){
 function badgesHtml(){
   var badges=C.earnedBadges(state,todayStr());
   var earned=badges.filter(function(b){return b.earned;}).length;
-  return '<section class="card"><h2>🏅 '+t().badges+' · '+earned+'/'+badges.length+'</h2><p class="muted">'+t().badgesSub+'</p><div class="badge-grid">'+
+  return '<section class="card" id="sec-badges"><h2>🏅 '+t().badges+' · '+earned+'/'+badges.length+'</h2><p class="muted">'+t().badgesSub+'</p><div class="badge-grid">'+
   badges.map(function(b){
     return '<button class="badge-cell '+(b.earned?'earned':'locked')+'" data-badge="'+b.id+'" aria-label="'+esc(b[state.lang]||b.en)+'">'+
     '<span class="badge-icon">'+(b.earned?b.icon:'🔒')+'</span><span>'+esc(b[state.lang]||b.en)+'</span></button>';
@@ -374,11 +384,11 @@ function badgesHtml(){
 function challengeHtml(){
   var ch=C.dailyChallenge(todayStr());
   var done=!!state.game.challengeDone[todayStr()];
-  return '<section class="card challenge"><h2>'+ch.icon+' '+t().challenge+'</h2><p style="font-size:1.05rem">'+esc(ch[state.lang]||ch.en)+'</p>'+
+  return '<section class="card challenge" id="sec-challenge"><h2>'+ch.icon+' '+t().challenge+'</h2><p style="font-size:1.05rem">'+esc(ch[state.lang]||ch.en)+'</p>'+
   (done?'<p class="ok">✓ '+t().challengeDone+'</p>':'<p><button class="btn" id="challenge-done">⭐ '+t().doChallenge+'</button></p>')+'</section>';
 }
 function playCardHtml(){
-  return '<section class="card play-card"><h2>🎮 '+t().play+'</h2><p class="muted">'+t().playSub+'</p><div class="game-grid">'+
+  return '<section class="card play-card" id="sec-play"><h2>🎮 '+t().play+'</h2><p class="muted">'+t().playSub+'</p><div class="game-grid">'+
   '<button class="game-btn" data-play="allergen"><span>🥜</span><b>'+t().gameAllergen+'</b><small>'+t().gameAllergenSub+'</small></button>'+
   '<button class="game-btn" data-play="quiz"><span>🌡️</span><b>'+t().gameQuiz+'</b><small>'+t().gameQuizSub+'</small></button>'+
   '<button class="game-btn" data-play="hazard"><span>🔎</span><b>'+t().gameHazard+'</b><small>'+t().gameHazardSub+'</small></button>'+
@@ -522,7 +532,7 @@ function trendHtml(){
     var cls=d.compliance===null?'none':d.compliance>=90?'good':d.compliance>=70?'warn':'bad';
     return '<div class="tbar" title="'+d.date+' · '+(d.compliance===null?'—':d.compliance+'%')+' · ✅'+d.checksPercent+'%"><i class="'+cls+'" style="height:'+h+'px"></i><span>'+d.date.slice(8)+'</span></div>';
   }).join('');
-  return '<section class="card"><h2>📊 '+t().trend14+'</h2><div class="trend" dir="ltr">'+bars+'</div><p class="muted">'+t().trendSub+'</p></section>';
+  return '<section class="card" id="sec-trend"><h2>📊 '+t().trend14+'</h2><div class="trend" dir="ltr">'+bars+'</div><p class="muted">'+t().trendSub+'</p></section>';
 }
 function tourHtml(){
   if(state.settings.tourSeen)return '';
@@ -546,7 +556,7 @@ function expirySection(){
     return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>'+esc(it.name)+'</b> '+expiryBadge(e)+'<br><span class="muted">'+t().opened+': '+esc(it.opened)+' · '+t().useBy+': '+e.useBy+'</span></div>'+
     '<span class="row" style="gap:6px">'+(it.used?'':'<button class="btn secondary small" data-expiry-used="'+it.id+'">✓ '+t().markUsed+'</button>')+
     '<button class="btn secondary small" data-expiry-del="'+it.id+'" aria-label="'+t().delete+'">🗑️</button></span></div>';}).join('');
-  return '<section class="card" id="expiry"><h2>🥛 '+t().expiry+'</h2><p class="muted">'+t().expirySub+'</p>'+
+  return '<section class="card" id="sec-expiry"><h2>🥛 '+t().expiry+'</h2><p class="muted">'+t().expirySub+'</p>'+
   (items.length?rows:'<p class="muted">'+t().noExpiry+'</p>')+
   '<div class="grid2"><div><label>'+t().itemName+'</label><input id="x-name" placeholder="Milk / חלב / حليب"></div>'+
   '<div><label>'+t().opened+'</label><input id="x-opened" type="date" value="'+todayStr()+'"></div>'+
@@ -559,7 +569,7 @@ function logbookSection(){
     return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div>'+icons[en.type]+' <b>'+esc(en.title)+'</b> <span class="badge grey">'+t()[en.type]+'</span><br><span class="muted">'+esc(en.date)+(en.note?' · '+esc(en.note):'')+'</span>'+
     (nd?'<br>'+(nd.overdue?'<span class="badge bad">⏰ '+t().nextDue+': '+nd.due+' ('+t().overdueBy+' '+Math.abs(nd.daysLeft)+'d)</span>':'<span class="badge ok">✓ '+t().nextDue+': '+nd.due+'</span>'):'')+
     '</div><button class="btn secondary small" data-log-del="'+en.id+'" aria-label="'+t().delete+'">🗑️</button></div>';}).join('');
-  return '<section class="card"><h2>📒 '+t().logbook+'</h2><p class="muted">'+t().logbookSub+'</p>'+
+  return '<section class="card" id="sec-logbook"><h2>📒 '+t().logbook+'</h2><p class="muted">'+t().logbookSub+'</p>'+
   (state.logbook.length?rows:'<p class="muted">'+t().noLog+'</p>')+
   '<div class="grid2"><div><label>'+t().entryType+'</label><select id="lb-type">'+Object.keys(icons).map(function(k){return '<option value="'+k+'">'+icons[k]+' '+t()[k]+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().title+'</label><input id="lb-title" placeholder="…"></div>'+
@@ -569,7 +579,7 @@ function logbookSection(){
   '<p><button class="btn" id="add-log">➕ '+t().addEntry+'</button></p></section>';
 }
 function postersSection(){
-  return '<section class="card"><h2>🖨️ '+t().posters+'</h2>'+
+  return '<section class="card" id="sec-posters"><h2>🖨️ '+t().posters+'</h2>'+
   '<div class="poster"><div style="font-size:64px">🧼👐</div><h2>'+esc(t().posterHand)+'</h2><p class="muted">'+esc(displayName())+' · SafePlate</p></div>'+
   '<div class="poster"><div style="font-size:64px">⚠️🍽️</div><h2>'+esc(t().posterAllergen)+'</h2><p class="muted">'+esc(displayName())+' · SafePlate</p></div>'+
   '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printPosters+'</button></p></section>';
@@ -583,10 +593,10 @@ function viewHome(){
   var html='';
   if(state.mode==='demo')html+='<div class="banner demo"><span class="grow">🧪 '+t().demoBanner+'</span><button class="btn small" id="start-mine">'+t().startMine+'</button></div>';
   if(C.backupDue(state.settings.lastBackup,todayStr(),state.settings.backupEveryDays)&&state.mode!=='demo')
-    html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="more">'+t().backupNow+'</button></div>';
+    html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="settings">'+t().backupNow+'</button></div>';
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
-  html+='<section class="card hero"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
+  html+='<section class="card hero" id="sec-home"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
     '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button></p>'+
     '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
   html+='<div class="kpis">'+
@@ -595,7 +605,7 @@ function viewHome(){
     '<div class="kpi '+(d.openAlerts.length?'bad':'good')+'"><div class="n">'+d.openAlerts.length+'</div><div class="l">'+t().kpiAlerts+'</div></div>'+
     '<div class="kpi '+(d.weekCompliance>=90?'good':d.weekCompliance>=70?'warn':'bad')+'"><div class="n">'+d.weekCompliance+'%</div><div class="l">'+t().kpiWeek+'</div></div></div>';
   html+='<section class="card"><h2>📌 '+t().overdue+'</h2>'+(overdue.length?overdue.map(function(o){return '<p>'+o+'</p>';}).join(''):'<p class="ok">'+t().allDone+'</p>')+'</section>';
-  if(d.openAlerts.length)html+='<section class="card"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
+  if(d.openAlerts.length)html+='<section class="card" id="sec-alerts"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
   var streak=C.checkStreak(state.checks,todayStr()),pts=C.points(state),tip=C.tipOfDay(todayStr());
   html+='<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi good"><div class="n">🔥 '+streak+'</div><div class="l">'+t().streak+' · '+t().daysStreak+'</div></div>'+
   '<div class="kpi"><div class="n">⭐ '+pts.points+'</div><div class="l">'+t().points+' · '+t().level+' '+pts.level+' — '+esc(t().allLevels[pts.level-1])+'</div>'+
@@ -635,7 +645,7 @@ function viewTemps(){
     (!ok?(l.status==='resolved'?'<br><span class="badge ok">'+t().resolved+'</span>':'<br><button class="btn secondary small" data-resolve="'+l.id+'">✓ '+t().resolve+'</button>'):'')+
     '</td><td><button class="btn secondary small" data-del-temp="'+l.id+'" aria-label="'+t().delete+'">🗑️</button></td></tr>';
   }).join('');
-  return '<section class="card"><h1>🌡️ '+t().tempLog+'</h1><p class="muted">👆 '+t().quickTap+'</p><p class="muted">'+s.total+' '+t().logs+' · '+s.compliance+'% '+t().compliance+' · '+s.outOfRange+' '+t().alerts+'</p>'+
+  return '<section class="card" id="sec-temps"><h1>🌡️ '+t().tempLog+'</h1><p class="muted">👆 '+t().quickTap+'</p><p class="muted">'+s.total+' '+t().logs+' · '+s.compliance+'% '+t().compliance+' · '+s.outOfRange+' '+t().alerts+'</p>'+
   '<div class="eqgrid">'+eqCards+'</div></section>'+
   '<section class="card" id="log-form"><h2>➕ '+t().add+'</h2><div class="grid2"><div><label>'+t().equipment+'</label><select id="t-eq">'+
   state.equipment.filter(function(e){return e.active!==false;}).map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' ('+e.min+'–'+e.max+'°C)</option>';}).join('')+'</select></div>'+
@@ -645,13 +655,13 @@ function viewTemps(){
   '<div class="grid2"><div><label>'+t().staff+'</label><select id="t-staff">'+staffOptions(currentStaff)+'</select></div>'+
   '<div><label>'+t().note+'</label><input id="t-note" placeholder="…"></div></div>'+
   '<div id="action-box"></div><p><button class="btn" id="add-temp">➕ '+t().add+'</button></p><div id="temp-feedback"></div></section>'+
-  '<section class="card"><h2>'+t().history+'</h2><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div></section>';
+  '<section class="card" id="sec-history"><h2>'+t().history+'</h2><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div></section>';
 }
 function checkSection(key,title){
   var day=todayStr();state.checks[day]=state.checks[day]||{};
   var done=state.checks[day][key]||{};
   var p=C.checklistProgress(C.CHECKS[key],done);
-  return '<section class="card'+(p.complete?' celebrate':'')+'"><h2>'+title+' · '+p.done+'/'+p.total+(p.complete?' 🎉':'')+'</h2>'+(p.complete?'<p class="ok">✓ '+t().celebrate+'</p>':'')+'<div class="progress"><i style="width:'+p.percent+'%"></i></div>'+
+  return '<section class="card'+(p.complete?' celebrate':'')+'" id="sec-checks-'+key+'"><h2>'+title+' · '+p.done+'/'+p.total+(p.complete?' 🎉':'')+'</h2>'+(p.complete?'<p class="ok">✓ '+t().celebrate+'</p>':'')+'<div class="progress"><i style="width:'+p.percent+'%"></i></div>'+
   C.CHECKS[key].map(function(item){
     var rec=done[item.id];var isDone=rec&&(typeof rec==='object'?rec.done:rec);
     var meta=rec&&typeof rec==='object'&&rec.done?'<div class="meta">'+esc(rec.staff||'')+' · '+esc(rec.time||'')+'</div>':'';
@@ -659,7 +669,7 @@ function checkSection(key,title){
   }).join('')+'</section>';
 }
 function viewChecks(){
-  return '<section class="card"><h1>✅ '+t().checks+'</h1><label>'+t().who+'</label><select id="check-staff">'+staffOptions(currentStaff)+'</select></section>'+
+  return '<section class="card" id="sec-checks"><h1>✅ '+t().checks+'</h1><label>'+t().who+'</label><select id="check-staff">'+staffOptions(currentStaff)+'</select></section>'+
   checkSection('opening','🌅 '+t().opening)+checkSection('cleaning','🧼 '+t().cleaning)+checkSection('closing','🌙 '+t().closing)+
   '<p class="disclaimer">'+t().disclaimer+'</p>';
 }
@@ -682,14 +692,14 @@ function viewDishes(){
     '<div>'+pills(dish.allergens)+'</div><p><small>'+t().prepared+': '+esc(labelCfg.prep)+' · <b>'+t().useBy+': '+C.useByDate(labelCfg.prep,labelCfg.days)+'</b><br>'+esc(labelCfg.storage)+'</small></p></div>';
     for(var i=0;i<Math.min(24,Math.max(1,Number(labelCfg.copies)||1));i++)labels+=one;
   }
-  return '<section class="card no-print"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
+  return '<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
   '<div><label>'+t().price+'</label><input id="d-price" value="'+esc(draftDish.price)+'" placeholder="₪38"></div></div>'+
   '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'"><label>'+t().allergens+'</label><div>'+
   C.ALLERGENS.map(function(a){return '<button type="button" class="pill '+(newAllergens.indexOf(a.id)>=0?'on':'')+'" data-new-allergen="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="btn" id="add-dish">➕ '+t().addDish+'</button></p></section>'+
-  '<section class="card"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
+  '<section class="card" id="sec-matrix"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
   '<div class="print-only"><h2>'+esc(displayName())+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="muted">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
-  '<section class="card"><h2>🏷️ '+t().labels+'</h2><div class="grid2 no-print"><div><label>'+t().labelDish+'</label><select id="label-dish">'+
+  '<section class="card" id="sec-labels"><h2>🏷️ '+t().labels+'</h2><div class="grid2 no-print"><div><label>'+t().labelDish+'</label><select id="label-dish">'+
   state.dishes.map(function(d){return '<option value="'+d.id+'"'+(dish&&d.id===dish.id?' selected':'')+'>'+esc(d.name)+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().prepDate+'</label><input id="label-prep" type="date" value="'+esc(labelCfg.prep)+'"></div>'+
   '<div><label>'+t().useByDays+'</label><input id="label-days" type="number" min="0" max="30" value="'+labelCfg.days+'"></div>'+
@@ -709,13 +719,13 @@ function dishListHtml(dishes){
 }
 function viewMenu(){
   var shown=C.filterDishes(state.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
-  return '<section class="card tent"><h1>📱 '+t().qrTitle+'</h1><p class="muted no-print">'+t().qrSub+'</p>'+
+  return '<section class="card tent" id="sec-qr"><h1>📱 '+t().qrTitle+'</h1><p class="muted no-print">'+t().qrSub+'</p>'+
   '<h2>'+esc(displayName())+'</h2><canvas id="qr" width="260" height="260"></canvas><p><b>'+t().scanMe+'</b></p>'+
   '<div class="no-print"><label>Link</label><input id="menu-link" readonly value="'+esc(menuLink())+'">'+
   '<p class="row" style="justify-content:center"><button class="btn" id="copy-link">🔗 '+t().copy+'</button>'+
   (navigator.share?'<button class="btn secondary" id="share-link">📤 '+t().share+'</button>':'')+
   '<button class="btn secondary" onclick="window.print()">🖨️ '+t().print+'</button></p></div></section>'+
-  '<section class="card"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
+  '<section class="card" id="sec-menu"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="pill '+(favOnly?'on':'')+'" data-favonly="1" aria-pressed="'+favOnly+'">'+t().favOnly+'</button></p>'+
   '<p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
@@ -761,14 +771,14 @@ function viewMore(){
   var w=C.weeklyReport(state,todayStr());
   var s=C.tempStats(state.temps,eqById());
   var day=todayStr();var checks=C.dayChecks(state.checks,day);
-  return '<section class="card"><h1>📊 '+t().weekly+'</h1><div class="kpis">'+
+  return hubCardsHtml()+'<section class="card" id="sec-reports"><h1>📊 '+t().weekly+'</h1><div class="kpis">'+
   '<div class="kpi"><div class="n">'+w.totalLogs+'</div><div class="l">'+t().weekLogs+'</div></div>'+
   '<div class="kpi '+(w.compliance>=90?'good':'warn')+'"><div class="n">'+w.compliance+'%</div><div class="l">'+t().compliance+'</div></div>'+
   '<div class="kpi"><div class="n">'+w.avgChecksPercent+'%</div><div class="l">'+t().weekChecks+'</div></div>'+
   '<div class="kpi '+(w.openAlerts?'bad':'good')+'"><div class="n">'+w.openAlerts+'</div><div class="l">'+t().kpiAlerts+'</div></div></div>'+
   '<div class="scroll"><table><tr><th>'+t().day+'</th><th>'+t().logs+'</th><th>'+t().alerts+'</th><th>'+t().compliance+'</th><th>'+t().checksCol+'</th></tr>'+
   w.days.map(function(d){return '<tr><td>'+d.date+'</td><td>'+d.logs+'</td><td>'+d.outOfRange+'</td><td>'+d.compliance+'%</td><td>'+d.checksDone+'/'+d.checksTotal+' ('+d.checksPercent+'%)</td></tr>';}).join('')+'</table></div></section>'+
-  '<section class="card"><h2>🗂️ '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
+  '<section class="card" id="sec-inspection"><h2>🗂️ '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
   '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
   '<p class="row no-print"><button class="btn" onclick="window.print()">🖨️ '+t().printPack+'</button><button class="btn secondary" id="download">⬇️ '+t().download+'</button></p>'+
   '<label class="no-print">'+t().import+'</label><input class="no-print" type="file" id="import" accept="application/json">'+
@@ -778,15 +788,123 @@ function viewMore(){
   '<h3>'+t().history+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().status+'</th></tr>'+
   state.temps.slice().reverse().slice(0,80).map(function(l){var ok=C.logOk(l,eqById());return '<tr><td>'+esc(l.date)+' '+esc(l.time||'')+'</td><td>'+esc(l.unit)+'</td><td>'+esc(l.value)+'°C</td><td>'+esc(l.staff||'')+'</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'✓':(l.status==='resolved'?t().resolved:t().open))+'</td></tr>';}).join('')+'</table></div>'+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>'+
-  '<section class="card no-print"><h2>⚙️ '+t().profile+'</h2>'+profileForm('p')+'<p><button class="btn" id="save-profile">💾 '+t().save+'</button></p>'+
-  '<h3>🧊 '+t().equipment+'</h3>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p>'+
-  '<h3>'+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h3>'+
-  '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
-  playCardHtml()+badgesHtml()+expirySection()+logbookSection()+postersSection()+
-  '<section class="card no-print"><h2>🍽️ '+t().about+'</h2><p class="row"><button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
+  playCardHtml()+badgesHtml()+expirySection()+logbookSection()+postersSection();
+}
+
+function hubCardsHtml(){
+  return '<div class="hub-grid no-print">'+
+  '<button class="hub-card" data-goto="finder"><span>🔍</span><b>'+t().allFeatures+'</b><small>'+t().finderSub+'</small></button>'+
+  '<button class="hub-card" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+t().profile+' · '+t().equipment+' · '+t().language+' · '+t().dark+'</small></button></div>';
+}
+function viewSettings(){
+  return '<section class="card hero" id="sec-settings"><h1>⚙️ '+t().settings+'</h1><p class="muted">'+esc(displayName())+' · '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p></section>'+
+  '<section class="card no-print" id="sec-language"><h2>🌐 '+t().language+'</h2>'+langsHtml()+'</section>'+
+  '<section class="card no-print" id="sec-profile"><h2>🏪 '+t().profile+'</h2>'+profileForm('p')+'<p><button class="btn" id="save-profile">💾 '+t().save+'</button></p></section>'+
+  '<section class="card no-print" id="sec-equipment"><h2>🧊 '+t().equipment+'</h2>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p></section>'+
+  '<section class="card no-print" id="sec-appearance"><h2>🎨 '+t().appearance+'</h2><p class="row">'+
+  '<button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
   '<button class="btn secondary" id="sound-toggle" aria-pressed="'+!!state.settings.sound+'">🔊 '+t().sound+': '+(state.settings.sound?'✓ ON':'○ OFF')+'</button>'+
-  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button>'+
-  '<button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
+  '<button class="btn secondary" id="a11y-open">♿ '+t().openA11y+'</button>'+
+  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button></p></section>'+
+  '<section class="card no-print" id="sec-backup"><h2>💾 '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
+  '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
+  '<p class="row"><button class="btn" id="download">⬇️ '+t().download+'</button><button class="btn secondary" data-goto="more">🖨️ '+t().printPack+'</button></p>'+
+  '<label>'+t().import+'</label><input type="file" id="import" accept="application/json"></section>'+
+  '<section class="card no-print" id="sec-mode"><h2>🧪 '+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h2>'+
+  '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
+  '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
+  '<p><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>'+creditHtml()+
+  '<p class="disclaimer">'+t().disclaimer+'</p></section>';
+}
+// ---- Global finder: every feature/page/action/dish/fridge, one search ----
+function catalog(){
+  var L=t();
+  var e=function(icon,title,group,tab,anchor,kw,extra){var o={icon:icon,title:title,group:group,tab:tab,anchor:anchor,search:kw};if(extra)Object.keys(extra).forEach(function(k){o[k]=extra[k];});return o;};
+  var items=[
+   e('🏠',L.home,'grpDaily','home','sec-home','home dashboard today الرئيسية اليوم בית היום saffy صافي סאפי'),
+   e('🌡️',L.quickLog,'grpDaily','temps','log-form','temperature log fridge freezer hot cold حرارة ثلاجة مجمد تسجيل טמפרטורה מקרר מקפיא רישום'),
+   e('🧊',L.tempLog,'grpDaily','temps','sec-temps','temperatures equipment units gauges حرارة أجهزة ثلاجات טמפרטורות ציוד מקררים'),
+   e('🕘',L.history,'grpDaily','temps','sec-history','history past logs records سجل تاريخ سجلات היסטוריה רישומים'),
+   e('⚠️',L.alertsTitle,'grpDaily','home','sec-alerts','alerts out of range corrective action تنبيهات خارج النطاق إجراء تصحيحي חריגות פעולה מתקנת'),
+   e('✅',L.checks,'grpDaily','checks','sec-checks','checklist haccp daily tasks فحوصات قائمة مهام בדיקות רשימה משימות'),
+   e('🌅',L.opening,'grpDaily','checks','sec-checks-opening','opening morning start افتتاح صباح פתיחה בוקר'),
+   e('🧼',L.cleaning,'grpDaily','checks','sec-checks-cleaning','cleaning hygiene wash تنظيف نظافة غسل ניקיון היגיינה שטיפה'),
+   e('🌙',L.closing,'grpDaily','checks','sec-checks-closing','closing night end إغلاق ليل סגירה לילה'),
+   e('🥛',L.expiry,'grpDaily','more','sec-expiry','expiry expiration use by opened milk انتهاء صلاحية مفتوح حليب תפוגה פג תוקף חלב'),
+   e('📒',L.logbook,'grpDaily','more','sec-logbook','logbook delivery pest training incident سجل توصيل آفات تدريب حادث יומן משלוח הדברה הדרכה'),
+   e('🍽️',L.dishes,'grpFood','dishes','sec-dishes','dishes menu food add dish أطباق قائمة طعام إضافة מנות תפריט אוכל הוספה'),
+   e('🥜',L.matrix,'grpFood','dishes','sec-matrix','allergen matrix allergy table حساسية جدول ألרגיה מטריצת אלרגנים'),
+   e('🏷️',L.labels,'grpFood','dishes','sec-labels','labels stickers print use by ملصقات طباعة תוויות מדבקות הדפסה'),
+   e('📱',L.menu,'grpFood','menu','sec-qr','qr menu customer code share table tent قائمة زبائن رمز مشاركة תפריט לקוחות קוד שיתוף'),
+   e('👀',L.customerMenu,'grpFood','menu','sec-menu','customer menu allergen filter favorites قائمة زبون حساسية مفضلة תפריט לקוח אלרגנים מועדפים'),
+   e('🖨️',L.posters,'grpFood','more','sec-posters','posters print hand washing allergies بوسترات طباعة غسل يدين כרזות הדפסה שטיפת ידיים'),
+   e('🎮',L.play,'grpFun','home','sec-play','games play train training ألعاب لعب تدريب משחקים הדרכה'),
+   e('🥜',L.gameAllergen,'grpFun','play',null,'allergen match game لعبة حساسية משחק אלרגנים',{game:'allergen'}),
+   e('🌡️',L.gameQuiz,'grpFun','play',null,'temperature quiz game مسابقة حرارة חידון טמפרטורה',{game:'quiz'}),
+   e('🔎',L.gameHazard,'grpFun','play',null,'spot hazard game kitchen danger اصطد خطر مطبخ צייד סכנות מטבח',{game:'hazard'}),
+   e('🏅',L.badges,'grpFun','home','sec-badges','badges achievements points level شارات نقاط مستوى תגים נקודות רמה'),
+   e('⭐',L.challenge,'grpFun','home','sec-challenge','daily challenge تحدي اليوم אתגר יומי'),
+   e('🔥',L.streak,'grpFun','home','sec-home','streak points level سلسلة نقاط مستوى רצף נקודות רמה'),
+   e('📸',L.shareCard,'grpFun','settings','sec-about','share card star image مشاركة بطاقة نجم שיתוף כרטיס כוכב'),
+   e('📊',L.weekly,'grpReports','more','sec-reports','weekly report compliance statistics تقرير أسبوعي امتثال דוח שבועי עמידה'),
+   e('📈',L.trendTitle,'grpReports','home','sec-trend','trend chart 14 days اتجاه رسم מגמה גרף'),
+   e('🗂️',L.exportTitle,'grpReports','more','sec-inspection','inspection pack inspector print تفتيش مفتش طباعة ביקורת מבקר הדפסה'),
+   e('💾',L.download,'grpReports','settings','sec-backup','backup export import json download نسخة احتياطية تصدير استيراد גיבוי ייצוא ייבוא'),
+   e('⚙️',L.settings,'grpSettings','settings','sec-settings','settings options إعدادات خيارات הגדרות אפשרויות'),
+   e('🏪',L.profile,'grpSettings','settings','sec-profile','business profile name address phone owner logo محل اسم عنوان هاتف مالك עסק שם כתובת טלפון בעלים'),
+   e('👥',L.staffTitle,'grpSettings','settings','sec-profile','staff initials team موظفين فريق צוות'),
+   e('🧊',L.equipment+' — '+L.settings,'grpSettings','settings','sec-equipment','equipment fridges add edit range أجهزة ثلاجات إضافة تعديل ציוד מקררים הוספה עריכה'),
+   e('🌐',L.language,'grpSettings','settings','sec-language','language english arabic hebrew لغة عربي عبري إنجليزي שפה עברית ערבית אנגלית'),
+   e('🌙',L.dark,'grpSettings','settings','sec-appearance','dark mode night theme وضع ليلي داكن מצב כהה לילה'),
+   e('🔊',L.sound,'grpSettings','settings','sec-appearance','sound effects audio صوت مؤثرات צליל קול'),
+   e('♿',L.openA11y,'grpSettings','settings','sec-appearance','accessibility larger text contrast dyslexia read aloud إمكانية وصول نص كبير تباين قراءة נגישות טקסט גדול ניגודיות קריאה',{a11y:true}),
+   e('👋',L.replayTour,'grpSettings','settings','sec-appearance','tour help welcome guide جولة مساعدة دليل סיור עזרה מדריך'),
+   e('🧪',L.mode,'grpSettings','settings','sec-mode','demo reset start fresh clear تجريبي إعادة مسح بداية דמו איפוס מחיקה'),
+   e('🍽️',L.about,'grpSettings','settings','sec-about','about credit developer razan jaber حول مطورة رزان جبر אודות מפתחת רזאן ג׳בר'),
+   e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
+  ];
+  state.dishes.forEach(function(d){
+    items.push(e('🍽️',d.name,'grpFood','dishes','sec-matrix','dish '+(d.desc||'')+' '+(d.allergens||[]).join(' '),{dish:d.name}));
+  });
+  state.equipment.forEach(function(eq){
+    items.push(e(eq.type==='freezer'?'🧊':eq.type==='hot'?'🔥':'❄️',eq.name,'grpDaily','temps','log-form','fridge freezer equipment '+(eq.location||'')+' '+(L[eq.type]||''),{eq:eq.id}));
+  });
+  return items;
+}
+function findItemHtml(it,i){
+  return '<button class="find-item" data-find="'+i+'"><span class="find-ic">'+it.icon+'</span><span class="grow"><b>'+esc(it.title)+'</b></span><span aria-hidden="true">›</span></button>';
+}
+function viewFinder(){
+  var all=catalog();
+  var results=C.searchCatalog(all,finderQuery);
+  lastCatalog=results;
+  var body='';
+  if(!results.length)body='<section class="card"><p>'+t().noResults+'</p></section>';
+  else if(finderQuery.trim()){
+    body='<section class="card"><h2>🔍 '+results.length+' '+t().results+'</h2><div class="finder-list">'+
+      results.map(findItemHtml).join('')+'</div></section>';
+  }else{
+    ['grpDaily','grpFood','grpFun','grpReports','grpSettings'].forEach(function(g){
+      var list=results.map(function(it,i){return{it:it,i:i};}).filter(function(x){return x.it.group===g;});
+      if(list.length)body+='<section class="card"><h2>'+t()[g]+'</h2><div class="finder-list">'+
+        list.map(function(x){return findItemHtml(x.it,x.i);}).join('')+'</div></section>';
+    });
+  }
+  return '<section class="card hero"><h1>🔍 '+t().allFeatures+'</h1><p class="muted">'+t().finderSub+'</p>'+
+  '<label for="finder-search" style="color:#fff">'+t().finder+'</label>'+
+  '<input id="finder-search" type="search" value="'+esc(finderQuery)+'" placeholder="'+esc(t().searchAll)+'" autocomplete="off"></section>'+body;
+}
+function goToItem(it){
+  if(!it)return;
+  setupMode=false;
+  if(it.game){startGame(it.game);return;}
+  if(it.dish)dishQuery=it.dish;
+  if(it.eq)pendingEq=it.eq;
+  if(it.a11y)a11yOpen=true;
+  tab=it.tab||'home';
+  pendingAnchor=it.anchor||null;
+  render();
+  if(!pendingAnchor)window.scrollTo(0,0);
 }
 function viewSetup(){
   return '<section class="card hero"><h1>🍽️ '+t().setupTitle+'</h1><p class="muted">'+t().setupSub+'</p></section>'+
@@ -805,9 +923,15 @@ function drawQr(){
   }catch(e){canvas.style.display='none';}
 }
 function bind(){
+  var fs=document.getElementById('finder-search');
+  if(fs){fs.oninput=function(){finderQuery=fs.value;var pos=fs.selectionStart;render();var n=document.getElementById('finder-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
+    if(focusFinder){focusFinder=false;fs.focus();}}
+  document.querySelectorAll('[data-find]').forEach(function(b){b.onclick=function(){goToItem(lastCatalog[Number(b.dataset.find)]);};});
+  var ao=document.getElementById('a11y-open');
+  if(ao)ao.onclick=function(){a11yOpen=true;render();};
   document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){state.lang=b.dataset.lang;save(true);render();};});
   document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;setupMode=false;render();window.scrollTo(0,0);};});
-  document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){tab=b.dataset.goto;render();window.scrollTo(0,0);};});
+  document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){tab=b.dataset.goto;setupMode=false;if(tab==='finder')focusFinder=true;render();window.scrollTo(0,0);};});
   var sm=document.getElementById('start-mine');
   if(sm)sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};
   document.querySelectorAll('[data-resolve]').forEach(function(b){b.onclick=function(){
@@ -1085,9 +1209,13 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():viewMore())+tourHtml()+a11yHtml();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():viewMore())+tourHtml()+a11yHtml();
   if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
   bind();celebrateProgress();
+  if(pendingEq){var sel=document.getElementById('t-eq');if(sel)sel.value=pendingEq;pendingEq='';}
+  if(pendingAnchor){var el=document.getElementById(pendingAnchor);pendingAnchor=null;
+    if(el){try{el.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});}catch(e){try{el.scrollIntoView();}catch(e2){}}
+      if(el.classList){el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1600);}}}
 }
 window.addEventListener('hashchange',render);
 (function(){
@@ -1122,7 +1250,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=8').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=9').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();

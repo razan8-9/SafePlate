@@ -353,7 +353,26 @@
     var pct=50+((Number(value)-(lo+hi)/2)/(span*2))*100;
     return Math.max(4,Math.min(100,Math.round(pct)));
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent};
+  // Global finder: match every query word against an item's trilingual
+  // search text (title + keywords). Diacritic/case-insensitive.
+  function normalizeSearch(s){
+    return String(s==null?'':s).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652\u05b0-\u05bd]/g,'')
+      .replace(/[׳'’]/g,'').replace(/\s+/g,' ').trim();
+  }
+  function searchCatalog(items,query){
+    var q=normalizeSearch(query);
+    if(!q)return (items||[]).slice();
+    var words=q.split(' ');
+    return (items||[]).map(function(it){
+      var hay=normalizeSearch((it.title||'')+' '+(it.search||''));
+      var title=normalizeSearch(it.title||'');
+      if(!words.every(function(w){return hay.indexOf(w)>=0;}))return null;
+      var score=words.reduce(function(n,w){return n+(title.indexOf(w)===0?0:title.indexOf(w)>=0?1:2);},0);
+      return {it:it,score:score};
+    }).filter(Boolean).sort(function(a,b){return a.score-b.score;}).map(function(x){return x.it;});
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);
