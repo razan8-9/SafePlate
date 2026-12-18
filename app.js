@@ -719,6 +719,22 @@ function cookingSection(){
   '<h3>'+t().cookHistory+'</h3>'+(state.cooking.length?'<div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().cookDish+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div>':'<p class="muted">'+t().noCooking+'</p>')+'</section>';
 }
 
+// ---- v16: always-visible Start / Business setup card (Home + Settings) ----
+var S16={
+en:{setupDemoSub:'You are exploring demo data. Start your business to clear the sample café and enter your real name, fridges, dishes and staff.',setupBizTitle:'Business setup',setupBizSub:'Your business is active. Edit your profile, fridges and staff — or reset back to demo data to explore again.',editProfile:'Edit business profile',backToDemo:'Reset to demo',confirmBackToDemo:'Reset to demo data? This replaces your current records with sample data. Export a backup first if unsure.'},
+ar:{setupDemoSub:'أنت تستكشف بيانات تجريبية. ابدأ عملك لمسح المقهى النموذجي وإدخال اسمك الحقيقي وثلاجاتك وأطباقك وطاقمك.',setupBizTitle:'إعداد العمل',setupBizSub:'عملك مفعّل. عدّل ملفك وثلاجاتك وطاقمك — أو أعد البيانات التجريبية للاستكشاف من جديد.',editProfile:'تعديل ملف العمل',backToDemo:'إعادة البيانات التجريبية',confirmBackToDemo:'إعادة البيانات التجريبية؟ هذا يستبدل سجلاتك الحالية ببيانات نموذجية. صدّر نسخة احتياطية أولًا إن لم تكن متأكدًا.'},
+he:{setupDemoSub:'אתם חוקרים נתוני דמו. התחילו את העסק כדי למחוק את בית הקפה לדוגמה ולהזין את השם, המקררים, המנות והצוות האמיתיים שלכם.',setupBizTitle:'הגדרת העסק',setupBizSub:'העסק שלכם פעיל. ערכו פרופיל, מקררים וצוות — או אפסו בחזרה לנתוני דמו כדי לחקור שוב.',editProfile:'עריכת פרופיל העסק',backToDemo:'איפוס לדמו',confirmBackToDemo:'לאפס לנתוני דמו? זה יחליף את הרשומות הנוכחיות בנתוני דוגמה. ייצאו גיבוי קודם אם אינכם בטוחים.'}};
+['en','ar','he'].forEach(function(l){Object.keys(S16[l]).forEach(function(k){I[l][k]=S16[l][k];});});
+function setupCardHtml(){
+  if(state.mode==='demo')return '<section class="card setup-card no-print" id="sec-start-business"><h2>🚀 '+t().startMine+'</h2>'+
+    '<p>🧪 '+t().demoBanner+'</p><p class="muted">'+t().setupDemoSub+'</p>'+
+    '<p><button class="btn js-start-mine" id="start-mine">🚀 '+t().startMine+'</button></p></section>';
+  return '<section class="card setup-card no-print" id="sec-start-business"><h2>🏪 '+t().setupBizTitle+'</h2>'+
+    '<p><b>'+esc(displayName())+'</b> · '+t().myBusiness+'</p><p class="muted">'+t().setupBizSub+'</p>'+
+    '<p class="row"><button class="btn" data-guide-go="settings:sec-profile">✏️ '+t().editProfile+'</button>'+
+    '<button class="btn secondary" data-guide-go="settings:sec-equipment">🧊 '+t().equipment+'</button>'+
+    '<button class="btn secondary js-reset-demo">🧪 '+t().backToDemo+'</button></p></section>';
+}
 function viewHome(){
   var d=C.dashboard(state,todayStr());
   var checksLeft=d.checks.overall.total-d.checks.overall.done;
@@ -729,7 +745,7 @@ function viewHome(){
   if(d.unfitActive&&d.unfitActive.length)overdue.push('⛔ <b>'+t().unfitStaff+':</b> '+d.unfitActive.map(function(e){return esc(e.staff||'—');}).join(', '));
   if(d.cookingOpen&&d.cookingOpen.length)overdue.push('🍳 <b>'+t().cooking+':</b> '+d.cookingOpen.length+' <75°C '+t().open);
   var html='';
-  if(state.mode==='demo')html+='<div class="banner demo"><span class="grow">🧪 '+t().demoBanner+'</span><button class="btn small" id="start-mine">'+t().startMine+'</button></div>';
+  html+=setupCardHtml();
   var pendingCh=C.pendingChanges(state.allergenChanges,state.staff);
   if(pendingCh.length)html+='<div class="banner alert"><span class="grow">🔄 <b>'+t().changeBanner+'</b> ('+pendingCh.length+')</span><button class="btn small" data-guide-go="dishes:sec-change-guard">'+t().iRead+'</button></div>';
   if(C.backupDue(state.settings.lastBackup,todayStr(),state.settings.backupEveryDays)&&state.mode!=='demo')
@@ -953,7 +969,7 @@ function hubCardsHtml(){
   '<button class="hub-card" data-goto="ask"><span>🦉</span><b>'+t().askSaffy+'</b><small>'+t().askSub+'</small></button>'+'<button class="hub-card" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+t().profile+' · '+t().equipment+' · '+t().language+' · '+t().dark+'</small></button></div>';
 }
 function viewSettings(){
-  return '<section class="card hero" id="sec-settings"><h1>⚙️ '+t().settings+'</h1><p class="muted">'+esc(displayName())+' · '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p></section>'+
+  return '<section class="card hero" id="sec-settings"><h1>⚙️ '+t().settings+'</h1><p class="muted">'+esc(displayName())+' · '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p></section>'+setupCardHtml()+
   '<section class="card no-print" id="sec-language"><h2>🌐 '+t().language+'</h2>'+langsHtml()+'</section>'+
   '<section class="card no-print" id="sec-profile"><h2>🏪 '+t().profile+'</h2>'+profileForm('p')+'<p><button class="btn" id="save-profile">💾 '+t().save+'</button></p></section>'+
   '<section class="card no-print" id="sec-equipment"><h2>🧊 '+t().equipment+'</h2>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p></section>'+
@@ -970,7 +986,7 @@ function viewSettings(){
   '<p>🍳 <b>'+t().cookTarget+': ≥75°C</b></p><p>🤒 '+t().fitHint+'</p><p>🚨 '+t().guestNote+'</p>'+
   '<p class="row"><button class="btn secondary" data-goto="temps">🍳 '+t().cooking+'</button><button class="btn secondary" data-goto="checks">🤒 '+t().fitness+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button><button class="btn secondary" data-guide-go="dishes:sec-change-guard">🔄 '+t().changeGuard+'</button><button class="btn secondary" data-goto="ask">🦉 '+t().askSaffy+'</button></p></section>'+
   '<section class="card no-print" id="sec-mode"><h2>🧪 '+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h2>'+
-  '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
+  '<p class="row">'+(state.mode==='demo'?'<button class="btn js-start-mine">🚀 '+t().startMine+'</button>':'<button class="btn" data-guide-go="settings:sec-profile">✏️ '+t().editProfile+'</button>')+'<button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
   '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
   '<p><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>'+creditHtml()+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>';
@@ -1400,6 +1416,8 @@ function catalog(){
    e('🚨',L.emergency,'grpDaily','more','sec-emergency','allergy emergency epipen 101 anaphylaxis incident طوارئ حساسية إبينفرين حادث חירום אלרגיה אפיפן אירוע'),
    e('🛍️',L.rescueBag,'grpFood','more','sec-rescue','surplus rescue bag leftovers closing whatsapp co2 كيس إنقاذ فائض بقايا إغلاق שקית הצלה עודפים שאריות'),
    e('🦉',L.askSaffy,'grpFun','ask','sec-ask','ask saffy question help chat اسأل صافي سؤال مساعدة שאלו סאפי שאלה עזרה'),
+   e('🚀',L.startMine,'grpSettings','home','sec-start-business','start my business setup begin open cafe demo ابدأ عملي إعداد عمل بداية مقهى تجريبي התחלת העסק שלי הגדרת עסק התחלה דמו'),
+   e('🏪',L.setupBizTitle,'grpSettings','settings','sec-start-business','business setup edit profile reset demo start إعداد العمل تعديل ملف إعادة تجريبي הגדרת העסק עריכת פרופיל איפוס דמו'),
    e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
   ];
   state.dishes.forEach(function(d){
@@ -1473,8 +1491,7 @@ function bind(){
   document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){tab=b.dataset.goto;setupMode=false;if(tab==='finder')focusFinder=true;render();window.scrollTo(0,0);};});
   document.querySelectorAll('[data-guide-go]').forEach(function(b){b.onclick=function(){var p=b.dataset.guideGo.split(':');tab=p[0];setupMode=false;pendingAnchor=p[1]||null;render();};});
   document.querySelectorAll('[data-guide-step]').forEach(function(cb){cb.onchange=function(){guideDone[cb.dataset.guideStep]=cb.checked;render();var el=document.getElementById('sec-guide-routine');try{if(el)el.scrollIntoView();}catch(e){}};});
-  var sm=document.getElementById('start-mine');
-  if(sm)sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};
+  document.querySelectorAll('.js-start-mine,#start-mine').forEach(function(sm){sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};});
   document.querySelectorAll('[data-resolve]').forEach(function(b){b.onclick=function(){
     state.temps.forEach(function(l){if(l.id===b.dataset.resolve)l.status='resolved';});save();render();confetti(false);};});
   document.querySelectorAll('[data-log-eq]').forEach(function(b){b.onclick=function(){
@@ -1651,8 +1668,7 @@ function bind(){
   var aeq=document.getElementById('add-eq');
   if(aeq)aeq.onclick=function(){readEquipment();state.equipment.push({id:uid(),name:'New fridge',type:'fridge',min:0,max:4,location:'',active:true});save(true);render();};
   document.querySelectorAll('[data-del-eq]').forEach(function(b){b.onclick=function(){readEquipment();state.equipment.splice(Number(b.dataset.delEq),1);save(true);render();};});
-  var rd=document.getElementById('reset-demo');
-  if(rd)rd.onclick=function(){var lang=state.lang;state=sample();state.lang=lang;save();tab='home';render();};
+  document.querySelectorAll('.js-reset-demo,#reset-demo').forEach(function(rd){rd.onclick=function(){if(state.mode!=='demo'&&!confirm(t().confirmBackToDemo))return;var lang=state.lang;state=sample();state.lang=lang;save();tab='home';render();window.scrollTo(0,0);};});
   var sf=document.getElementById('start-fresh');
   if(sf)sf.onclick=function(){if(confirm(t().confirmFresh)){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);}};
   // --- v6 interactions ---

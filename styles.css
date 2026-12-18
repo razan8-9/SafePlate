@@ -62,6 +62,9 @@ main{flex:1;max-width:880px;margin:0 auto;width:100%;padding:18px 16px 110px}
 .kpi.warn .n{color:var(--amber)} .kpi.bad .n{color:var(--red)} .kpi.good .n{color:var(--green)}
 .banner{border-radius:var(--radius);padding:13px 16px;margin-bottom:14px;font-size:.93rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner.demo{background:var(--amber-bg);border:1px solid #fcd34d}
+.setup-card{border:2px solid var(--accent);background:linear-gradient(135deg,#ecfdf5,var(--card))}
+.setup-card h2{font-size:1.25rem}
+body.dark .setup-card{background:var(--card)}
 .banner.alert{background:var(--red-bg);border:1px solid #fca5a5}
 .banner.info{background:#e0f2fe;border:1px solid #7dd3fc}
 .progress{height:9px;background:#e8ede9;border-radius:99px;overflow:hidden;margin:8px 0 12px}

@@ -273,5 +273,25 @@ check('v14 finder finds ask saffy', [...d.querySelectorAll('[data-find]')].some(
 fsearch('change guard');
 check('v14 finder finds change guard', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🔄')));
 
+
+// --- v16 always-visible Start / Business setup card ---
+clickTab('home');
+check('v16 demo home shows prominent start card', !!d.getElementById('sec-start-business') && !!d.getElementById('start-mine'));
+d.querySelector('#topbar [data-goto="settings"]').click();
+check('v16 demo settings shows start card + mode start button', !!d.getElementById('sec-start-business') && d.querySelectorAll('.js-start-mine').length>=2);
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('setup');
+check('v16 finder finds start/setup', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚀')||b.textContent.includes('🏪')));
+clickTab('home');
+d.getElementById('start-mine').click();
+check('v16 start opens setup form', !!d.getElementById('finish-setup'));
+d.getElementById('finish-setup').click();
+check('v16 business home still shows setup card (edit+reset, no start)', !!d.getElementById('sec-start-business') && !d.getElementById('start-mine') && !!d.querySelector('.js-reset-demo') && !!d.querySelector('[data-guide-go="settings:sec-profile"]') && JSON.parse(w.localStorage.getItem('safeplate-v2')).mode==='business');
+d.querySelector('#topbar [data-goto="settings"]').click();
+check('v16 business settings shows setup card', !!d.getElementById('sec-start-business') && !!d.querySelector('.js-reset-demo'));
+clickTab('home');
+w.confirm=()=>true;
+d.querySelector('.js-reset-demo').click();
+check('v16 reset to demo restores start card', !!d.getElementById('start-mine') && JSON.parse(w.localStorage.getItem('safeplate-v2')).mode==='demo');
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
