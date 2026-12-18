@@ -47,7 +47,7 @@ profile:'ملف العمل',bizName:'اسم المحل',address:'العنوان'
 mode:'الوضع',demoMode:'بيانات تجريبية',myBusiness:'عملي',resetDemo:'إعادة البيانات التجريبية',startFresh:'بداية جديدة (مسح الكل)',confirmFresh:'مسح كل السجلات وبدء عملك الحقيقي؟ صدّر نسخة احتياطية أولًا إن لم تكن متأكدًا.',
 disclaimer:'يساعدك SafePlate على حفظ سجلات بأسلوب HACCP. ليس شهادة أو تفتيشًا أو استشارة قانونية. اتبع دائمًا متطلبات وزارة الصحة والبلدية وتحقق من معلومات الحساسية لكل طبق.',
 saved:'حُفظ على هذا الجهاز',fridge:'ثلاجة',freezer:'مجمد',hot:'حفظ ساخن',coldDisplay:'عرض بارد',custom:'مخصص',date:'التاريخ',time:'الوقت',status:'الحالة',open:'مفتوح',
-credit:'طوّرته رزان جابر',about:'حول SafePlate',setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
+credit:'طوّرته رزان جبر',about:'حول SafePlate',setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
 he:{tag:'ערכת HACCP ואלרגנים',home:'בית',temps:'טמפרטורות',checks:'בדיקות',dishes:'מנות',menu:'תפריט QR',more:'עוד',reports:'דוחות',settings:'הגדרות',
 demoBanner:'מצב דמו — נתוני בית קפה לדוגמה. אפשר לחקור בחופשיות; אלה לא הרשומות האמיתיות שלכם.',startMine:'התחלת העסק שלי',keepDemo:'המשך חקירה',
 hello:'היום ב',sub:'יומני טמפרטורה, בדיקות HACCP, מטריצת אלרגנים, תוויות ותפריט QR ללקוחות — רשומות מקצועיות בטלפון, אופליין, בערבית, עברית ואנגלית.',
@@ -70,7 +70,7 @@ profile:'פרופיל העסק',bizName:'שם העסק',address:'כתובת',pho
 mode:'מצב',demoMode:'נתוני דמו',myBusiness:'העסק שלי',resetDemo:'איפוס נתוני דמו',startFresh:'התחלה מחדש (מחיקת הכול)',confirmFresh:'למחוק את כל הרשומות ולהתחיל את העסק האמיתי? ייצאו גיבוי קודם אם אינכם בטוחים.',
 disclaimer:'SafePlate עוזר לשמור רשומות בסגנון HACCP. זו אינה הסמכה, ביקורת או ייעוץ משפטי. פעלו תמיד לפי דרישות משרד הבריאות והרשות המקומית ואמתו מידע אלרגנים לכל מנה.',
 saved:'נשמר במכשיר זה',fridge:'מקרר',freezer:'מקפיא',hot:'החזקה חמה',coldDisplay:'תצוגה קרה',custom:'מותאם',date:'תאריך',time:'שעה',status:'סטטוס',open:'פתוח',
-credit:'פותח על ידי רזאן ג\'אבר',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
+credit:'פותח על ידי רזאן ג׳בר',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowTime(){return new Date().toTimeString().slice(0,5);}
@@ -523,7 +523,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=4').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=5').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();
