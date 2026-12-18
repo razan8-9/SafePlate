@@ -2,33 +2,37 @@
 
 **Live:** https://razan8-9.github.io/SafePlate/
 
-A mobile-first, offline-friendly web app that replaces the paper pile in small cafés, bakeries and market stalls: temperature logs with out-of-range flags, daily HACCP checklists, a dish → allergen matrix, printable labels, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
+A professional, mobile-first, offline-friendly web app that replaces the paper pile in small cafés, bakeries and market stalls: a status dashboard, temperature logs with a corrective-action workflow, daily HACCP checklists, a dish → allergen matrix, a label designer, a weekly compliance report, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
 
 Built by Razan Jaber, a software developer and microbiologist who spent 2021–2025 doing food-safety / HACCP work in a bio lab. This is the tool she wished the small places she inspected had.
 
 ## What it does
 
-- 🌡️ **Temperature logs** — fridge (0–5°C), freezer (≤ −18°C), hot holding (≥ 60°C), cold display (0–8°C). Out-of-range entries are flagged immediately, with a corrective-action note field, history table and a simple chart.
-- ✅ **Daily HACCP checklists** — opening, cleaning and closing checks with progress, stored per date.
-- 🍽️ **Dish → allergen matrix** — the EU 14 allergens, tap-to-tag dish editor, matrix view (icons + text, never colour alone).
-- 🏷️ **Printable allergen labels** — per-dish labels with business name and date.
-- 📱 **Customer QR allergen menu** — the whole menu is encoded *inside the link itself* (base64url JSON in the URL hash). No account, no server, no database. Customers scan, filter "hide sesame / milk / …", and see what they can eat.
-- 🗂️ **Inspection pack** — printable summary (temps, compliance %, checklists, matrix) plus JSON export/import of all records.
-- 🌍 **Trilingual AR/HE/EN** with RTL layout mirroring, sample café data on first load, localStorage persistence, service-worker offline cache, installable PWA manifest.
+- 📊 **Dashboard** — today's status at a glance: equipment logged, checklist %, open alerts, 7-day compliance, and an overdue list (missing temperature logs, unfinished checks).
+- 🧪 **Demo vs. my business** — explore with sample café data, then one tap clears it into a setup flow for your real business profile (name, logo text, address, phone, owner, staff initials).
+- 🌡️ **Equipment & temperature logs** — your own fridges/freezers/hot-holding units, each with a custom safe range and location. Out-of-range readings trigger a **corrective-action workflow** (moved food / called technician / discarded / reheated…) and stay as open alerts until marked resolved. Every log carries staff initials.
+- ✅ **Daily HACCP checklists** — opening, cleaning and closing checks, **fully trilingual** (AR/HE/EN), ticked with staff initials and timestamps, stored per date.
+- 🍽️ **Dish → allergen matrix** — EU 14 allergens, tap-to-tag editor, print-ready A4 matrix.
+- 🏷️ **Label designer** — pick a dish, prep date, use-within days, copies and storage note; print labels with use-by date and allergens.
+- 📱 **Customer QR allergen menu** — the menu is encoded *inside the link itself* (base64url JSON in the URL hash). No account, no server. QR is generated **locally** (bundled library, works offline), with a printable table tent and share/copy link. Customers filter "hide sesame / milk / …".
+- 📈 **Weekly compliance report + inspection pack** — 7-day logs/alerts/checklist completion, printable inspector summary, JSON backup export/import with a backup reminder.
 
 ## Decisions & trade-offs
 
-- **No backend, on purpose.** A QR menu that needs a server dies when the subscription lapses. Encoding the menu in the URL means the printed QR works forever, for free, on GitHub Pages. Trade-off: very large menus make long URLs/dense QR codes — fine for a café menu, wrong for a 200-dish chain.
-- **Vanilla JS, no build step.** One `core.js` of pure functions (temperature rules, allergen filtering, menu encoding, checklist progress) shared by the browser app and the Node test suite. Recruiters can read the whole thing; there is nothing to `npm install`.
-- **Records live on the phone** (localStorage). Private and offline in a kitchen with bad signal. Trade-off: no multi-device sync — JSON export/import is the escape hatch, and a sync backend is the obvious paid tier.
+- **No backend, on purpose.** A QR menu that needs a server dies when the subscription lapses. Encoding the menu in the URL means the printed QR works forever, for free, on GitHub Pages. Trade-off: very large menus make dense QR codes — fine for a café, wrong for a 200-dish chain.
+- **Vanilla JS, no build step.** One `core.js` of pure functions (temperature rules, dashboard/weekly stats, allergen filtering, menu encoding) shared by the browser app and the Node test suite. The only bundled dependency is the MIT-licensed `qrcode-generator` (`qr.js`) so QR codes work offline with no CDN.
+- **Records live on the phone** (localStorage). Private and offline in a kitchen with bad signal. Trade-off: no multi-device sync — JSON backup/import is the escape hatch, and a sync backend is the obvious paid tier.
 - **Honest scope.** SafePlate supports HACCP-style record-keeping. It is **not** certification, inspection, or legal advice, and says so in the app in all three languages. Allergen data is only as good as what the business enters.
 
 ## Tests
 
 ```bash
-node tests/core.test.js   # 17 tests: temp ranges, allergen matrix/filtering,
-                          # checklist progress, menu encode/decode (incl. Arabic/Hebrew), stats
+node tests/core.test.js   # 20 tests: temp ranges (incl. custom equipment), dashboard
+                          # overdue/alerts, weekly report, trilingual checklists,
+                          # allergen filtering, menu encode/decode, backup due
 ```
+
+Plus jsdom interaction tests at phone width during development: dashboard KPIs, alert resolve, corrective-action flow, checklist ticking with staff, AR/HE RTL switching, dish creation, label use-by, local QR menu, avoid-allergen filtering, setup flow, customer menu via hash.
 
 ## Run locally
 
@@ -36,8 +40,8 @@ Open `index.html` in a browser, or serve the folder: `python3 -m http.server 800
 
 ## Roadmap
 
-Multi-site sync, staff PINs, supplier/delivery temperature checks, use-by date tracking with alerts, PDF inspection pack, Hebrew/Arabic checklist localisation, paid setup service for Haifa food businesses.
+Multi-site sync, staff PINs, supplier/delivery temperature checks, use-by stock alerts, PDF inspection pack, paid setup service for Haifa food businesses.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Bundled `qr.js` is qrcode-generator by Kazuhiko Arase (MIT).

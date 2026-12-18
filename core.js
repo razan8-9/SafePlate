@@ -21,16 +21,56 @@
     fridge: {min:0, max:5, label:'Fridge 0–5°C'},
     freezer: {min:-30, max:-18, label:'Freezer ≤ −18°C'},
     hot: {min:60, max:100, label:'Hot holding ≥ 60°C'},
-    coldDisplay: {min:0, max:8, label:'Cold display 0–8°C'}
+    coldDisplay: {min:0, max:8, label:'Cold display 0–8°C'},
+    custom: {min:0, max:5, label:'Custom range'}
   };
-  function evaluateTemp(type, value) {
-    var rule = TEMP_RULES[type];
-    if (!rule) return {ok:false, status:'unknown-type'};
+  var CHECKS = {
+    opening: [
+      {id:'hands', en:'Wash hands, clean uniform / apron', ar:'غسل اليدين، زي نظيف / مريول', he:'שטיפת ידיים, מדים נקיים / סינר'},
+      {id:'temps', en:'Check fridge & freezer temperatures', ar:'فحص حرارة الثلاجات والمجمدات', he:'בדיקת טמפרטורת מקררים ומקפיאים'},
+      {id:'dates', en:'Check use-by dates, discard expired food', ar:'فحص تواريخ الانتهاء والتخلص من المنتهي', he:'בדיקת תאריכי תפוגה וסילוק פג תוקף'},
+      {id:'surfaces', en:'Sanitize work surfaces', ar:'تعقيم أسطح العمل', he:'חיטוי משטחי עבודה'},
+      {id:'pests', en:'Check pest signs, doors & windows closed', ar:'فحص علامات الآفات وإغلاق الأبواب والنوافذ', he:'בדיקת סימני מזיקים, דלתות וחלונות סגורים'}
+    ],
+    cleaning: [
+      {id:'boards', en:'Boards & knives washed and sanitized', ar:'غسل وتعقيم الألواح والسكاكين', he:'שטיפה וחיטוי קרשים וסכינים'},
+      {id:'fridge-shelves', en:'Fridge shelves wiped, spills cleaned', ar:'مسح رفوف الثلاجة وتنظيف الانسكابات', he:'ניגוב מדפי מקרר וניקוי נזילות'},
+      {id:'floor', en:'Floor swept and mopped', ar:'كنس ومسح الأرضية', he:'טאטוא ושטיפת רצפה'},
+      {id:'toilets', en:'Toilets cleaned and stocked', ar:'تنظيف المراحيض وتجهيزها', he:'ניקיון שירותים וחידוש מלאי'},
+      {id:'hood', en:'Grease / hood area wiped', ar:'مسح منطقة الدهون والشفاط', he:'ניגוב אזור שומן וקולט אדים'}
+    ],
+    closing: [
+      {id:'leftovers', en:'Leftovers cooled, labeled and dated', ar:'تبريد البقايا ووضع ملصق وتاريخ', he:'קירור שאריות, תיוג ותאריך'},
+      {id:'sanitize', en:'Clean & sanitize surfaces and boards', ar:'تنظيف وتعقيم الأسطح والألواح', he:'ניקוי וחיטוי משטחים וקרשים'},
+      {id:'bins', en:'Bins emptied, liners replaced', ar:'تفريغ السلال وتبديل الأكياس', he:'ריקון פחים והחלפת שקיות'},
+      {id:'final-temps', en:'Final fridge & freezer temperature check', ar:'فحص أخير لحرارة الثلاجات والمجمدات', he:'בדיקת טמפרטורה אחרונה למקררים ומקפיאים'},
+      {id:'lockup', en:'Lights / gas / water off, doors locked', ar:'إطفاء الأضواء والغاز والماء وقفل الأبواب', he:'כיבוי אורות / גז / מים ונעילת דלתות'}
+    ]
+  };
+  function evaluateRange(min, max, value) {
     var v = Number(value);
     if (!isFinite(v)) return {ok:false, status:'invalid'};
-    if (v < rule.min) return {ok:false, status:'too-cold', rule:rule};
-    if (v > rule.max) return {ok:false, status:'too-warm', rule:rule};
-    return {ok:true, status:'in-range', rule:rule};
+    if (v < min) return {ok:false, status:'too-cold'};
+    if (v > max) return {ok:false, status:'too-warm'};
+    return {ok:true, status:'in-range'};
+  }
+  function evaluateTemp(type, value, equipment) {
+    if (equipment && isFinite(equipment.min) && isFinite(equipment.max)) {
+      var r = evaluateRange(Number(equipment.min), Number(equipment.max), value);
+      r.rule = {min:Number(equipment.min), max:Number(equipment.max), label:equipment.min+'–'+equipment.max+'°C'};
+      return r;
+    }
+    var rule = TEMP_RULES[type];
+    if (!rule) return {ok:false, status:'unknown-type'};
+    var res = evaluateRange(rule.min, rule.max, value);
+    res.rule = rule;
+    return res;
+  }
+  function logOk(log, equipmentById) {
+    var eq = equipmentById && log.equipmentId ? equipmentById[log.equipmentId] : null;
+    if (eq) return evaluateTemp(eq.type, log.value, eq).ok;
+    if (isFinite(log.min) && isFinite(log.max)) return evaluateRange(Number(log.min), Number(log.max), log.value).ok;
+    return evaluateTemp(log.type, log.value).ok;
   }
   function validAllergens(list) {
     var ids = {}; ALLERGENS.forEach(function(a){ids[a.id]=1;});
@@ -44,9 +84,28 @@
     var bad = validAllergens(avoid);
     return (dishes||[]).filter(function(d){ return !validAllergens(d.allergens).some(function(a){return bad.indexOf(a)>=0;}); });
   }
+  // done may be {itemId:true} (v2), {itemText:true} (v1) or {itemId:{done:true}}
+  function isDone(done, item) {
+    if (!done) return false;
+    var v = done[item.id];
+    if (v === undefined) v = done[item.en];
+    if (v && typeof v === 'object') return !!v.done;
+    return !!v;
+  }
   function checklistProgress(items, done) {
-    var total=(items||[]).length, count=(items||[]).filter(function(i){return done&&done[i];}).length;
-    return {done:count, total:total, percent: total?Math.round(count/total*100):100, complete: total>0&&count===total};
+    var list = (items||[]).map(function(i){ return typeof i === 'string' ? {id:i, en:i} : i; });
+    var count = list.filter(function(i){ return isDone(done, i); }).length;
+    return {done:count, total:list.length, percent:list.length?Math.round(count/list.length*100):100, complete:list.length>0&&count===list.length};
+  }
+  function dayChecks(checks, date) {
+    var day = (checks && checks[date]) || {};
+    var out = {}, done = 0, total = 0;
+    Object.keys(CHECKS).forEach(function(k){
+      out[k] = checklistProgress(CHECKS[k], day[k] || {});
+      done += out[k].done; total += out[k].total;
+    });
+    out.overall = {done:done, total:total, percent:total?Math.round(done/total*100):100};
+    return out;
   }
   function encodeMenu(menu) {
     var json = JSON.stringify(menu);
@@ -64,15 +123,82 @@
       else json = decodeURIComponent(escape(atob(b64)));
       var obj = JSON.parse(json);
       if (!obj || !Array.isArray(obj.dishes)) return null;
-      obj.dishes = obj.dishes.map(function(d){return {name:String(d.name||''), price:d.price||'', allergens:validAllergens(d.allergens)};});
+      obj.business = String(obj.business || '');
+      obj.address = String(obj.address || '');
+      obj.dishes = obj.dishes.map(function(d){return {name:String(d.name||''), price:d.price||'', desc:String(d.desc||''), allergens:validAllergens(d.allergens)};});
       return obj;
     } catch(e){ return null; }
   }
-  function tempStats(logs) {
-    var total=(logs||[]).length, out=(logs||[]).filter(function(l){return !evaluateTemp(l.type,l.value).ok;}).length;
+  function tempStats(logs, equipmentById) {
+    var total=(logs||[]).length;
+    var out=(logs||[]).filter(function(l){return !logOk(l, equipmentById);}).length;
     return {total:total, outOfRange:out, inRange:total-out, compliance: total?Math.round((total-out)/total*100):100};
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,evaluateTemp:evaluateTemp,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats};
+  function addDays(dateStr, days) {
+    var d = new Date(dateStr + 'T12:00:00');
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0,10);
+  }
+  function lastNDates(today, n) {
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) out.push(addDays(today, -i));
+    return out;
+  }
+  function equipmentById(equipment) {
+    var map = {};
+    (equipment||[]).forEach(function(e){ map[e.id] = e; });
+    return map;
+  }
+  // Dashboard: today's temps per equipment, checklist %, open alerts, overdue items
+  function dashboard(state, today) {
+    var eq = (state.equipment||[]).filter(function(e){ return e.active !== false; });
+    var byId = equipmentById(state.equipment);
+    var todays = (state.temps||[]).filter(function(l){ return l.date === today; });
+    var loggedIds = {};
+    todays.forEach(function(l){ if (l.equipmentId) loggedIds[l.equipmentId] = true; });
+    var missing = eq.filter(function(e){ return !loggedIds[e.id]; });
+    var openAlerts = (state.temps||[]).filter(function(l){ return !logOk(l, byId) && l.status !== 'resolved'; });
+    var checks = dayChecks(state.checks, today);
+    var week = weeklyReport(state, today);
+    return {
+      equipmentTotal: eq.length,
+      equipmentLogged: eq.length - missing.length,
+      missingEquipment: missing,
+      tempsToday: todays.length,
+      alertsToday: todays.filter(function(l){ return !logOk(l, byId); }).length,
+      openAlerts: openAlerts,
+      checks: checks,
+      weekCompliance: week.compliance,
+      overdue: missing.length + (checks.overall.percent < 100 ? 1 : 0)
+    };
+  }
+  function weeklyReport(state, today) {
+    var byId = equipmentById(state.equipment);
+    var dates = lastNDates(today, 7);
+    var days = dates.map(function(date){
+      var logs = (state.temps||[]).filter(function(l){ return l.date === date; });
+      var stats = tempStats(logs, byId);
+      var checks = dayChecks(state.checks, date).overall;
+      return {date:date, logs:stats.total, outOfRange:stats.outOfRange, compliance:stats.compliance, checksPercent:checks.percent, checksDone:checks.done, checksTotal:checks.total};
+    });
+    var allLogs = (state.temps||[]).filter(function(l){ return dates.indexOf(l.date) >= 0; });
+    var stats = tempStats(allLogs, byId);
+    var checkDays = days.filter(function(d){ return d.checksDone > 0; });
+    return {
+      days: days,
+      totalLogs: stats.total,
+      outOfRange: stats.outOfRange,
+      compliance: stats.compliance,
+      avgChecksPercent: checkDays.length ? Math.round(checkDays.reduce(function(s,d){return s+d.checksPercent;},0)/checkDays.length) : 0,
+      openAlerts: (state.temps||[]).filter(function(l){ return !logOk(l, byId) && l.status !== 'resolved'; }).length
+    };
+  }
+  function useByDate(prepDate, days) { return addDays(prepDate, Number(days) || 0); }
+  function backupDue(lastBackup, today, everyDays) {
+    if (!lastBackup) return true;
+    return addDays(lastBackup, everyDays || 7) <= today;
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);
