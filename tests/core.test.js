@@ -35,7 +35,7 @@ console.log(n+' tests passed');
 // --- v7 fun layer ---
 t('badges trilingual + earned logic',()=>{C.BADGES.forEach(b=>assert.ok(b.en&&b.ar&&b.he&&b.hint.en&&b.hint.ar&&b.hint.he,b.id));
   const st={equipment:[],temps:[{type:'fridge',value:3}],checks:{},dishes:[1,2,3,4,5].map(i=>({name:'d'+i})),game:{points:0,wins:{quiz:1}}};
-  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,15);
+  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,18);
   assert.ok(e.find(b=>b.id==='first-log').earned&&e.find(b=>b.id==='quiz-whiz').earned&&e.find(b=>b.id==='menu-maker').earned);
   assert.ok(!e.find(b=>b.id==='temp-pro').earned)});
 t('daily challenge deterministic trilingual',()=>{const a=C.dailyChallenge('2026-12-18');assert.strictEqual(a.id,C.dailyChallenge('2026-12-18').id);C.CHALLENGES.forEach(c=>assert.ok(c.en&&c.ar&&c.he))});
@@ -77,7 +77,7 @@ t('inspector questions from records, correct in options, unique options',()=>{
     qs.forEach(q=>{assert.ok(q.options.includes(q.correct),q.kind);assert.strictEqual(new Set(q.options).size,q.options.length,q.kind+' dup '+q.options)});}
   const empty=C.inspectorQuestions({},'2026-12-18',3);assert.strictEqual(empty.length,5)});
 t('new badges inspector + bacteria',()=>{const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],game:{points:0,wins:{inspector:1},dangerSessions:1}},'2026-12-18');
-  assert.strictEqual(b.length,15);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
+  assert.strictEqual(b.length,18);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
 console.log('v11 core additions passed');
 
 // --- v13 guest checker / fitness / cooking ---
@@ -122,8 +122,41 @@ t('cooking CCP evaluate + stats + dashboard/points',()=>{
 t('v13 badges guest/fit/cooking',()=>{
   const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],fitness:[{date:'2026-12-18',symptoms:[]}],
     cooking:[{value:80},{value:76},{value:90}],game:{points:0,wins:{},guestChecks:1}},'2026-12-18');
-  assert.strictEqual(b.length,15);
+  assert.strictEqual(b.length,18);
   assert.ok(b.find(x=>x.id==='guest-guardian').earned);
   assert.ok(b.find(x=>x.id==='fit-team').earned);
   assert.ok(b.find(x=>x.id==='cooking-pro').earned);});
 console.log('v13 core additions passed');
+
+t('v14 allergen diff + pending sign-off',()=>{
+  const d=C.allergenDiff(['sesame','gluten'],['gluten','milk']);
+  assert.deepStrictEqual(d.added,['milk']);assert.deepStrictEqual(d.removed,['sesame']);assert.strictEqual(d.changed,true);
+  assert.strictEqual(C.allergenDiff(['milk'],['milk']).changed,false);
+  assert.strictEqual(C.changePending({readBy:['RJ']},['RJ','AM']),true);
+  assert.strictEqual(C.changePending({readBy:['RJ','AM']},['RJ','AM']),false);
+  assert.strictEqual(C.changePending({readBy:[]},[]),true);
+  assert.strictEqual(C.pendingChanges([{readBy:['RJ']},{readBy:['RJ','AM']}],['RJ','AM']).length,1);});
+t('v14 rescue stats + whatsapp text',()=>{
+  const bags=[{meals:2,price:'₪15',status:'collected'},{meals:3,price:'20',status:'open'}];
+  const st=C.rescueStats(bags);
+  assert.strictEqual(st.bags,2);assert.strictEqual(st.meals,5);assert.strictEqual(st.co2Kg,12.5);
+  assert.strictEqual(st.collected,1);assert.strictEqual(st.money,35);
+  const txt=C.rescueText({title:'Bag',items:'bread',price:'₪15',pickupFrom:'19:00',pickupTo:'20:30',allergenText:'Gluten'},'Demo',{rescueBag:'Rescue',pickup:'Pickup',contains:'Contains',rescueNote:'Ask us'});
+  assert.ok(txt.includes('19:00–20:30')&&txt.includes('Gluten')&&txt.includes('Demo'));
+  assert.strictEqual(C.points({checks:{},temps:[],equipment:[],rescueBags:bags}).rescueBags,2);});
+t('v14 ask saffy intent trilingual',()=>{
+  assert.strictEqual(C.askIntent('الثلاجة 7 درجات').intent,'fridgeTemp');
+  assert.strictEqual(C.askIntent('الثلاجة 7 درجات').value,7);
+  assert.strictEqual(C.askIntent('מקרר ב-7 מעלות').intent,'fridgeTemp');
+  assert.strictEqual(C.askIntent('emergency epipen help').intent,'emergency');
+  assert.strictEqual(C.askIntent('מה פג בקרוב?').intent,'expiry');
+  assert.strictEqual(C.askIntent('شو بينتهي قريب؟').intent,'expiry');
+  assert.strictEqual(C.askIntent('hummus').intent,'search');});
+t('v14 badges change/rescue/ask',()=>{
+  const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],
+    allergenChanges:[{readBy:['RJ']}],rescueBags:[{meals:1}],game:{points:0,wins:{},asks:2}},'2026-12-18');
+  assert.strictEqual(b.length,18);
+  assert.ok(b.find(x=>x.id==='change-guard').earned);
+  assert.ok(b.find(x=>x.id==='rescue-hero').earned);
+  assert.ok(b.find(x=>x.id==='ask-saffy').earned);});
+console.log('v14 core additions passed');

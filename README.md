@@ -21,7 +21,7 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - 📒 **Logbook** — supplier deliveries, pest control, deep cleaning, staff training, incidents, with repeat schedules and next-due/overdue badges.
 - 🔍 **Dish search, ★ customer favorites**, printable hand-washing & allergen posters, dark mode.
 - 🍽️ **Saffy the mascot (v7)** — an animated plate-chef (صافي / סאפי) who reacts to your day (worried on open alerts, celebrating when all done), gives a food-safety tip when tapped, and greets customers on the QR menu.
-- 🎮 **Training mini-games** — Allergen Match, Temperature Quiz and Spot the Hazard: 60-second staff training that earns points, wins and badges. Plus a daily challenge (+15 ⭐), a 15-badge shelf with missions, level progress, confetti celebrations (reduce-motion respected) and optional WebAudio sound effects (off by default).
+- 🎮 **Training mini-games** — Allergen Match, Temperature Quiz and Spot the Hazard: 60-second staff training that earns points, wins and badges. Plus a daily challenge (+15 ⭐), an 18-badge shelf with missions, level progress, confetti celebrations (reduce-motion respected) and optional WebAudio sound effects (off by default).
 - 🌡️ **Living thermometer gauges** — equipment cards show an animated liquid-fill thermometer with safe-range band and green/red glow, next to the trend sparkline.
 - 📸 **Shareable Food-Safety Star card** — one tap renders a PNG score card (points, level, streak, badges) to share or download. Swipe between tabs on the phone; customer dishes animate in with a live "showing N dishes" filter count.
 - ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
@@ -44,12 +44,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## Tests
 
 ```bash
-node tests/core.test.js   # 49 tests: temp ranges (incl. custom equipment), dashboard
+node tests/core.test.js   # 53 tests: temp ranges (incl. custom equipment), dashboard
                           # overdue/alerts, weekly report, trilingual checklists,
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus `tests/boot.test.js` (12 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (105 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page, WhatsApp handover, danger clock, sticker sheet, allergen auto-detect, mock inspector, help guide, guest allergen checker, staff fitness log, cooking CCP).
+Plus `tests/boot.test.js` (12 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (125 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page, WhatsApp handover, danger clock, sticker sheet, allergen auto-detect, mock inspector, help guide, guest allergen checker, staff fitness log, cooking CCP, allergen change guard, emergency card, rescue bag, Ask Saffy chat).
 
 ## Run locally
 
@@ -67,3 +67,7 @@ MIT — see [LICENSE](LICENSE). Bundled `qr.js` is qrcode-generator by Kazuhiko 
 - 🚨 **Guest allergen-conflict checker (v13)** — guest allergy + dish → instant red/green answer with safe alternatives, in Dishes, QR Menu and the customer menu itself. Based on listed allergens; cross-contact warning kept.
 - 🤒 **Staff fitness-to-work log (v13)** — opening sick check (fit quick-tap or symptoms category, action, earliest return date), unfit alerts on Home, fitness table in the inspection pack.
 - 🍳 **Cooking / reheating CCP logs (v13)** — core-temperature entries guided to ≥75°C with live below-target corrective actions, history, resolve flow, points/badges and inspection-pack table.
+- 🔄 **Allergen Change Guard (v14)** — editing/adding/removing a dish diffs allergens, bumps menu version, banner until every staff member signs “I read it”; change log in inspection pack.
+- 🚨 **Allergy Emergency Action Card (v14)** — severe-reaction signs, tap-to-call 101, general EpiPen steps (not medical advice), emergency timer and incident record.
+- 🛍️ **Surplus Rescue Bag (v14)** — closing-time leftover bag with allergen label, pickup window, WhatsApp share, meals/CO₂e-saved counter (estimate), +10 ⭐ per bag.
+- 🦉 **Ask Saffy Offline (v14)** — chat in Arabic/Hebrew/English answering from local records (expiry, alerts, fridge temps, dish/allergen lookup) with jump-to-feature buttons; no AI server.

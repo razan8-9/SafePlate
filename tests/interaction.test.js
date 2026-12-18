@@ -62,7 +62,7 @@ check('v7 home: saffy mascot + bubble', !!d.getElementById('saffy-btn') && !!d.g
 const bubbleBefore=d.getElementById('saffy-bubble').innerHTML;
 d.getElementById('saffy-btn').click();
 check('saffy tap gives tip', d.getElementById('saffy-bubble').innerHTML!==bubbleBefore);
-check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===15);
+check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===18);
 const ptsBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points;
 d.getElementById('challenge-done').click();
 check('daily challenge +15 persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points===ptsBefore+15 && !d.getElementById('challenge-done'));
@@ -208,6 +208,70 @@ fsearch('cooking 75');
 check('v13 finder finds cooking CCP', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🍳')));
 d.querySelector('#topbar [data-goto="settings"]').click();
 check('v13 settings safety targets card', !!d.getElementById('sec-safety-targets') && app().includes('≥75°C'));
+
+
+// --- v14 change guard / emergency / rescue / ask saffy ---
+clickTab('dishes');
+const dsClear=d.getElementById('dish-search'); dsClear.value=''; dsClear.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v14 change guard + sample pending change', !!d.getElementById('sec-change-guard') && app().includes('Allergen Change Guard') && app().includes('Almond cake'));
+const vBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).menuVersion;
+const editBtns=[...d.querySelectorAll('[data-edit-dish]')];
+check('v14 edit dish buttons in matrix', editBtns.length>=6);
+editBtns[0].click();
+check('v14 editing loads dish into form', d.getElementById('d-name').value.length>0 && app().includes('Save dish changes'));
+d.querySelector('[data-new-allergen="milk"]').click();
+d.getElementById('d-reason').value='New supplier';
+d.getElementById('add-dish').click();
+const chState=JSON.parse(w.localStorage.getItem('safeplate-v2'));
+check('v14 edit records allergen diff + menu version bump', chState.menuVersion===vBefore+1 &&
+  chState.allergenChanges.some(c=>c.kind==='edited'&&c.added.includes('milk')&&c.reason==='New supplier'));
+const readBtn=d.querySelector('[data-read-change]');
+check('v14 pending change sign-off button', !!readBtn);
+if(readBtn)readBtn.click();
+check('v14 sign-off persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.changeReads>=1);
+clickTab('more');
+check('v14 emergency card + call 101 + rescue stats', !!d.getElementById('sec-emergency') &&
+  !!d.querySelector('a[href="tel:101"]') && !!d.getElementById('sec-rescue') && app().includes('meals rescued'));
+d.getElementById('em-start').click();
+check('v14 emergency timer running', !!d.getElementById('em-elapsed'));
+d.getElementById('inc-who').value='Guest'; d.getElementById('inc-food').value='Hummus';
+d.getElementById('inc-action').value='Called 101'; d.getElementById('inc-outcome').value='Ambulance took over';
+d.getElementById('em-stop').click();
+check('v14 incident recorded from timer', JSON.parse(w.localStorage.getItem('safeplate-v2')).incidents.some(x=>x.food==='Hummus'&&x.minutes!==null));
+d.getElementById('bag-title').value='Test rescue bag';
+d.getElementById('bag-items').value='Bread + cake';
+d.getElementById('bag-price').value='₪12';
+d.querySelector('[data-rescue-allergen="gluten"]').click();
+d.getElementById('bag-title').value='Test rescue bag';
+d.getElementById('bag-items').value='Bread + cake';
+d.getElementById('bag-price').value='₪12';
+d.getElementById('create-bag').click();
+check('v14 rescue bag created + persisted + whatsapp share', app().includes('Test rescue bag') &&
+  JSON.parse(w.localStorage.getItem('safeplate-v2')).rescueBags.some(b=>b.title==='Test rescue bag'&&b.allergens.includes('gluten')) &&
+  [...d.querySelectorAll('a')].some(a=>a.href.includes('wa.me')||a.href.includes('whatsapp')));
+const collectBtn=d.querySelector('[data-collect-bag]');
+if(collectBtn)collectBtn.click();
+check('v14 rescue bag collected', JSON.parse(w.localStorage.getItem('safeplate-v2')).rescueBags.some(b=>b.title==='Test rescue bag'&&b.status==='collected'));
+d.querySelector('#topbar [data-goto="ask"]').click();
+check('v14 ask saffy chat + chips', !!d.getElementById('ask-input') && d.querySelectorAll('[data-ask-chip]').length>=5);
+d.getElementById('ask-input').value='Is the fridge at 7 degrees OK?';
+d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+check('v14 ask fridge temp answer + action', app().includes('OUTSIDE the fridge range') && !!d.querySelector('[data-ask-go]'));
+d.getElementById('ask-input').value='what is expiring?';
+d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+check('v14 ask expiry answer from records', app().includes('Cream cheese') || app().includes('Expiring soon'));
+d.getElementById('ask-input').value='sesame';
+d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+check('v14 ask allergen dishes answer', app().includes('Hummus'));
+check('v14 asks persisted for badge', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.asks>=3);
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('emergency epipen');
+check('v14 finder finds emergency card', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚨')));
+fsearch('rescue bag');
+check('v14 finder finds rescue bag', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🛍️')));
+fsearch('ask saffy');
+check('v14 finder finds ask saffy', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🦉')));
+fsearch('change guard');
+check('v14 finder finds change guard', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🔄')));
 
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
