@@ -293,5 +293,42 @@ w.confirm=()=>true;
 d.querySelector('.js-reset-demo').click();
 check('v16 reset to demo restores start card', !!d.getElementById('start-mine') && JSON.parse(w.localStorage.getItem('safeplate-v2')).mode==='demo');
 
+
+// --- v17 Wolt-style home ---
+clickTab('home');
+check('v17 wolt hero search chips promos tracker repeat', !!d.querySelector('.wolt-hero') && !!d.getElementById('home-search') &&
+  d.querySelectorAll('[data-home-cat]').length===7 && d.querySelectorAll('.promo').length===4 &&
+  !!d.getElementById('sec-tracker') && d.querySelectorAll('[data-tracker]').length>=7 && !!d.getElementById('sec-repeat'));
+check('v17 smart pinned recent category sections', app().includes('For you') && app().includes('Pinned favourites') && d.querySelectorAll('.cat-card').length===6);
+const hs=d.getElementById('home-search');hs.value='labels';hs.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v17 home search finds labels inline', !!d.getElementById('home-search-results') && d.getElementById('home-search-results').textContent.toLowerCase().includes('label'));
+const hs2=d.getElementById('home-search');hs2.value='';hs2.dispatchEvent(new w.Event('input',{bubbles:true}));
+d.querySelector('[data-home-cat="food"]').click();
+check('v17 category chip filters category cards', d.querySelectorAll('.cat-card').length===1 && d.querySelector('.cat-card').textContent.includes('Food'));
+d.querySelector('[data-home-cat="all"]').click();
+d.querySelector('[data-open-sheet="cat:daily"]').click();
+check('v17 category bottom sheet with tools', !!d.querySelector('.bottom-sheet') && d.querySelectorAll('.sheet-tools .tool-card').length>=6);
+d.getElementById('sheet-close').click();
+check('v17 sheet closes', !d.querySelector('.bottom-sheet'));
+const pinBtn=d.querySelector('[data-pin="temps"]');pinBtn.click();
+check('v17 pin persisted + pinned row', JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.ui.pins.includes('temps') && app().includes('★'));
+d.querySelector('[data-tool="guest"]').click();
+check('v17 tool opens + recent recorded', !!d.getElementById('sec-guest-checker') && JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.ui.recent.includes('guest'));
+clickTab('home');
+check('v17 recently used row shows guest checker', app().includes('Recently used'));
+d.querySelector('[data-open-sheet="repeat"]').click();
+check('v17 repeat sheet yesterday guide + measure now', !!d.querySelector('.bottom-sheet') && app().includes('Repeat yesterday') && app().includes('never copy old readings'));
+const repInput=d.getElementById('rep-eq-freezer');
+check('v17 repeat pending freezer input empty (no copied reading)', !!repInput && repInput.value==='');
+if(repInput){repInput.value='-19.5';d.querySelector('[data-repeat-save="eq-freezer"]').click();}
+check('v17 repeat saves fresh measured reading today', JSON.parse(w.localStorage.getItem('safeplate-v2')).temps.some(x=>x.equipmentId==='eq-freezer'&&x.value===-19.5&&x.note.includes('measured now')));
+d.getElementById('sheet-close').click();
+d.querySelector('[data-tracker="temps"]').click();
+check('v17 tracker step jumps to temps', !!d.getElementById('log-form'));
+clickTab('home');
+d.querySelector('#topbar [data-lang="ar"]').click();
+check('v17 Arabic wolt home RTL labels', d.documentElement.dir==='rtl' && app().includes('متتبع الروتين المباشر') && app().includes('كرر مبارح'));
+d.querySelector('#topbar [data-lang="en"]').click();
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

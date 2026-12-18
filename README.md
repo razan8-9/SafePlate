@@ -27,6 +27,7 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
 - 🔍 **Find anything (v9)** — a 🔍 button in the top bar opens **All features**: every page, action, dish and fridge grouped with icons, searchable in Arabic, Hebrew or English (try `ملصقات`, `גיבוי`, `labels`). Tap a result and SafePlate jumps straight to that section and flashes it — no hunting through tabs.
 - ⚙️ **Settings page (v9)** — one clear ⚙️ page for language, business profile, staff, equipment, dark mode, sound, accessibility, backup export/import, demo/reset and About (Developed by Razan Jaber / رزان جبر / רזאן ג׳בר), instead of settings scattered inside More.
+- 🛵 **Wolt-style home (v17)** — greeting + live search, category chips/cards that open bottom sheets, promo banners (challenge/streak/rescue/tip), a **live routine tracker** (fitness → temps → opening → expiry → cleaning → closing → handover, with current step + ETA), **For-you smart suggestions** from your own records, **pinned favourites ☆**, **recently used**, and **Repeat yesterday**: yesterday’s routine as a guided queue where you enter today’s *fresh* measurements (old readings are shown only as a guide and are never copied as today’s record).
 - 🚀 **Start / Business setup card (v16)** — prominent card on Home and in Settings in both modes: demo shows “Start my business”; business mode shows Edit business profile, Equipment and Reset to demo (with confirmation), so the entry point never disappears.
 - 🏷️ **Scan-to-Log QR stickers (v11)** — printable sticker sheet, one QR per fridge; staff scan and quick-log opens with that unit preselected (`?log=equipmentId` deep link). Less typing, fewer wrong-fridge logs.
 - 💬 **WhatsApp shift handover (v11)** — one tap sends the owner a prefilled WhatsApp summary (logs, checks, open alerts with corrective actions, expiring items) or an alert-only message. No API, no account.
@@ -47,12 +48,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## Tests
 
 ```bash
-node tests/core.test.js   # 53 tests: temp ranges (incl. custom equipment), dashboard
+node tests/core.test.js   # 56 tests: temp ranges (incl. custom equipment), dashboard
                           # overdue/alerts, weekly report, trilingual checklists,
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus `tests/boot.test.js` (12 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (132 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page, WhatsApp handover, danger clock, sticker sheet, allergen auto-detect, mock inspector, help guide, guest allergen checker, staff fitness log, cooking CCP, allergen change guard, emergency card, rescue bag, Ask Saffy chat, always-visible Start/Business setup card in demo and business mode).
+Plus `tests/boot.test.js` (12 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (146 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page, WhatsApp handover, danger clock, sticker sheet, allergen auto-detect, mock inspector, help guide, guest allergen checker, staff fitness log, cooking CCP, allergen change guard, emergency card, rescue bag, Ask Saffy chat, always-visible Start/Business setup card in demo and business mode, Wolt home search/chips/promos/tracker/repeat/pins/recent/bottom sheet + Arabic RTL).
 
 ## Run locally
 

@@ -160,3 +160,25 @@ t('v14 badges change/rescue/ask',()=>{
   assert.ok(b.find(x=>x.id==='rescue-hero').earned);
   assert.ok(b.find(x=>x.id==='ask-saffy').earned);});
 console.log('v14 core additions passed');
+
+t('v17 routine tracker steps + current + eta',()=>{
+  const st={equipment:[{id:'f',name:'Fridge',type:'fridge',min:0,max:4,active:true}],temps:[],checks:{},expiry:[],fitness:[],cooking:[],staff:[]};
+  const tr=C.routineTracker(st,'2026-12-18');
+  assert.strictEqual(tr.total,7);assert.strictEqual(tr.steps[0].status,'current');assert.strictEqual(tr.percent,14); // expiry clear
+  st.fitness=[{date:'2026-12-18',symptoms:[]}];st.temps=[{date:'2026-12-18',equipmentId:'f',type:'fridge',value:3,status:'ok'}];
+  const tr2=C.routineTracker(st,'2026-12-18');
+  assert.strictEqual(tr2.steps[0].status,'done');assert.strictEqual(tr2.steps[1].status,'done');assert.ok(tr2.etaMinutes>0);});
+t('v17 repeat plan yesterday units + pending, never copies value as today',()=>{
+  const st={equipment:[{id:'f',name:'Fridge',type:'fridge',min:0,max:4,active:true},{id:'z',name:'Freezer',type:'freezer',min:-30,max:-18,active:true}],
+    temps:[{date:'2026-12-17',time:'08:00',equipmentId:'f',value:3.5},{date:'2026-12-17',time:'08:05',equipmentId:'z',value:-20},{date:'2026-12-18',equipmentId:'f',value:3.8}],checks:{}};
+  const p=C.repeatPlan(st,'2026-12-18');
+  assert.strictEqual(p.units.length,2);assert.strictEqual(p.pendingUnits,1);
+  assert.strictEqual(p.units.find(u=>u.equipmentId==='z').yesterdayValue,-20);
+  assert.strictEqual(p.units.find(u=>u.equipmentId==='f').doneToday,true);});
+t('v17 smart suggestions prioritized + pins/recent',()=>{
+  const st={mode:'business',equipment:[{id:'f',name:'Fridge',type:'fridge',min:0,max:4,active:true}],temps:[],checks:{},expiry:[{name:'Milk',opened:'2026-12-14',days:2,used:false}],fitness:[],cooking:[],staff:[],allergenChanges:[],game:{challengeDone:{}},settings:{lastBackup:null,backupEveryDays:7}};
+  const s=C.smartSuggestions(st,'2026-12-18',19);
+  assert.strictEqual(s[0].id,'fitness');assert.ok(s.some(x=>x.id==='temps'));assert.ok(s.some(x=>x.id==='rescue'));
+  assert.deepStrictEqual(C.togglePin(['a'],'b'),['b','a']);assert.deepStrictEqual(C.togglePin(['b','a'],'b'),['a']);
+  assert.deepStrictEqual(C.pushRecent(['a','b'],'b'),['b','a']);});
+console.log('v17 core additions passed');

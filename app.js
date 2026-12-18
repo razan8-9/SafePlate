@@ -297,6 +297,9 @@ function normalize(s){
       allergens:C.validAllergens(x.allergens),status:x.status==='collected'?'collected':'open'};});
   s.game.asks=isFinite(s.game.asks)?Number(s.game.asks):0;
   s.game.changeReads=isFinite(s.game.changeReads)?Number(s.game.changeReads):0;
+  if(!s.settings.ui||typeof s.settings.ui!=='object')s.settings.ui={pins:[],recent:[]};
+  s.settings.ui.pins=Array.isArray(s.settings.ui.pins)?s.settings.ui.pins.filter(function(x){return typeof x==='string';}).slice(0,12):[];
+  s.settings.ui.recent=Array.isArray(s.settings.ui.recent)?s.settings.ui.recent.filter(function(x){return typeof x==='string';}).slice(0,10):[];
   if(!isFinite(s.settings.lastLevel))s.settings.lastLevel=C.points(s).level;
   if(!Array.isArray(s.settings.badgesSeen))s.settings.badgesSeen=C.earnedBadges(s,todayStr()).filter(function(b){return b.earned;}).map(function(b){return b.id;});
   return s;
@@ -735,6 +738,119 @@ function setupCardHtml(){
     '<button class="btn secondary" data-guide-go="settings:sec-equipment">🧊 '+t().equipment+'</button>'+
     '<button class="btn secondary js-reset-demo">🧪 '+t().backToDemo+'</button></p></section>';
 }
+
+// ---- v17 Wolt-style home: categories, promos, tracker, pins, repeat, sheets ----
+var S17={
+en:{greetMorning:'Good morning',greetDay:'Good day',greetEvening:'Good evening',greetNight:'Good night',whatToday:'What does your kitchen need today?',searchHome:'Search tools, dishes, fridges…',catAll:'All',catDaily:'Daily safety',catFood:'Food & allergens',catCustomers:'Customers',catFun:'Fun & training',catReports:'Reports',catEmergency:'Emergency',forYou:'For you',smartSub:'Picked from your records right now',pinned:'Pinned favourites',recent:'Recently used',pinHint:'Tap ☆ on any tool to pin it here',recentHint:'Tools you open will appear here',categories:'Browse like a menu',quickActions:'Quick actions',liveRoutine:'Live routine tracker',routineDone:'Routine complete — send the handover 🎉',stepsLeft:'steps left',aboutMin:'about',min:'min',continueStep:'Continue',repeatTitle:'Repeat yesterday',repeatSub:'Same routine, fresh measurements. Yesterday is only a guide — measure now, never copy old readings.',repeatBtn:'Start repeat',repeatNone:'No temperature logs yesterday yet. Log today and tomorrow this becomes one tap.',yesterdayWas:'yesterday',measureNow:'Measure now °C',saveReading:'Save reading',repeatChecks:'Yesterday checks',repeatChecksSub:'Open today’s checklist and tick only what you really do now.',openChecks:'Open checks',promoChallenge:'Daily challenge',promoStreak:'Your streak',promoRescue:'Rescue a bag tonight',promoTip:'Saffy tip',close:'Close',openTool:'Open',pin:'Pin',unpin:'Unpin',toolCount:'tools',reasonAlerts:'Open alert needs action',reasonFitness:'Fitness check missing',reasonTemps:'Fridges still to log',reasonExpiry:'Expiry needs attention',reasonOpening:'Opening checks left',reasonChange:'Allergen change to read',reasonCooking:'Cooking alert open',reasonClosing:'Closing time soon',reasonRescue:'Evening rescue opportunity',reasonCleaning:'Cleaning checks left',reasonChallenge:'+15 stars waiting',reasonBackup:'Backup due',reasonAsk:'Ask Saffy anything',reasonGames:'Train in 60 seconds',stepFitness:'Fitness',stepTemps:'Temps',stepOpening:'Opening',stepExpiry:'Expiry',stepCleaning:'Cleaning',stepClosing:'Closing',stepHandover:'Handover',descTemps:'Log every fridge fast',descChecks:'Opening, cleaning, closing',descFitness:'Fit-to-work check',descCooking:'Core temp ≥75°C',descExpiry:'Use-by countdowns',descDanger:'Food-out bacteria clock',descHandover:'WhatsApp summary',descStickers:'Scan a fridge to log',descMatrix:'Dish → allergen matrix',descGuest:'Guest allergy checker',descLabels:'Print use-by labels',descChange:'Supplier/recipe changes',descQr:'Customer allergen menu',descRescue:'Sell tonight’s surplus',descPosters:'Handwash & allergy posters',descGames:'60-second training',descChallenge:'Daily +15 stars',descBadges:'Your badge shelf',descAsk:'Chat with Saffy',descReports:'Weekly compliance',descInspection:'Inspector pack & backup',descLogbook:'Deliveries, pest, training',descTrend:'14-day trend',descEmergency:'Allergy emergency card',descSettings:'Profile, equipment, backup',descGuide:'How SafePlate works',descFinder:'Search everything'},
+ar:{greetMorning:'صباح الخير',greetDay:'نهارك سعيد',greetEvening:'مساء الخير',greetNight:'ليلة سعيدة',whatToday:'شو بيحتاج مطبخك اليوم؟',searchHome:'ابحث عن أدوات، أطباق، ثلاجات…',catAll:'الكل',catDaily:'سلامة يومية',catFood:'أكل وحساسية',catCustomers:'زبائن',catFun:'لعب وتدريب',catReports:'تقارير',catEmergency:'طوارئ',forYou:'إلك',smartSub:'مختارة من سجلّاتك هلا',pinned:'المفضلة المثبتة',recent:'استخدمتها مؤخرًا',pinHint:'اضغط ☆ على أي أداة لتثبيتها هون',recentHint:'الأدوات اللي بتفتحها بتظهر هون',categories:'تصفح مثل قائمة',quickActions:'إجراءات سريعة',liveRoutine:'متتبع الروتين المباشر',routineDone:'الروتين خلص — ابعث التسليم 🎉',stepsLeft:'خطوات باقية',aboutMin:'حوالي',min:'دقائق',continueStep:'كمّل',repeatTitle:'كرر مبارح',repeatSub:'نفس الروتين، قياسات جديدة. مبارح دليل بس — قيس هلا، ولا تنسخ قراءات قديمة أبدًا.',repeatBtn:'ابدأ التكرار',repeatNone:'ما في سجلّات حرارة مبارح بعد. سجّل اليوم وبكرة بتصير بضغطة.',yesterdayWas:'مبارح',measureNow:'قيس هلا °C',saveReading:'احفظ القراءة',repeatChecks:'فحوصات مبارح',repeatChecksSub:'افتح قائمة اليوم وعلّم بس على اللي بتعمله فعلًا هلا.',openChecks:'افتح الفحوصات',promoChallenge:'تحدي اليوم',promoStreak:'سلسلتك',promoRescue:'أنقذ كيس الليلة',promoTip:'نصيحة صافي',close:'إغلاق',openTool:'افتح',pin:'ثبّت',unpin:'إلغاء التثبيت',toolCount:'أدوات',reasonAlerts:'تنبيه مفتوح يحتاج إجراء',reasonFitness:'فحص اللياقة ناقص',reasonTemps:'ثلاجات بعدها ما تسجلت',reasonExpiry:'انتهاء صلاحية يحتاج انتباه',reasonOpening:'فحوصات الافتتاح باقية',reasonChange:'تغيير حساسية للقراءة',reasonCooking:'تنبيه طبخ مفتوح',reasonClosing:'قرب وقت الإغلاق',reasonRescue:'فرصة إنقاذ مسائية',reasonCleaning:'فحوصات التنظيف باقية',reasonChallenge:'+15 نجمة بانتظارك',reasonBackup:'النسخ الاحتياطي مستحق',reasonAsk:'اسأل صافي أي شيء',reasonGames:'تدرّب بـ60 ثانية',stepFitness:'لياقة',stepTemps:'حرارات',stepOpening:'افتتاح',stepExpiry:'صلاحية',stepCleaning:'تنظيف',stepClosing:'إغلاق',stepHandover:'تسليم',descTemps:'سجّل كل ثلاجة بسرعة',descChecks:'افتتاح، تنظيف، إغلاق',descFitness:'فحص لياقة للشغل',descCooking:'حرارة قلب ≥75°',descExpiry:'عدّادات انتهاء',descDanger:'ساعة بكتيريا الأكل برا',descHandover:'ملخص واتساب',descStickers:'امسح ثلاجة للتسجيل',descMatrix:'طبق ← جدول حساسية',descGuest:'فاحص حساسية الزبون',descLabels:'اطبع ملصقات انتهاء',descChange:'تغييرات مورّد/وصفة',descQr:'قائمة حساسية للزبون',descRescue:'بيع فائض الليلة',descPosters:'ملصقات غسل وحساسية',descGames:'تدريب 60 ثانية',descChallenge:'+15 نجمة يوميًا',descBadges:'رف شاراتك',descAsk:'احكي مع صافي',descReports:'امتثال أسبوعي',descInspection:'ملف مفتش ونسخ احتياطي',descLogbook:'توصيل، حشرات، تدريب',descTrend:'اتجاه 14 يوم',descEmergency:'بطاقة طوارئ حساسية',descSettings:'ملف، معدات، نسخ احتياطي',descGuide:'كيف يشتغل SafePlate',descFinder:'ابحث عن كل شيء'},
+he:{greetMorning:'בוקר טוב',greetDay:'יום טוב',greetEvening:'ערב טוב',greetNight:'לילה טוב',whatToday:'מה המטבח שלכם צריך היום?',searchHome:'חיפוש כלים, מנות, מקררים…',catAll:'הכול',catDaily:'בטיחות יומית',catFood:'מזון ואלרגנים',catCustomers:'לקוחות',catFun:'משחק ואימון',catReports:'דוחות',catEmergency:'חירום',forYou:'בשבילכם',smartSub:'נבחר מהרשומות שלכם עכשיו',pinned:'מועדפים נעוצים',recent:'בשימוש לאחרונה',pinHint:'הקישו ☆ על כלי כדי לנעוץ אותו כאן',recentHint:'כלים שתפתחו יופיעו כאן',categories:'דפדפו כמו בתפריט',quickActions:'פעולות מהירות',liveRoutine:'מעקב שגרה חי',routineDone:'השגרה הושלמה — שלחו מסירה 🎉',stepsLeft:'צעדים נותרו',aboutMin:'בערך',min:'דקות',continueStep:'המשך',repeatTitle:'חזרה על אתמול',repeatSub:'אותה שגרה, מדידות טריות. אתמול הוא רק מדריך — מדדו עכשיו, לעולם אל תעתיקו קריאות ישנות.',repeatBtn:'התחלת חזרה',repeatNone:'עדיין אין רישומי טמפרטורה מאתמול. רשמו היום ומחר זה יהיה בהקשה אחת.',yesterdayWas:'אתמול',measureNow:'מדדו עכשיו °C',saveReading:'שמירת קריאה',repeatChecks:'בדיקות אתמול',repeatChecksSub:'פתחו את רשימת היום וסמנו רק מה שאתם באמת עושים עכשיו.',openChecks:'פתיחת בדיקות',promoChallenge:'אתגר יומי',promoStreak:'הרצף שלכם',promoRescue:'הצילו שקית הערב',promoTip:'טיפ מסאפי',close:'סגירה',openTool:'פתיחה',pin:'נעיצה',unpin:'ביטול נעיצה',toolCount:'כלים',reasonAlerts:'התראה פתוחה דורשת פעולה',reasonFitness:'חסרה בדיקת כשירות',reasonTemps:'מקררים עדיין לרישום',reasonExpiry:'תפוגה דורשת תשומת לב',reasonOpening:'בדיקות פתיחה נותרו',reasonChange:'שינוי אלרגנים לקריאה',reasonCooking:'התראת בישול פתוחה',reasonClosing:'זמן סגירה מתקרב',reasonRescue:'הזדמנות הצלה ערבית',reasonCleaning:'בדיקות ניקיון נותרו',reasonChallenge:'+15 כוכבים מחכים',reasonBackup:'גיבוי הגיע זמן',reasonAsk:'שאלו את סאפי הכול',reasonGames:'אימון ב-60 שניות',stepFitness:'כשירות',stepTemps:'טמפרטורות',stepOpening:'פתיחה',stepExpiry:'תפוגה',stepCleaning:'ניקיון',stepClosing:'סגירה',stepHandover:'מסירה',descTemps:'רשמו כל מקרר מהר',descChecks:'פתיחה, ניקיון, סגירה',descFitness:'בדיקת כשירות לעבודה',descCooking:'טמפרטורת ליבה ≥75°',descExpiry:'ספירה לאחור לתפוגה',descDanger:'שעון חיידקי מזון בחוץ',descHandover:'סיכום וואטסאפ',descStickers:'סרקו מקרר לרישום',descMatrix:'מנה ← טבלת אלרגנים',descGuest:'בודק אלרגיית אורח',descLabels:'הדפסת מדבקות תפוגה',descChange:'שינויי ספק/מתכון',descQr:'תפריט אלרגנים ללקוח',descRescue:'מכרו עודפי הערב',descPosters:'פוסטרי שטיפה ואלרגיה',descGames:'אימון 60 שניות',descChallenge:'+15 כוכבים ביום',descBadges:'מדף התגים שלכם',descAsk:'צ׳אט עם סאפי',descReports:'ציות שבועי',descInspection:'תיק מבקר וגיבוי',descLogbook:'משלוחים, מזיקים, הדרכה',descTrend:'מגמת 14 יום',descEmergency:'כרטיס חירום אלרגיה',descSettings:'פרופיל, ציוד, גיבוי',descGuide:'איך SafePlate עובד',descFinder:'חיפוש הכול'}};
+['en','ar','he'].forEach(function(l){Object.keys(S17[l]).forEach(function(k){I[l][k]=S17[l][k];});});
+var homeCat='all', homeQuery='', sheetState=null;
+function toolDefs(){
+  var L=t();
+  return [
+   {id:'temps',icon:'🌡️',cat:'daily',title:L.quickLog,desc:L.descTemps,tab:'temps',anchor:'log-form',grad:'g-teal'},
+   {id:'checks',icon:'✅',cat:'daily',title:L.quickChecks,desc:L.descChecks,tab:'checks',anchor:'sec-checks-opening',grad:'g-green'},
+   {id:'fitness',icon:'🤒',cat:'daily',title:L.fitness,desc:L.descFitness,tab:'checks',anchor:'sec-fitness',grad:'g-rose'},
+   {id:'cooking',icon:'🍳',cat:'daily',title:L.cooking,desc:L.descCooking,tab:'temps',anchor:'sec-cooking',grad:'g-amber'},
+   {id:'expiry',icon:'🥛',cat:'daily',title:L.expiry||L.expiringSoon,desc:L.descExpiry,tab:'more',anchor:'sec-expiry',grad:'g-blue'},
+   {id:'danger',icon:'🦠',cat:'daily',title:L.danger,desc:L.descDanger,tab:'home',anchor:'sec-danger',grad:'g-purple'},
+   {id:'handover',icon:'💬',cat:'daily',title:L.handover,desc:L.descHandover,tab:'home',anchor:'sec-handover',grad:'g-green'},
+   {id:'stickers',icon:'🏷️',cat:'daily',title:L.stickers,desc:L.descStickers,tab:'temps',anchor:'sec-stickers',grad:'g-teal'},
+   {id:'matrix',icon:'🍽️',cat:'food',title:L.matrix,desc:L.descMatrix,tab:'dishes',anchor:'sec-matrix',grad:'g-amber'},
+   {id:'guest',icon:'🚨',cat:'food',title:L.guestCheck,desc:L.descGuest,tab:'dishes',anchor:'sec-guest-checker',grad:'g-rose'},
+   {id:'labels',icon:'🏷️',cat:'food',title:L.labels,desc:L.descLabels,tab:'dishes',anchor:'sec-labels',grad:'g-blue'},
+   {id:'change-guard',icon:'🔄',cat:'food',title:L.changeGuard,desc:L.descChange,tab:'dishes',anchor:'sec-change-guard',grad:'g-purple'},
+   {id:'qr',icon:'📱',cat:'customers',title:L.menu,desc:L.descQr,tab:'menu',anchor:'sec-qr',grad:'g-teal'},
+   {id:'rescue',icon:'🛍️',cat:'customers',title:L.rescueBag,desc:L.descRescue,tab:'more',anchor:'sec-rescue',grad:'g-green'},
+   {id:'posters',icon:'🖨️',cat:'customers',title:L.posters||L.descPosters,desc:L.descPosters,tab:'more',anchor:'sec-posters',grad:'g-blue'},
+   {id:'games',icon:'🎮',cat:'fun',title:L.play,desc:L.descGames,tab:'home',anchor:'sec-play',grad:'g-purple'},
+   {id:'challenge',icon:'⭐',cat:'fun',title:L.challenge,desc:L.descChallenge,tab:'home',anchor:'sec-challenge',grad:'g-amber'},
+   {id:'badges',icon:'🏅',cat:'fun',title:L.badges,desc:L.descBadges,tab:'home',anchor:'sec-badges',grad:'g-amber'},
+   {id:'ask',icon:'🦉',cat:'fun',title:L.askSaffy,desc:L.descAsk,tab:'ask',anchor:'sec-ask',grad:'g-teal'},
+   {id:'reports',icon:'📊',cat:'reports',title:L.weekly,desc:L.descReports,tab:'more',anchor:'sec-reports',grad:'g-blue'},
+   {id:'inspection',icon:'🗂️',cat:'reports',title:L.exportTitle,desc:L.descInspection,tab:'more',anchor:'sec-inspection',grad:'g-green'},
+   {id:'logbook',icon:'📒',cat:'reports',title:L.logbook,desc:L.descLogbook,tab:'more',anchor:'sec-logbook',grad:'g-amber'},
+   {id:'trend',icon:'📈',cat:'reports',title:L.trend||L.descTrend,desc:L.descTrend,tab:'home',anchor:'sec-trend',grad:'g-teal'},
+   {id:'emergency',icon:'🚨',cat:'emergency',title:L.emergency,desc:L.descEmergency,tab:'more',anchor:'sec-emergency',grad:'g-rose'},
+   {id:'settings',icon:'⚙️',cat:'reports',title:L.settings,desc:L.descSettings,tab:'settings',anchor:'sec-settings',grad:'g-blue'},
+   {id:'guide',icon:'❓',cat:'fun',title:g().help,desc:L.descGuide,tab:'guide',anchor:'sec-guide',grad:'g-green'},
+   {id:'finder',icon:'🔍',cat:'reports',title:L.allFeatures,desc:L.descFinder,tab:'finder',anchor:null,grad:'g-purple'}
+  ];
+}
+function toolById(id){return toolDefs().filter(function(x){return x.id===id;})[0];}
+function uiPrefs(){if(!state.settings.ui)state.settings.ui={pins:[],recent:[]};return state.settings.ui;}
+function recordRecent(id){if(!toolById(id))return;uiPrefs().recent=C.pushRecent(uiPrefs().recent,id);save(true);}
+function openTool(id){
+  var tool=toolById(id);if(!tool)return;recordRecent(id);sheetState=null;setupMode=false;
+  if(id==='finder')focusFinder=true;
+  tab=tool.tab;pendingAnchor=tool.anchor||null;render();if(!pendingAnchor)window.scrollTo(0,0);
+}
+function greeting(){var h=new Date().getHours();return h<5?t().greetNight:h<12?t().greetMorning:h<18?t().greetDay:h<23?t().greetEvening:t().greetNight;}
+function toolCard(tool,reason){
+  var pinned=uiPrefs().pins.indexOf(tool.id)>=0;
+  return '<article class="tool-card"><button class="tool-main" data-tool="'+tool.id+'"><span class="tool-ic '+tool.grad+'">'+tool.icon+'</span><span class="tool-txt"><b>'+esc(tool.title)+'</b><small>'+esc(reason||tool.desc)+'</small></span><span class="tool-go" aria-hidden="true">›</span></button>'+
+  '<button class="pin-btn'+(pinned?' pinned':'')+'" data-pin="'+tool.id+'" aria-label="'+esc(pinned?t().unpin:t().pin)+' '+esc(tool.title)+'" aria-pressed="'+pinned+'">'+(pinned?'★':'☆')+'</button></article>';
+}
+function reasonText(r){var m={'open-alerts':t().reasonAlerts,'fitness-missing':t().reasonFitness,'temps-missing':t().reasonTemps,'expiry-urgent':t().reasonExpiry,'opening-left':t().reasonOpening,'change-pending':t().reasonChange,'cooking-open':t().reasonCooking,'closing-time':t().reasonClosing,'rescue-evening':t().reasonRescue,'cleaning-left':t().reasonCleaning,'challenge-open':t().reasonChallenge,'backup-due':t().reasonBackup,'ask-saffy':t().reasonAsk,'train':t().reasonGames};return m[r]||'';}
+function woltHomeHtml(d,mood,saffyMsg,streak,pts,tip){
+  var cats=[['all','🍽️',t().catAll],['daily','🌡️',t().catDaily],['food','🥜',t().catFood],['customers','📱',t().catCustomers],['fun','🎮',t().catFun],['reports','📊',t().catReports],['emergency','🚨',t().catEmergency]];
+  var tools=toolDefs();
+  var visibleCats=cats.slice(1).filter(function(c){return homeCat==='all'||homeCat===c[0];});
+  var suggestions=C.smartSuggestions(state,todayStr(),new Date().getHours()).slice(0,6);
+  var suggestMap={alerts:'temps',fitness:'fitness',temps:'temps',expiry:'expiry',opening:'checks',cleaning:'checks',closing:'checks',cooking:'cooking','change-guard':'change-guard',rescue:'rescue',challenge:'challenge',backup:'inspection',ask:'ask',games:'games'};
+  var pins=uiPrefs().pins.map(toolById).filter(Boolean);
+  var recent=uiPrefs().recent.map(toolById).filter(Boolean);
+  var tracker=C.routineTracker(state,todayStr());
+  var cur=tracker.current>=0?tracker.steps[tracker.current]:null;
+  var stepNames={fitness:t().stepFitness,temps:t().stepTemps,opening:t().stepOpening,expiry:t().stepExpiry,cleaning:t().stepCleaning,closing:t().stepClosing,handover:t().stepHandover};
+  var repeat=C.repeatPlan(state,todayStr());
+  var searchResults='';
+  if(homeQuery.trim()){
+    var res=C.searchCatalog(catalog(),homeQuery).slice(0,8);lastCatalog=res;
+    searchResults='<div class="home-search-results" id="home-search-results">'+(res.length?res.map(findItemHtml).join(''):'<p class="muted">'+t().noResults+'</p>')+'</div>';
+  }
+  var html='<section class="wolt-hero" id="sec-home"><div class="wolt-top"><div><p class="wolt-greet">'+greeting()+' 👋</p><h1>'+esc(displayName()||'SafePlate')+'</h1><p class="wolt-sub">'+t().whatToday+'</p></div><span class="wolt-mode">'+(state.mode==='demo'?'🧪 '+t().demoMode:'🏪 '+t().myBusiness)+'</span></div>'+
+    saffyHtml(mood,saffyMsg)+
+    '<label class="sr-only" for="home-search">'+t().finder+'</label><div class="wolt-search"><span aria-hidden="true">🔍</span><input id="home-search" type="search" value="'+esc(homeQuery)+'" placeholder="'+esc(t().searchHome)+'" autocomplete="off"><button data-goto="finder" aria-label="'+esc(t().allFeatures)+'">☰</button></div>'+searchResults+
+    '<div class="chip-row" role="tablist" aria-label="'+esc(t().categories)+'">'+cats.map(function(c){return '<button class="cat-chip'+(homeCat===c[0]?' active':'')+'" data-home-cat="'+c[0]+'" role="tab" aria-selected="'+(homeCat===c[0])+'">'+c[1]+' '+c[2]+'</button>';}).join('')+'</div></section>';
+  html+='<section class="tracker-card" id="sec-tracker"><div class="row" style="justify-content:space-between"><h2>🛵 '+t().liveRoutine+'</h2><span class="badge '+(tracker.percent===100?'ok':'warn')+'">'+tracker.done+'/'+tracker.total+' · '+tracker.percent+'%</span></div>'+
+    '<div class="progress tracker-bar"><i style="width:'+tracker.percent+'%"></i></div><div class="tracker-steps">'+tracker.steps.map(function(s){return '<button class="tracker-step '+s.status+'" data-tracker="'+s.id+'" aria-label="'+esc(stepNames[s.id])+'"><span>'+(s.status==='done'?'✓':s.status==='alert'?'⚠️':s.icon)+'</span><small>'+esc(stepNames[s.id])+'</small></button>';}).join('')+'</div>'+
+    (cur?'<p class="muted">'+tracker.remaining+' '+t().stepsLeft+' · '+t().aboutMin+' '+tracker.etaMinutes+' '+t().min+'</p><p><button class="btn" data-tracker="'+cur.id+'">'+cur.icon+' '+t().continueStep+': '+esc(stepNames[cur.id])+' ›</button></p>':'<p class="ok">'+t().routineDone+'</p>')+'</section>';
+  html+='<div class="promo-row" aria-label="SafePlate highlights">'+
+    '<button class="promo p-amber" data-tool="challenge"><span>⭐</span><b>'+t().promoChallenge+'</b><small>'+esc(C.dailyChallenge(todayStr())[state.lang]||C.dailyChallenge(todayStr()).en)+'</small></button>'+
+    '<button class="promo p-teal" data-tool="badges"><span>🔥</span><b>'+t().promoStreak+': '+streak+'</b><small>⭐ '+pts.points+' · '+t().level+' '+pts.level+'</small></button>'+
+    '<button class="promo p-green" data-tool="rescue"><span>🛍️</span><b>'+t().promoRescue+'</b><small>'+esc(t().descRescue)+'</small></button>'+
+    '<button class="promo p-purple" data-tool="ask"><span>🦉</span><b>'+t().promoTip+'</b><small>'+esc(tip[state.lang]||tip.en)+'</small></button></div>';
+  html+='<section class="wolt-section"><div class="section-head"><h2>✨ '+t().forYou+'</h2><span>'+t().smartSub+'</span></div><div class="tool-row">'+
+    suggestions.map(function(s){var tool=toolById(suggestMap[s.id]);return tool?toolCard(tool,reasonText(s.reason)):'';}).join('')+'</div></section>';
+  html+='<section class="repeat-card" id="sec-repeat"><div class="repeat-ic">🔁</div><div class="grow"><h2>'+t().repeatTitle+'</h2><p>'+t().repeatSub+'</p><p class="muted">'+repeat.units.length+' 🌡️ · '+repeat.pendingUnits+' '+t().stepsLeft+' · ✅ '+repeat.yesterdayChecksPercent+'% → '+repeat.todayChecksPercent+'%</p></div><button class="btn" data-open-sheet="repeat">🔁 '+t().repeatBtn+'</button></section>';
+  if(pins.length)html+='<section class="wolt-section"><div class="section-head"><h2>★ '+t().pinned+'</h2></div><div class="tool-row">'+pins.map(function(x){return toolCard(x);}).join('')+'</div></section>';
+  else html+='<section class="wolt-section"><div class="section-head"><h2>★ '+t().pinned+'</h2><span>'+t().pinHint+'</span></div></section>';
+  if(recent.length)html+='<section class="wolt-section"><div class="section-head"><h2>🕘 '+t().recent+'</h2></div><div class="tool-row">'+recent.map(function(x){return toolCard(x);}).join('')+'</div></section>';
+  html+='<section class="wolt-section"><div class="section-head"><h2>🍽️ '+t().categories+'</h2></div><div class="cat-grid">'+
+    visibleCats.map(function(c){var n=tools.filter(function(x){return x.cat===c[0];}).length;return '<button class="cat-card" data-open-sheet="cat:'+c[0]+'"><span>'+c[1]+'</span><b>'+c[2]+'</b><small>'+n+' '+t().toolCount+' ›</small></button>';}).join('')+'</div></section>';
+  html+='<section class="wolt-section"><div class="section-head"><h2>⚡ '+t().quickActions+'</h2></div><div class="tool-row">'+
+    ['temps','checks','guest','qr','ask','emergency'].map(function(id){return toolCard(toolById(id));}).join('')+'</div></section>';
+  return html;
+}
+function sheetHtml(){
+  if(!sheetState)return '';
+  var title='',body='';
+  if(sheetState.type==='cat'){
+    var names={daily:t().catDaily,food:t().catFood,customers:t().catCustomers,fun:t().catFun,reports:t().catReports,emergency:t().catEmergency};
+    title=names[sheetState.cat]||t().categories;
+    body='<div class="sheet-tools">'+toolDefs().filter(function(x){return x.cat===sheetState.cat;}).map(function(x){return toolCard(x);}).join('')+'</div>';
+  }else if(sheetState.type==='repeat'){
+    var plan=C.repeatPlan(state,todayStr());title='🔁 '+t().repeatTitle;
+    body='<p class="muted">'+t().repeatSub+'</p>'+(plan.units.length?plan.units.map(function(u){
+      return '<div class="repeat-row'+(u.doneToday?' done':'')+'"><div class="grow"><b>'+esc(u.name)+'</b><div class="muted">'+t().yesterdayWas+' '+(u.yesterdayTime?esc(u.yesterdayTime)+' · ':'')+esc(u.yesterdayValue)+'°C · '+u.min+'–'+u.max+'°C</div></div>'+
+      (u.doneToday?'<span class="badge ok">✓</span>':'<label class="sr-only" for="rep-'+u.equipmentId+'">'+t().measureNow+'</label><input id="rep-'+u.equipmentId+'" type="number" step="0.1" inputmode="decimal" placeholder="°C"><select id="rep-action-'+u.equipmentId+'" aria-label="'+esc(t().actionTaken)+'">'+t().actions.map(function(a){return '<option>'+esc(a)+'</option>';}).join('')+'</select><button class="btn small" data-repeat-save="'+u.equipmentId+'">'+t().saveReading+'</button>')+'</div>';
+    }).join(''):'<p>'+t().repeatNone+'</p>')+
+    '<div class="repeat-checks"><b>✅ '+t().repeatChecks+': '+plan.yesterdayChecksDone+' · '+plan.yesterdayChecksPercent+'%</b><p class="muted">'+t().repeatChecksSub+'</p><button class="btn secondary" data-tool="checks">'+t().openChecks+' ›</button></div>';
+  }
+  return '<div class="sheet-backdrop" data-close-sheet="1"><section class="bottom-sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheet-handle" aria-hidden="true"></div><div class="row" style="justify-content:space-between"><h2>'+esc(title)+'</h2><button class="icon-btn" id="sheet-close" aria-label="'+esc(t().close)+'">✕</button></div>'+body+'</section></div>';
+}
 function viewHome(){
   var d=C.dashboard(state,todayStr());
   var checksLeft=d.checks.overall.total-d.checks.overall.done;
@@ -752,9 +868,8 @@ function viewHome(){
     html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="settings">'+t().backupNow+'</button></div>';
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
-  html+='<section class="card hero" id="sec-home"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
-    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button><button class="btn secondary" data-goto="guide">❓ '+g().help+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button><button class="btn" data-goto="ask">🦉 '+t().askSaffy+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button></p>'+
-    '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
+  var streak0=C.checkStreak(state.checks,todayStr()),pts0=C.points(state),tip0=C.tipOfDay(todayStr());
+  html+=woltHomeHtml(d,mood,saffyMsg,streak0,pts0,tip0);
   html+='<div class="kpis">'+
     '<div class="kpi '+(d.missingEquipment.length?'warn':'good')+'"><div class="n">'+d.equipmentLogged+'/'+d.equipmentTotal+'</div><div class="l">'+t().kpiTemps+'</div></div>'+
     '<div class="kpi '+(d.checks.overall.percent===100?'good':'warn')+'"><div class="n">'+d.checks.overall.percent+'%</div><div class="l">'+t().kpiChecks+'</div></div>'+
@@ -1418,7 +1533,11 @@ function catalog(){
    e('🦉',L.askSaffy,'grpFun','ask','sec-ask','ask saffy question help chat اسأل صافي سؤال مساعدة שאלו סאפי שאלה עזרה'),
    e('🚀',L.startMine,'grpSettings','home','sec-start-business','start my business setup begin open cafe demo ابدأ عملي إعداد عمل بداية مقهى تجريبي התחלת העסק שלי הגדרת עסק התחלה דמו'),
    e('🏪',L.setupBizTitle,'grpSettings','settings','sec-start-business','business setup edit profile reset demo start إعداد العمل تعديل ملف إعادة تجريبي הגדרת העסק עריכת פרופיל איפוס דמו'),
-   e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
+   e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול'),
+   e('🛵',L.liveRoutine,'grpDaily','home','sec-tracker','live routine tracker progress steps متتبع روتين مباشر خطوات מעקב שגרה חי צעדים'),
+   e('🔁',L.repeatTitle,'grpDaily','home','sec-repeat','repeat yesterday reorder routine measure again كرر مبارح روتين قياس חזרה אתמול שגרה מדידה'),
+   e('★',L.pinned,'grpDaily','home',null,'pinned favourites favorites recent tools مفضلة مثبتة مؤخرا מועדפים נעוצים אחרונים'),
+   e('✨',L.forYou,'grpDaily','home',null,'for you smart suggestions recommended إلك اقتراحات ذكية בשבילכם הצעות חכמות')
   ];
   state.dishes.forEach(function(d){
     items.push(e('🍽️',d.name,'grpFood','dishes','sec-matrix','dish '+(d.desc||'')+' '+(d.allergens||[]).join(' '),{dish:d.name}));
@@ -1480,6 +1599,32 @@ function drawQr(){
   }catch(e){canvas.style.display='none';}
 }
 function bind(){
+
+  // --- v17 Wolt home interactions ---
+  var hs=document.getElementById('home-search');
+  if(hs)hs.oninput=function(){homeQuery=hs.value;var pos=hs.selectionStart;render();var n=document.getElementById('home-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
+  document.querySelectorAll('[data-home-cat]').forEach(function(b){b.onclick=function(){homeCat=b.dataset.homeCat;render();var el=document.querySelector('[data-home-cat="'+homeCat+'"]');if(el)el.focus();};});
+  document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){openTool(b.dataset.tool);};});
+  document.querySelectorAll('[data-pin]').forEach(function(b){b.onclick=function(e){e.stopPropagation();uiPrefs().pins=C.togglePin(uiPrefs().pins,b.dataset.pin);save(true);render();};});
+  document.querySelectorAll('[data-open-sheet]').forEach(function(b){b.onclick=function(){
+    var v=b.dataset.openSheet;sheetState=v==='repeat'?{type:'repeat'}:{type:'cat',cat:v.split(':')[1]};render();
+    var c=document.getElementById('sheet-close');if(c)c.focus();};});
+  var sc=document.getElementById('sheet-close');
+  if(sc)sc.onclick=function(){sheetState=null;render();};
+  document.querySelectorAll('[data-close-sheet]').forEach(function(b){b.onclick=function(e){if(e.target===b){sheetState=null;render();}};});
+  document.querySelectorAll('[data-tracker]').forEach(function(b){b.onclick=function(){
+    var step=C.routineTracker(state,todayStr()).steps.filter(function(x){return x.id===b.dataset.tracker;})[0];if(!step)return;
+    recordRecent(step.id==='temps'?'temps':step.id==='fitness'?'fitness':step.id==='expiry'?'expiry':step.id==='handover'?'handover':'checks');
+    sheetState=null;tab=step.tab;pendingAnchor=step.anchor;render();};});
+  document.querySelectorAll('[data-repeat-save]').forEach(function(b){b.onclick=function(){
+    var eq=eqById()[b.dataset.repeatSave];if(!eq)return;
+    var input=document.getElementById('rep-'+eq.id);var raw=input?input.value.trim():'';
+    if(raw===''||!isFinite(Number(raw))){toast(t().measureNow+'?');if(input)input.focus();return;}
+    var value=Number(raw),e=C.evaluateTemp(eq.type,value,eq);
+    var act=document.getElementById('rep-action-'+eq.id);
+    state.temps.push({id:uid(),date:todayStr(),time:nowTime(),equipmentId:eq.id,unit:eq.name,type:eq.type,value:value,
+      staff:currentStaff||state.staff[0]||'',note:'Repeat yesterday — measured now',action:e.ok?'':(act?act.value:''),status:e.ok?'ok':'open',photo:''});
+    recordRecent('temps');save();render();if(e.ok)confetti(false);else beep([220,196]);};});
   var fs=document.getElementById('finder-search');
   if(fs){fs.oninput=function(){finderQuery=fs.value;var pos=fs.selectionStart;render();var n=document.getElementById('finder-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
     if(focusFinder){focusFinder=false;fs.focus();}}
@@ -1991,7 +2136,7 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+a11yHtml();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+a11yHtml()+sheetHtml();
   if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
   bind();celebrateProgress();
   if(pendingEq){var sel=document.getElementById('t-eq');if(sel)sel.value=pendingEq;pendingEq='';}
@@ -2024,7 +2169,7 @@ window.addEventListener('hashchange',render);
     }catch(err){}
   },{passive:true});
 })();
-window.addEventListener('keydown',function(e){if(e.key==='Escape'&&a11yOpen){a11yOpen=false;render();}});
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&(a11yOpen||sheetState)){a11yOpen=false;sheetState=null;render();}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   var hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
@@ -2032,7 +2177,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=15').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=17').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

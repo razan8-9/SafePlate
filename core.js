@@ -674,7 +674,62 @@
     }
     return {intent:'search', value:num ? Number(num[0]) : null, query:q};
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions,guestAllergenCheck:guestAllergenCheck,safeDishesForGuest:safeDishesForGuest,SYMPTOMS:SYMPTOMS,validSymptoms:validSymptoms,fitnessStatus:fitnessStatus,fitnessSummary:fitnessSummary,COOK_TARGET:COOK_TARGET,evaluateCooking:evaluateCooking,cookingStats:cookingStats,allergenDiff:allergenDiff,changePending:changePending,pendingChanges:pendingChanges,CO2_PER_MEAL:CO2_PER_MEAL,rescueStats:rescueStats,rescueText:rescueText,askIntent:askIntent};
+
+  // ---- v17 Wolt-style home: live routine tracker, repeat plan, smart row ----
+  function routineTracker(state,today){
+    var d=dashboard(state,today), exp=expiryAlerts(state.expiry,today);
+    var steps=[
+      {id:'fitness',icon:'🤒',done:!!d.fitnessToday,alert:(d.unfitActive||[]).length>0,tab:'checks',anchor:'sec-fitness'},
+      {id:'temps',icon:'🌡️',done:d.equipmentTotal>0&&d.missingEquipment.length===0,alert:d.openAlerts.length>0,tab:'temps',anchor:'log-form',doneCount:d.equipmentLogged,total:d.equipmentTotal},
+      {id:'opening',icon:'🌅',done:d.checks.opening.percent===100,tab:'checks',anchor:'sec-checks-opening',percent:d.checks.opening.percent},
+      {id:'expiry',icon:'🥛',done:exp.length===0,alert:exp.some(function(e){return e.status==='expired';}),tab:'more',anchor:'sec-expiry',count:exp.length},
+      {id:'cleaning',icon:'🧼',done:d.checks.cleaning.percent===100,tab:'checks',anchor:'sec-checks-cleaning',percent:d.checks.cleaning.percent},
+      {id:'closing',icon:'🌙',done:d.checks.closing.percent===100,tab:'checks',anchor:'sec-checks-closing',percent:d.checks.closing.percent},
+      {id:'handover',icon:'💬',done:false,tab:'home',anchor:'sec-handover'}
+    ];
+    // Handover is the finish line: it counts as done only once everything before it is.
+    steps[6].done=steps.slice(0,6).every(function(x){return x.done;});
+    var current=-1;
+    steps.forEach(function(x,i){x.status=x.alert?'alert':x.done?'done':'todo';if(current<0&&!x.done)current=i;});
+    if(current>=0&&steps[current].status==='todo')steps[current].status='current';
+    var done=steps.filter(function(x){return x.done;}).length;
+    return {steps:steps,done:done,total:steps.length,percent:Math.round(done/steps.length*100),current:current,remaining:steps.length-done,etaMinutes:(steps.length-done)*3};
+  }
+  function repeatPlan(state,today){
+    var yest=addDays(today,-1), byId=equipmentById(state.equipment);
+    var latest={};
+    (state.temps||[]).filter(function(l){return l.date===yest;}).forEach(function(l){if(l.equipmentId)latest[l.equipmentId]=l;});
+    var loggedToday={};
+    (state.temps||[]).filter(function(l){return l.date===today;}).forEach(function(l){if(l.equipmentId)loggedToday[l.equipmentId]=true;});
+    var units=Object.keys(latest).filter(function(id){return byId[id]&&byId[id].active!==false;}).map(function(id){
+      var l=latest[id],e=byId[id];
+      return {equipmentId:id,name:e.name,type:e.type,min:e.min,max:e.max,location:e.location||'',yesterdayValue:l.value,yesterdayTime:l.time||'',doneToday:!!loggedToday[id]};
+    }).sort(function(a,b){return String(a.yesterdayTime).localeCompare(String(b.yesterdayTime));});
+    var yChecks=dayChecks(state.checks,yest), tChecks=dayChecks(state.checks,today);
+    return {date:yest,units:units,pendingUnits:units.filter(function(u){return !u.doneToday;}).length,
+      yesterdayChecksDone:yChecks.overall.done,yesterdayChecksPercent:yChecks.overall.percent,todayChecksPercent:tChecks.overall.percent};
+  }
+  function smartSuggestions(state,today,hour){
+    var d=dashboard(state,today), exp=expiryAlerts(state.expiry,today), out=[];
+    function add(id,priority,reason){out.push({id:id,priority:priority,reason:reason});}
+    if(d.openAlerts.length)add('alerts',100,'open-alerts');
+    if(!d.fitnessToday)add('fitness',95,'fitness-missing');
+    if(d.missingEquipment.length)add('temps',90,'temps-missing');
+    if(exp.some(function(e){return e.status==='expired'||e.status==='today';}))add('expiry',85,'expiry-urgent');
+    if(d.checks.opening.percent<100)add('opening',80,'opening-left');
+    if((state.allergenChanges||[]).length&&pendingChanges(state.allergenChanges,state.staff).length)add('change-guard',75,'change-pending');
+    if(d.cookingOpen&&d.cookingOpen.length)add('cooking',72,'cooking-open');
+    if(hour>=17&&d.checks.closing.percent<100)add('closing',70,'closing-time');
+    if(hour>=18)add('rescue',65,'rescue-evening');
+    if(d.checks.cleaning.percent<100)add('cleaning',60,'cleaning-left');
+    if(!(state.game&&state.game.challengeDone&&state.game.challengeDone[today]))add('challenge',50,'challenge-open');
+    if(state.mode!=='demo'&&backupDue(state.settings&&state.settings.lastBackup,today,state.settings&&state.settings.backupEveryDays))add('backup',45,'backup-due');
+    add('ask',30,'ask-saffy'); add('games',20,'train');
+    var seen={};return out.filter(function(x){if(seen[x.id])return false;seen[x.id]=true;return true;}).sort(function(a,b){return b.priority-a.priority;});
+  }
+  function togglePin(pins,id){var a=(pins||[]).slice(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.unshift(id);return a.slice(0,12);}
+  function pushRecent(recent,id){return [id].concat((recent||[]).filter(function(x){return x!==id;})).slice(0,10);}
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions,guestAllergenCheck:guestAllergenCheck,safeDishesForGuest:safeDishesForGuest,SYMPTOMS:SYMPTOMS,validSymptoms:validSymptoms,fitnessStatus:fitnessStatus,fitnessSummary:fitnessSummary,COOK_TARGET:COOK_TARGET,evaluateCooking:evaluateCooking,cookingStats:cookingStats,allergenDiff:allergenDiff,changePending:changePending,pendingChanges:pendingChanges,CO2_PER_MEAL:CO2_PER_MEAL,rescueStats:rescueStats,rescueText:rescueText,askIntent:askIntent,routineTracker:routineTracker,repeatPlan:repeatPlan,smartSuggestions:smartSuggestions,togglePin:togglePin,pushRecent:pushRecent};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);
