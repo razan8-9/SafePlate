@@ -57,8 +57,9 @@ for (const [name, seed] of scenarios) {
   if (err) console.log('  threw:', err.message);
 }
 
-// Fictional demo rename (v8): legacy untouched demo data migrates, in-language;
-// a name the user typed, and real-business mode, are never overwritten.
+// Fictional demo rename (v8, force-migrated v10): legacy demo data migrates
+// in-language whatever mode it was saved in; a different name the user typed
+// themselves is preserved.
 const legacy = 'Café Car' + 'mel';
 let els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'demo', lang: 'ar',
   profile: { name: legacy, address: '12 Rothschild Ave, Haifa', phone: '04-000-0000', owner: 'Razan J.', logoText: 'CC' },
@@ -79,12 +80,21 @@ check('customized demo name is preserved',
   els2.app.innerHTML.includes('המטבח שלי לבדיקה') &&
   JSON.parse(global.localStorage.getItem('safeplate-v2')).profile.name === 'המטבח שלי לבדיקה');
 
-els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'business', lang: 'en',
-  profile: { name: legacy, address: 'Real address', phone: '', owner: 'Real Owner', logoText: 'CC' },
+// Exact Razan screenshot scenario (2026-12-18): legacy demo name saved in
+// business mode, Hebrew UI, CC logo — must force-migrate to fictional demo.
+els2 = run({ 'safeplate-v2': JSON.stringify({ version: 2, mode: 'business', lang: 'he',
+  profile: { name: legacy + ' — Haifa', address: '12 Rothschild Ave, Haifa', phone: '04-000-0000', owner: 'Razan J.', logoText: 'CC' },
   equipment: [{ id: 'eq1', name: 'Fridge', type: 'fridge', min: 0, max: 5, active: true }],
-  staff: [], temps: [], checks: {}, dishes: [], settings: {} }) });
-check('real-business profile is never renamed',
-  JSON.parse(global.localStorage.getItem('safeplate-v2')).profile.name === legacy);
+  staff: [], temps: [], checks: {}, dishes: [], settings: { dark: true } }) });
+const saved3 = JSON.parse(global.localStorage.getItem('safeplate-v2'));
+check('legacy name in business mode force-migrates to fictional Hebrew demo',
+  saved3.mode === 'demo' &&
+  saved3.profile.name === 'Demo Café — Sample Kitchen' &&
+  saved3.profile.logoText === '🧪' &&
+  saved3.profile.address === 'Demo address — not a real business' &&
+  els2.app.innerHTML.includes('בית קפה לדוגמה — מטבח לדוגמה') &&
+  !els2.app.innerHTML.includes(legacy) &&
+  !els2.app.innerHTML.includes('>CC<'));
 
 console.log(failures ? failures + ' boot tests FAILED' : (scenarios.length + 3) + ' boot tests passed');
 process.exit(failures ? 1 : 0);

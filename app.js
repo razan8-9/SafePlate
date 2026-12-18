@@ -115,7 +115,8 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function nowTime(){return new Date().toTimeString().slice(0,5);}
 // Clearly fictional demo business (v8): not a real café, in all three languages.
 // The legacy pre-v8 demo name is matched without spelling it out, so it never
-// appears in the shipped app again; untouched demo data is migrated in normalize().
+// appears in the shipped app again; any stored legacy demo profile is
+// force-migrated in normalize(), whatever mode it was saved in.
 var DEMO_NAMES={en:'Demo Café — Sample Kitchen',ar:'مقهى تجريبي — مطبخ نموذجي',he:'בית קפה לדוגמה — מטבח לדוגמה'};
 var DEMO_ADDRESSES={en:'Demo address — not a real business',ar:'عنوان تجريبي — ليس محلًا حقيقيًا',he:'כתובת לדוגמה — לא עסק אמיתי'};
 var DEMO_OWNERS={en:'Demo Owner',ar:'مالك تجريبي',he:'בעלים לדוגמה'};
@@ -201,9 +202,19 @@ function normalize(s){
   if(['en','ar','he'].indexOf(s.lang)<0)s.lang='en';
   if(!s.profile||typeof s.profile!=='object')s.profile=base.profile;
   ['name','address','phone','owner','logoText'].forEach(function(k){if(typeof s.profile[k]!=='string')s.profile[k]='';});
-  if(s.mode==='demo'){
+  if(LEGACY_DEMO_RE.test(s.profile.name)){
+    // Force-migrate the legacy demo profile (v10): Razan's phone had it saved
+    // in business mode ("my business" label), so the demo-only migration
+    // skipped it and the old name stayed. The legacy name must never show
+    // again, regardless of mode or how the profile was saved.
+    s.mode='demo';
+    s.profile.name=DEMO_NAMES.en;
+    s.profile.address=DEMO_ADDRESSES.en;
+    if(s.profile.owner==='Razan J.'||isDemoValue(s.profile.owner,DEMO_OWNERS))s.profile.owner=DEMO_OWNERS.en;
+    s.profile.logoText='🧪';
+  }else if(s.mode==='demo'){
     // Migrate untouched sample data to the fictional demo profile.
-    // A name the user typed themselves, and real-business mode, are never overwritten.
+    // A different name the user typed themselves is never overwritten.
     if(isDemoName(s.profile.name))s.profile.name=DEMO_NAMES.en;
     if(/Rothschild/i.test(s.profile.address)||isDemoValue(s.profile.address,DEMO_ADDRESSES))s.profile.address=DEMO_ADDRESSES.en;
     if(s.profile.owner==='Razan J.'||isDemoValue(s.profile.owner,DEMO_OWNERS))s.profile.owner=DEMO_OWNERS.en;
@@ -257,15 +268,15 @@ var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerat
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
 function t(){return I[state.lang]||I.en;}
 function displayName(){
-  if(state.mode==='demo'&&isDemoName(state.profile.name))return DEMO_NAMES[state.lang]||DEMO_NAMES.en;
+  if(isDemoName(state.profile.name))return DEMO_NAMES[state.lang]||DEMO_NAMES.en;
   return state.profile.name;
 }
 function displayAddress(){
-  if(state.mode==='demo'&&isDemoValue(state.profile.address,DEMO_ADDRESSES))return DEMO_ADDRESSES[state.lang]||DEMO_ADDRESSES.en;
+  if(LEGACY_DEMO_RE.test(state.profile.name)||isDemoValue(state.profile.address,DEMO_ADDRESSES))return DEMO_ADDRESSES[state.lang]||DEMO_ADDRESSES.en;
   return state.profile.address;
 }
 function displayOwner(){
-  if(state.mode==='demo'&&isDemoValue(state.profile.owner,DEMO_OWNERS))return DEMO_OWNERS[state.lang]||DEMO_OWNERS.en;
+  if(isDemoValue(state.profile.owner,DEMO_OWNERS))return DEMO_OWNERS[state.lang]||DEMO_OWNERS.en;
   return state.profile.owner;
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -750,6 +761,7 @@ function profileForm(prefix){
 }
 function readProfile(prefix){
   state.profile.name=document.getElementById(prefix+'-name').value.trim();
+  if(LEGACY_DEMO_RE.test(state.profile.name)){state.mode='demo';state.profile.name=DEMO_NAMES.en;}
   state.profile.logoText=document.getElementById(prefix+'-logo').value.trim();
   state.profile.address=document.getElementById(prefix+'-address').value.trim();
   state.profile.phone=document.getElementById(prefix+'-phone').value.trim();
@@ -1250,7 +1262,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=9').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=10').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();
