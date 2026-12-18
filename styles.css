@@ -256,3 +256,16 @@ body.dark .badge-cell.earned{background:linear-gradient(160deg,#33270d,#3a2c10);
 .flash{animation:flashring 1.6s ease}
 @keyframes flashring{0%,60%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:var(--shadow)}}
 @media print{.hub-grid{display:none!important}}
+
+/* v11 best-5 */
+.sticker-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.sticker{border:2px dashed var(--brand2,#14b8a6);border-radius:16px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#0b3d2e}
+.sticker canvas{width:170px;height:170px}
+.wa-preview{white-space:pre-wrap;background:var(--surface2,#f0fdf4);border:1px solid var(--line,#d7e5dc);border-radius:12px;padding:12px;font:inherit;font-size:.95rem;overflow-x:auto}
+.wa-btn{background:#25d366!important;color:#07351c!important;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:11px;font-weight:700}
+.danger-bar i.ok{background:#22c55e}.danger-bar i.warn{background:#f59e0b}.danger-bar i.bad,.danger-bar i.danger{background:#ef4444}
+.bug-field{font-size:26px;line-height:1.5;min-height:40px}
+.bug{display:inline-block;animation:bugwiggle 1.2s ease-in-out infinite alternate}
+@keyframes bugwiggle{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-6px) rotate(8deg)}}
+.pill.suggest{min-height:44px}
+@media print{.sticker{break-inside:avoid}#sec-handover,#sec-danger{display:none!important}}

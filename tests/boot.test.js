@@ -8,7 +8,7 @@ function check(name, cond) {
   console.log((cond ? 'ok ' : 'FAIL ') + name);
   if (!cond) failures++;
 }
-function run(seed) {
+function run(seed, search) {
   const els = {};
   const mk = () => ({ innerHTML: '', textContent: '', style: {}, hidden: true,
     classList: { add() {}, remove() {} }, dataset: {} });
@@ -22,7 +22,7 @@ function run(seed) {
     getItem(k) { return this._d[k] || null; },
     setItem(k, v) { this._d[k] = v; } };
   global.sessionStorage = { getItem: () => null, setItem: () => {} };
-  global.location = { hash: '', protocol: 'https:', pathname: '/SafePlate/' };
+  global.location = { hash: '', protocol: 'https:', pathname: '/SafePlate/', search: search || '', origin: 'https://razan8-9.github.io' };
   global.navigator = {};
   global.addEventListener = () => {};
   delete global.SafePlateCore;
@@ -96,5 +96,12 @@ check('legacy name in business mode force-migrates to fictional Hebrew demo',
   !els2.app.innerHTML.includes(legacy) &&
   !els2.app.innerHTML.includes('>CC<'));
 
-console.log(failures ? failures + ' boot tests FAILED' : (scenarios.length + 3) + ' boot tests passed');
+
+// v11: Scan-to-Log deep link ?log=eq-id opens Temps with log form ready.
+els2 = run({}, '?log=eq-freezer');
+check('deep link ?log opens temps log form + stickers',
+  els2.app.innerHTML.includes('id="log-form"') && els2.app.innerHTML.includes('sec-stickers'));
+els2 = run({}, '?log=nope');
+check('deep link unknown id still boots home', els2.app.innerHTML.includes('sec-home'));
+console.log(failures ? failures + ' boot tests FAILED' : (scenarios.length + 5) + ' boot tests passed');
 process.exit(failures ? 1 : 0);

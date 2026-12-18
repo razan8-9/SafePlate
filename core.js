@@ -284,6 +284,8 @@
     {id:'quiz-whiz',icon:'🧠',en:'Quiz Whiz',ar:'عبقري الأسئلة',he:'אלוף החידון',hint:{en:'Win Temperature Quiz',ar:'افُز بمسابقة الحرارة',he:'נצחו בחידון הטמפרטורה'}},
     {id:'star-100',icon:'⭐',en:'100-Point Star',ar:'نجم ١٠٠ نقطة',he:'כוכב 100 נקודות',hint:{en:'Reach 100 points',ar:'اجمع ١٠٠ نقطة',he:'הגיעו ל-100 נקודות'}},
     {id:'menu-maker',icon:'📱',en:'Menu Maker',ar:'صانع القوائم',he:'יוצר תפריט',hint:{en:'Add 5 dishes',ar:'أضف ٥ أطباق',he:'הוסיפו 5 מנות'}},
+    {id:'inspector-pro',icon:'🕵️',en:'Inspector-Ready',ar:'جاهز للمفتش',he:'מוכן למבקר',hint:{en:'Win Mock Inspector',ar:'افُز ببروفة المفتش',he:'נצחו בביקורת המדומה'}},
+    {id:'bacteria-buster',icon:'🦠',en:'Bacteria Buster',ar:'قاهر البكتيريا',he:'צייד חיידקים',hint:{en:'Finish a danger-zone clock session',ar:'أنهِ جلسة ساعة منطقة الخطر',he:'סיימו שעון אזור סכנה'}},
     {id:'safety-star',icon:'🏆',en:'Food-Safety Star',ar:'نجم سلامة الغذاء',he:'כוכב בטיחות מזון',hint:{en:'Reach level 5',ar:'اصل للمستوى ٥',he:'הגיעו לרמה 5'}}
   ];
   function earnedBadges(state,today){
@@ -296,7 +298,7 @@
     var streak=today?checkStreak(state.checks||{},today):0;
     var has={'first-log':logs>=1,'temp-pro':okLogs>=10,'checklist-hero':fullDay,'streak-3':streak>=3,
       'allergen-ace':(wins.allergen||0)>=1,'hazard-hunter':(wins.hazard||0)>=1,'quiz-whiz':(wins.quiz||0)>=1,
-      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'safety-star':pts.level>=5};
+      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'inspector-pro':(wins.inspector||0)>=1,'bacteria-buster':(g.dangerSessions||0)>=1,'safety-star':pts.level>=5};
     return BADGES.map(function(b){var c={};Object.keys(b).forEach(function(k){c[k]=b[k];});c.earned=!!has[b.id];return c;});
   }
   var CHALLENGES=[
@@ -372,7 +374,160 @@
       return {it:it,score:score};
     }).filter(Boolean).sort(function(a,b){return a.score-b.score;}).map(function(x){return x.it;});
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog};
+  // ---- v11 best-5: QR stickers, WhatsApp, allergen auto-detect,
+  // danger-zone clock, mock inspector (pure) ----
+  function logLink(base, equipmentId) {
+    var b = String(base || '');
+    return b + (b.indexOf('?') >= 0 ? '&' : '?') + 'log=' + encodeURIComponent(equipmentId || '');
+  }
+  function waPhone(phone) {
+    var d = String(phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = '972' + d.slice(1); // Israeli local -> intl
+    return d;
+  }
+  function waLink(phone, text) {
+    var p = waPhone(phone), q = 'text=' + encodeURIComponent(String(text || ''));
+    return p ? 'https://wa.me/' + p + '?' + q : 'https://api.whatsapp.com/send?' + q;
+  }
+  // Shift handover / owner alert text. L = app i18n labels for the language.
+  function handoverText(state, today, L, alertOnly) {
+    var d = dashboard(state, today);
+    var byId = equipmentById(state.equipment);
+    var lines = [];
+    lines.push((alertOnly ? '⚠️ ' : '🍽️ ') + (L.handoverTitle || 'SafePlate') + ' — ' + today);
+    if (state.profile && state.profile.name) lines.push(state.profile.name);
+    if (!alertOnly) {
+      lines.push('🌡️ ' + (L.kpiTemps || 'Logged') + ': ' + d.equipmentLogged + '/' + d.equipmentTotal);
+      lines.push('✅ ' + (L.kpiChecks || 'Checks') + ': ' + d.checks.overall.percent + '%');
+      lines.push('📊 ' + (L.kpiWeek || '7-day') + ': ' + d.weekCompliance + '%');
+      if (d.missingEquipment.length)
+        lines.push('⏳ ' + (L.missingTemp || 'Not logged') + ': ' + d.missingEquipment.map(function(e){return e.name;}).join(', '));
+      var exp = expiryAlerts(state.expiry, today);
+      if (exp.length) lines.push('🥛 ' + (L.expiringSoon || 'Expiring') + ': ' + exp.map(function(e){return e.item.name;}).join(', '));
+    }
+    if (d.openAlerts.length) {
+      lines.push('⚠️ ' + (L.openAlerts || 'Open alerts') + ': ' + d.openAlerts.length);
+      d.openAlerts.slice(0, 5).forEach(function(l) {
+        var eq = byId[l.equipmentId];
+        lines.push('• ' + l.unit + ' ' + l.value + '°C' + (eq ? ' (' + eq.min + '–' + eq.max + '°C)' : '') +
+          (l.action ? ' — ' + l.action : ''));
+      });
+    } else if (!alertOnly) {
+      lines.push('✓ ' + (L.noAlerts || 'No open alerts'));
+    }
+    lines.push('— SafePlate');
+    return lines.join('\n');
+  }
+  // Ingredient -> allergen dictionary (Levantine kitchen, EN/AR/HE).
+  // Format per allergen: "en|ar|he" entries. Suggestions only — the owner
+  // always confirms; never auto-added to a dish.
+  var INGREDIENT_GROUPS = {
+    gluten: 'wheat|قمح|חיטה,flour|دقيق|קמח,bread|خبز|לחם,pita|بيتا|פיתה,pasta|باستا|פסטה,couscous|كسكس|קוסקוס,bulgur|برغل|בורגול,semolina|سميد|סולת,barley|شعير|שעורה,rye|جاودار|שיפון,oats|شوفان|שיבולת שועל,cake|كعك|עוגה,biscuit|بسكويت|עוגייה,pizza|بيتزا|פיצה,noodles|نودلز|אטריות,freekeh|فريكة|פריקה,maftoul|مفتول|מפתול,kaak|كعك القدس|כעך,beer|بيرة|בירה,soy sauce|صلصة الصويا|רוטב סויה,croissant|كرواسون|קרואסון,bagel|بيغل|בייגל,pretzel|بريتزل|פרצל,seitan|سيتان|סייטן,malt|ملت|לתת,breadcrumbs|فتات الخبز|פירורי לחם,waffle|وافل|ופל,pancake|بانكيك|פנקייק,dumpling|دامبلنغ|כופתה,tabbouleh|تبولة|טאבולה,manakish|مناقيش|מנאקיש,saj bread|خبز صاج|לחם סאג,markook|مرقوق|מרקוק,qatayef|قطايف|קטאייף',
+    crustaceans: 'shrimp|جمبري|שרימפס,prawn|قريدس|חסילון,crab|سلطعون|סרטן,lobster|لوبستر|לובסטר,langoustine|لانغوستين|לנגוסטין,scampi|سكامبي|סקמפי,krill|كريل|קריל,shrimp paste|معجون الجمبري|מחית שרימפס,bisque|بيسك|ביסק,shrimp cocktail|كوكتيل جمبري|קוקטייל שרימפס',
+    eggs: 'egg|بيض|ביצה,eggs|بيض|ביצים,mayonnaise|مايونيز|מיונז,omelette|أومليت|חביתה,shakshuka|شكشوكة|שקשוקה,meringue|ميرينغ|מרנג,custard|كاسترد|קרם,quiche|كيش|קיש,frittata|فريتاتا|פריטטה,egg white|بياض البيض|חלבון ביצה,yolk|صفار|חלמון,challah|حالا|חלה,aioli|أيولي|איולי,hollandaise|هولنديز|הולנדייז,brioche|بريوش|בריוש,carbonara|كاربونارا|קרבונרה,pavlova|بافلوفا|פבלובה,egg salad|سلطة بيض|סלט ביצים,deviled eggs|بيض محشي|ביצים ממולאות',
+    fish: 'fish|سمك|דג,tuna|تونة|טונה,salmon|سلمون|סלמון,sardine|سردين|סרדין,anchovy|أنشوفة|אנשובי,cod|قد|בקלה,sea bass|قاروص|לברק,tilapia|بلطي|אמנון,mullet|بوري|בורי,herring|رنجة|הרינג,mackerel|ماكريل|מקרל,trout|تراوت|פורל,fish sauce|صلصة السمك|רוטב דגים,caviar|كافيار|קוויאר,gefilte|جيفيلته|גפילטע,surimi|سوريمي|סורימי,bottarga|بطارخ|בוטרגה,lox|لوكس|לקס,sayadieh|صيادية|סיידייה,fish fillet|فيليه سمك|פילה דג,smoked salmon|سلمون مدخن|סלמון מעושן',
+    peanuts: 'peanut|فول سوداني|בוטן,peanuts|فول سوداني|בוטנים,peanut butter|زبدة الفول السوداني|חמאת בוטנים,bamba|بمبا|במבה,peanut oil|زيت الفول السوداني|שמן בוטנים,peanut sauce|صلصة الفول السوداني|רוטב בוטנים,satay|ساتيه|סאטה,peanut brittle|حلوى الفول السوداني|קרמל בוטנים,peanut snack|وجبة فول سوداني|חטיף בוטנים',
+    soy: 'soy|صويا|סויה,tofu|توفو|טופו,edamame|إدامامي|אדממה,miso|ميسو|מיסו,tempeh|تمبيه|טמפה,soy milk|حليب الصويا|חלב סויה,tamari|تماري|תמרי,soy lecithin|ليسيثين الصويا|לציטין סויה,natto|ناتو|נטו,soy burger|برجر صويا|בורגר סויה',
+    milk: 'milk|حليب|חלב,cheese|جبنة|גבינה,yogurt|لبن|יוגורט,labneh|لبنة|לאבנה,butter|زبدة|חמאה,cream|كريمة|שמנת,sour cream|كريمة حامضة|שמנת חמוצה,whey|مصل اللبن|מי גבינה,casein|كازين|קזאין,lactose|لاكتوز|לקטוז,ice cream|آيس كريم|גלידה,knafeh|كنافة|כנאפה,halloumi|حلومي|חלומי,feta|فيتا|פטה,mozzarella|موزاريلا|מוצרלה,parmesan|بارميزان|פרמזן,ricotta|ريكوتا|ריקוטה,ayran|عيران|איירן,jameed|جميد|ג׳מיד,kashkaval|قشقوان|קשקבל,ghee|سمن|גהי,kefir|كفير|קפיר,mascarpone|ماسكاربوني|מסקרפונה,burrata|بوراتا|בורטה,tzatziki|تزاتزيكي|צזיקי,shanklish|شنكليش|שנקליש,akkawi|عكاوي|עכאווי,qishta|قشطة|קשטה,ashta|قشطة|אשטה,pesto|بيستو|פסטו',
+    nuts: 'almond|لوز|שקד,walnut|جوز|אגוז מלך,pistachio|فستق|פיסטוק,hazelnut|بندق|אגוז לוז,cashew|كاجو|קשיו,pecan|بيكان|פקאן,macadamia|مكاديميا|מקדמיה,brazil nut|جوز برازيلي|אגוז ברזיל,pine nut|صنوبر|צנובר,chestnut|كستناء|ערמון,marzipan|مرزبانية|מרציפן,praline|برالين|פרלין,dukkah|دقة|דואה,baklava|بقلاوة|בקלווה,maamoul|معمول|מעמול,nutella|نوتيلا|נוטלה,pesto|بيستو|פסטו,mixed nuts|مكسرات مشكلة|אגוזים מעורבים,qatayef|قطايف|קטאייף',
+    celery: 'celery|كرفس|סלרי,celeriac|كرفس جذري|סלרי שורש,celery salt|ملح الكرفس|מלח סלרי,celery seed|بذور الكرفس|זרעי סלרי',
+    mustard: 'mustard|خردل|חרדל,dijon|ديجون|דיז׳ון,mustard seed|بذور الخردل|זרעי חרדל,mustard oil|زيت الخردل|שמן חרדל',
+    sesame: 'sesame|سمسم|שומשום,tahini|طحينة|טחינה,tahina|طحينة|טחינה,hummus|حمص|חומוס,halva|حلاوة|חלווה,zaatar|زعتر|זעתר,sesame oil|زيت السمسم|שמן שומשום,gomasio|جوماسيو|גומסיו,baba ghanoush|بابا غنوج|באבא גנוש,mutabal|متبل|מוטבל,sesame paste|معجينة السمسم|מחית שומשום,sesame bar|ألواح السمسم|חטיף שומשום',
+    sulphites: 'wine|نبيذ|יין,dried apricot|مشمش مجفف|משמש מיובש,raisins|زبيب|צימוקים,dried fruit|فواكه مجففة|פירות יבשים,vinegar|خل|חומץ,sulphite|سلفيت|סולפיט,pickles|مخلل|חמוצים,cider|سيدر|סיידר,dried mango|مانجو مجففة|מנגו מיובש,dried figs|تين مجفف|תאנים מיובשות,sauerkraut|مخلل ملفوف|כרוב כבוש',
+    lupin: 'lupin|ترمس|תורמוס,lupini|ترمس|תורמוסים,lupin flour|دقيق الترمس|קמח תורמוס',
+    molluscs: 'squid|حبار|דיונון,octopus|أخطبوط|תמנון,mussel|بلح البحر|מולים,clam|بطلينوس|צדפות,oyster|محار|צדפה,scallop|إسكالوب|סקאלופ,snail|حلزون|חילזון,abalone|أبالون|אבלון,calamari|كالاماري|קלמרי,cuttlefish|سبيدج|דיונון,vongole|فونغولي|וונגולה'
+  };
+  var INGREDIENTS = [];
+  Object.keys(INGREDIENT_GROUPS).forEach(function(allergenId) {
+    INGREDIENT_GROUPS[allergenId].split(',').forEach(function(entry) {
+      var p = entry.split('|');
+      INGREDIENTS.push({en:p[0], ar:p[1], he:p[2], allergen:allergenId});
+    });
+  });
+  // Token match with small prefix/suffix tolerance (Arabic ال, Hebrew ב/ל/ה,
+  // English plurals) so "eggplant" never matches "egg" but "الطحينة" matches.
+  function ingredientHit(tokens, term) {
+    var t = normalizeSearch(term);
+    if (!t) return false;
+    if (t.indexOf(' ') >= 0) return (' ' + tokens.join(' ') + ' ').indexOf(' ' + t + ' ') >= 0 ||
+      tokens.join(' ').indexOf(t) >= 0;
+    return tokens.some(function(tok) {
+      if (tok === t) return true;
+      if (tok.length > t.length && tok.length - t.length <= 2 &&
+          (tok.indexOf(t) === 0 || tok.slice(tok.length - t.length) === t)) return true;
+      return false;
+    });
+  }
+  function detectAllergens(text) {
+    var tokens = normalizeSearch(text).split(/[\s,;\/()\-–—+]+/).filter(Boolean);
+    if (!tokens.length) return [];
+    var seen = {}, out = [];
+    INGREDIENTS.forEach(function(ing) {
+      if (ingredientHit(tokens, ing.en) || ingredientHit(tokens, ing.ar) || ingredientHit(tokens, ing.he)) {
+        var key = ing.allergen + ':' + ing.ar;
+        if (!seen[key]) { seen[key] = 1; out.push({allergen:ing.allergen, ingredient:ing}); }
+      }
+    });
+    return out;
+  }
+  // Danger zone (5–60°C): educational model — bacteria roughly double every
+  // 20 min; perishable food should not sit out over 2 hours (1h if very hot).
+  function dangerZone(minutes) {
+    var m = Math.max(0, Number(minutes) || 0);
+    var doublings = Math.floor(m / 20);
+    var bacteria = Math.min(100 * Math.pow(2, doublings), 1e12);
+    var level = m >= 120 ? 'danger' : m >= 60 ? 'warn' : 'ok';
+    return {minutes:Math.floor(m), doublings:doublings, bacteria:bacteria,
+      level:level, percent:Math.min(100, Math.round(m / 120 * 100))};
+  }
+  // Mock inspector: 5 questions built from the business's real records,
+  // topped up with knowledge questions when records are thin.
+  function inspectorQuestions(state, today, seed) {
+    state = state || {};
+    var qs = [], r = rng(seed || 1);
+    var eq = (state.equipment || []).filter(function(e){return e.active !== false;});
+    var byId = equipmentById(state.equipment);
+    var d = dashboard(state, today);
+    eq.forEach(function(e) {
+      var logs = (state.temps || []).filter(function(l){return l.equipmentId === e.id;});
+      if (!logs.length) return;
+      var last = logs[logs.length - 1];
+      var v = Number(last.value);
+      var opts = shuffled([v, Math.round((v + 3) * 10) / 10, Math.round((v - 3) * 10) / 10], (seed || 1) + qs.length * 31);
+      qs.push({kind:'lastTemp', unit:e.name, options:opts.map(String), correct:String(v)});
+    });
+    qs.push({kind:'openAlerts', options:shuffled([d.openAlerts.length, d.openAlerts.length + 1, d.openAlerts.length + 2], (seed || 1) + 7).map(String),
+      correct:String(d.openAlerts.length)});
+    var withAllergen = (state.dishes || []).filter(function(x){return validAllergens(x.allergens).length;});
+    if (withAllergen.length) {
+      var dish = withAllergen[Math.floor(r() * withAllergen.length)];
+      var correct = validAllergens(dish.allergens)[0];
+      var others = shuffled(ALLERGENS.map(function(a){return a.id;}).filter(function(id){return validAllergens(dish.allergens).indexOf(id) < 0;}), (seed || 1) + 11).slice(0, 2);
+      qs.push({kind:'dishAllergen', dish:dish.name, options:shuffled([correct].concat(others), (seed || 1) + 13), correct:correct});
+    }
+    var checks = dayChecks(state.checks, today).overall;
+    qs.push({kind:'checksPercent', options:shuffled([checks.percent, checks.percent >= 50 ? checks.percent - 25 : checks.percent + 25, checks.percent >= 75 ? 0 : 100], (seed || 1) + 17).map(String),
+      correct:String(checks.percent)});
+    var exp = expiryAlerts(state.expiry, today);
+    if (exp.length) {
+      var item = exp[0];
+      qs.push({kind:'expiryItem', options:shuffled([item.item.name, '—', (state.dishes[0] || {}).name || '—'], (seed || 1) + 19), correct:item.item.name});
+    }
+    var knowledge = [
+      {kind:'dangerZone', options:['5–60°C', '0–5°C', '60–100°C'], correct:'5–60°C'},
+      {kind:'handwash', options:['20', '5', '60'], correct:'20'},
+      {kind:'reheat', options:['75°C', '50°C', '100°C'], correct:'75°C'},
+      {kind:'fridgeMax', options:['5°C', '8°C', '12°C'], correct:'5°C'},
+      {kind:'outLimit', options:['2', '6', '12'], correct:'2'}
+    ];
+    var out = shuffled(qs, (seed || 1) + 23).slice(0, 5);
+    var ki = 0;
+    while (out.length < 5 && ki < knowledge.length) out.push(knowledge[ki++]);
+    return out.slice(0, 5);
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);

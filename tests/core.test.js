@@ -35,7 +35,7 @@ console.log(n+' tests passed');
 // --- v7 fun layer ---
 t('badges trilingual + earned logic',()=>{C.BADGES.forEach(b=>assert.ok(b.en&&b.ar&&b.he&&b.hint.en&&b.hint.ar&&b.hint.he,b.id));
   const st={equipment:[],temps:[{type:'fridge',value:3}],checks:{},dishes:[1,2,3,4,5].map(i=>({name:'d'+i})),game:{points:0,wins:{quiz:1}}};
-  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,10);
+  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,12);
   assert.ok(e.find(b=>b.id==='first-log').earned&&e.find(b=>b.id==='quiz-whiz').earned&&e.find(b=>b.id==='menu-maker').earned);
   assert.ok(!e.find(b=>b.id==='temp-pro').earned)});
 t('daily challenge deterministic trilingual',()=>{const a=C.dailyChallenge('2026-12-18');assert.strictEqual(a.id,C.dailyChallenge('2026-12-18').id);C.CHALLENGES.forEach(c=>assert.ok(c.en&&c.ar&&c.he))});
@@ -55,3 +55,27 @@ t('finder search trilingual + multiword + empty',()=>{
   assert.strictEqual(C.searchCatalog(items,'zzz').length,0);
   assert.strictEqual(C.normalizeSearch('  Café  '),'cafe');});
 console.log('v9 core additions passed');
+// --- v11 best-5 ---
+t('log link deep link',()=>{assert.strictEqual(C.logLink('https://razan8-9.github.io/SafePlate/','eq-fridge'),'https://razan8-9.github.io/SafePlate/?log=eq-fridge');assert.ok(C.logLink('https://x/?a=1','e 1').includes('&log=e%201'))});
+t('wa link phone normalize + no-phone',()=>{assert.strictEqual(C.waLink('050-1234567','hi there'),'https://wa.me/972501234567?text=hi%20there');assert.ok(C.waLink('','שלום').startsWith('https://api.whatsapp.com/send?text='));assert.strictEqual(C.waPhone('+972 50 123 4567'),'972501234567')});
+t('handover text summary + alert',()=>{const st={profile:{name:'Demo'},equipment:[{id:'f',name:'Fridge',type:'fridge',min:0,max:5,active:true}],temps:[{date:'2026-12-18',equipmentId:'f',unit:'Fridge',value:9,status:'open',action:'Called technician'}],checks:{},dishes:[],expiry:[]};
+  const L={handoverTitle:'Shift handover',kpiTemps:'Logged',kpiChecks:'Checks',kpiWeek:'7-day',missingTemp:'Not logged',expiringSoon:'Expiring',openAlerts:'Open alerts',noAlerts:'No alerts'};
+  const sum=C.handoverText(st,'2026-12-18',L,false);assert.ok(sum.includes('Fridge 9°C')&&sum.includes('Called technician')&&sum.includes('1/1'));
+  const al=C.handoverText(st,'2026-12-18',L,true);assert.ok(al.startsWith('⚠️')&&!al.includes('Checks:'))});
+t('ingredient dictionary ~200 trilingual',()=>{assert.ok(C.INGREDIENTS.length>=190,C.INGREDIENTS.length);C.INGREDIENTS.forEach(i=>assert.ok(i.en&&i.ar&&i.he&&C.ALLERGENS.some(a=>a.id===i.allergen),i.en))});
+t('detect allergens ar/he/en + prefixes, no eggplant false positive',()=>{
+  assert.deepStrictEqual(C.detectAllergens('طحينة وخبز وبيض وحليب').map(x=>x.allergen).sort(),['eggs','gluten','milk','sesame']);
+  assert.ok(C.detectAllergens('טחינה עם ביצה וקמח').map(x=>x.allergen).includes('sesame'));
+  assert.ok(C.detectAllergens('tahini, flour, cheese').map(x=>x.allergen).includes('milk'));
+  assert.strictEqual(C.detectAllergens('eggplant salad with tomato').length,0);
+  assert.strictEqual(C.detectAllergens('').length,0);
+  assert.strictEqual(C.detectAllergens('الطحينة').length,1)});
+t('danger zone levels + doubling',()=>{assert.strictEqual(C.dangerZone(30).level,'ok');assert.strictEqual(C.dangerZone(60).level,'warn');assert.strictEqual(C.dangerZone(120).level,'danger');assert.strictEqual(C.dangerZone(40).bacteria,400);assert.strictEqual(C.dangerZone(9999).percent,100)});
+t('inspector questions from records, correct in options, unique options',()=>{
+  const st={equipment:[{id:'f',name:'Fridge',type:'fridge',min:0,max:5,active:true}],temps:[{date:'2026-12-18',equipmentId:'f',unit:'Fridge',value:3.8,status:'ok'}],checks:{},dishes:[{name:'Hummus',allergens:['sesame']}],expiry:[{name:'Milk',opened:'2026-12-14',days:3}],profile:{name:'Demo'}};
+  for(let seed=1;seed<20;seed++){const qs=C.inspectorQuestions(st,'2026-12-18',seed);assert.strictEqual(qs.length,5);
+    qs.forEach(q=>{assert.ok(q.options.includes(q.correct),q.kind);assert.strictEqual(new Set(q.options).size,q.options.length,q.kind+' dup '+q.options)});}
+  const empty=C.inspectorQuestions({},'2026-12-18',3);assert.strictEqual(empty.length,5)});
+t('new badges inspector + bacteria',()=>{const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],game:{points:0,wins:{inspector:1},dangerSessions:1}},'2026-12-18');
+  assert.strictEqual(b.length,12);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
+console.log('v11 core additions passed');

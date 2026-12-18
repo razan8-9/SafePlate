@@ -62,7 +62,7 @@ check('v7 home: saffy mascot + bubble', !!d.getElementById('saffy-btn') && !!d.g
 const bubbleBefore=d.getElementById('saffy-bubble').innerHTML;
 d.getElementById('saffy-btn').click();
 check('saffy tap gives tip', d.getElementById('saffy-bubble').innerHTML!==bubbleBefore);
-check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===10);
+check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===12);
 const ptsBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points;
 d.getElementById('challenge-done').click();
 check('daily challenge +15 persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points===ptsBefore+15 && !d.getElementById('challenge-done'));
@@ -112,5 +112,37 @@ check('finder finds dish by name', d.querySelectorAll('[data-find]').length>=1);
 d.querySelector('[data-find]').click(); check('finder dish -> matrix filtered', !!d.getElementById('sec-matrix') && d.querySelector('.matrix-table').innerHTML.includes('Hummus'));
 d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('zzzzqq');
 check('finder no results message', d.querySelectorAll('[data-find]').length===0);
+
+// --- v11 best-5 (Arabic UI here; use ids/classes) ---
+clickTab('home');
+check('v11 home: handover + danger sections', !!d.getElementById('sec-handover') && !!d.getElementById('sec-danger'));
+check('v11 wa send link prefilled', (d.getElementById('wa-send').getAttribute('href')||'').includes('whatsapp.com/send?text=') || (d.getElementById('wa-send').getAttribute('href')||'').includes('wa.me/'));
+const opEl=d.getElementById('owner-phone'); opEl.value='050-1234567'; opEl.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v11 owner phone -> wa.me intl + persisted', d.getElementById('wa-send').getAttribute('href').startsWith('https://wa.me/972501234567?text=') && JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.ownerPhone==='050-1234567');
+check('v11 wa preview has summary', (d.getElementById('wa-preview').textContent||'').includes('SafePlate'));
+const dnEl=d.getElementById('danger-name'); dnEl.value='Cooked rice';
+d.getElementById('danger-start').click();
+check('v11 danger clock running + bacteria', !!d.getElementById('danger-stop') && !!d.getElementById('danger-count') && app().includes('🦠'));
+d.getElementById('danger-stop').click();
+const stAfterDanger=JSON.parse(w.localStorage.getItem('safeplate-v2'));
+check('v11 danger stop logs + points + badge state', stAfterDanger.danger===null && stAfterDanger.game.dangerSessions>=1 && stAfterDanger.logbook.some(e=>e.title.includes('🦠')));
+clickTab('temps');
+check('v11 sticker sheet canvases per equipment', !!d.getElementById('sec-stickers') && d.querySelectorAll('[data-sticker-qr]').length>=2);
+clickTab('dishes');
+const ing=d.getElementById('d-ingredients'); ing.value='طحينة وخبز'; ing.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v11 allergen suggestions from Arabic ingredients', d.querySelectorAll('[data-suggest]').length>=2);
+d.querySelector('[data-suggest="sesame"]').click();
+check('v11 suggestion tap confirms allergen pill on', !!d.querySelector('[data-new-allergen="sesame"].on'));
+clickTab('home');
+d.querySelector('[data-play="inspector"]').click();
+check('v11 inspector starts with timer + options', !!d.getElementById('inspector-timer') && d.querySelectorAll('[data-inspector-answer]').length>=3);
+for(let r=0;r<5;r++){ d.querySelector('[data-inspector-answer]').click(); check('inspector answered '+(r+1), !!d.getElementById('game-next')); d.getElementById('game-next').click(); }
+check('v11 inspector finished + plays persisted', app().includes('/ 5') && JSON.parse(w.localStorage.getItem('safeplate-v2')).game.plays>=1);
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('واتساب');
+check('v11 finder finds whatsapp handover', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('💬')));
+fsearch('بكتيريا');
+check('v11 finder finds danger clock', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🦠')));
+fsearch('inspector');
+check('v11 finder finds mock inspector', d.querySelectorAll('[data-find]').length>=1);
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

@@ -21,12 +21,17 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - 📒 **Logbook** — supplier deliveries, pest control, deep cleaning, staff training, incidents, with repeat schedules and next-due/overdue badges.
 - 🔍 **Dish search, ★ customer favorites**, printable hand-washing & allergen posters, dark mode.
 - 🍽️ **Saffy the mascot (v7)** — an animated plate-chef (صافي / סאפי) who reacts to your day (worried on open alerts, celebrating when all done), gives a food-safety tip when tapped, and greets customers on the QR menu.
-- 🎮 **Training mini-games** — Allergen Match, Temperature Quiz and Spot the Hazard: 60-second staff training that earns points, wins and badges. Plus a daily challenge (+15 ⭐), a 10-badge shelf with missions, level progress, confetti celebrations (reduce-motion respected) and optional WebAudio sound effects (off by default).
+- 🎮 **Training mini-games** — Allergen Match, Temperature Quiz and Spot the Hazard: 60-second staff training that earns points, wins and badges. Plus a daily challenge (+15 ⭐), a 12-badge shelf with missions, level progress, confetti celebrations (reduce-motion respected) and optional WebAudio sound effects (off by default).
 - 🌡️ **Living thermometer gauges** — equipment cards show an animated liquid-fill thermometer with safe-range band and green/red glow, next to the trend sparkline.
 - 📸 **Shareable Food-Safety Star card** — one tap renders a PNG score card (points, level, streak, badges) to share or download. Swipe between tabs on the phone; customer dishes animate in with a live "showing N dishes" filter count.
 - ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
 - 🔍 **Find anything (v9)** — a 🔍 button in the top bar opens **All features**: every page, action, dish and fridge grouped with icons, searchable in Arabic, Hebrew or English (try `ملصقات`, `גיבוי`, `labels`). Tap a result and SafePlate jumps straight to that section and flashes it — no hunting through tabs.
 - ⚙️ **Settings page (v9)** — one clear ⚙️ page for language, business profile, staff, equipment, dark mode, sound, accessibility, backup export/import, demo/reset and About (Developed by Razan Jaber / رزان جبر / רזאן ג׳בר), instead of settings scattered inside More.
+- 🏷️ **Scan-to-Log QR stickers (v11)** — printable sticker sheet, one QR per fridge; staff scan and quick-log opens with that unit preselected (`?log=equipmentId` deep link). No typing, no wrong fridge.
+- 💬 **WhatsApp shift handover (v11)** — one tap sends the owner a prefilled WhatsApp summary (logs, checks, open alerts with corrective actions, expiring items) or an alert-only message. No API, no account.
+- 🥜 **Ingredient→allergen auto-detect (v11)** — type ingredients in English, Arabic or Hebrew (tahini / طحينة / טחינה) against a ~200-item Levantine dictionary; Saffy suggests allergens, the owner taps to confirm — never auto-added.
+- 🦠 **Danger-zone bacteria clock (v11)** — food-out timer with multiplying cartoon bacteria (doubling ~every 20 min), warnings at 1h/2h, session saved to the logbook. Educational visual with disclaimer.
+- 🕵️ **Mock Inspector (v11)** — Saffy quizzes staff with 5 questions built from the business's real records in 60 seconds, scored into points/badges like the other training games.
 - 📈 **Weekly compliance report + inspection pack** — 7-day logs/alerts/checklist completion, printable inspector summary, JSON backup export/import with a backup reminder.
 
 ## Decisions & trade-offs
@@ -39,12 +44,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## Tests
 
 ```bash
-node tests/core.test.js   # 37 tests: temp ranges (incl. custom equipment), dashboard
+node tests/core.test.js   # 45 tests: temp ranges (incl. custom equipment), dashboard
                           # overdue/alerts, weekly report, trilingual checklists,
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus `tests/boot.test.js` (10 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (58 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page).
+Plus `tests/boot.test.js` (12 corrupt/partial-state + fictional-demo migration scenarios — never a blank page) and `tests/interaction.test.js` (77 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL, Saffy mascot tips, daily challenge, badge shelf, all three mini-games, thermometer gauge, sound toggle, finder directory + trilingual search navigation, settings page, WhatsApp handover, danger clock, sticker sheet, allergen auto-detect, mock inspector).
 
 ## Run locally
 

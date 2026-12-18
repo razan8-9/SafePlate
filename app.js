@@ -160,7 +160,7 @@ function sample(){
     {id:uid(),type:'delivery',title:'Dairy delivery — checked temps OK',date:today,everyDays:0,note:''},
     {id:uid(),type:'pest',title:'Pest control visit',date:C.addDays(today,-20),everyDays:30,note:''},
     {id:uid(),type:'training',title:'Allergen training — all staff',date:C.addDays(today,-60),everyDays:180,note:''}],
-  game:{points:0,plays:0,wins:{},challengeDone:{}},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
+  game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function blank(lang){
   return {version:2,mode:'business',lang:lang||'en',
@@ -168,7 +168,7 @@ function blank(lang){
   equipment:[
     {id:uid(),name:'Main fridge',type:'fridge',min:0,max:5,location:'',active:true},
     {id:uid(),name:'Freezer',type:'freezer',min:-30,max:-18,location:'',active:true}],
-  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],game:{points:0,plays:0,wins:{},challengeDone:{}},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
+  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function migrate(old){
   if(!old||typeof old!=='object')return sample();
@@ -236,13 +236,16 @@ function normalize(s){
   if(!s.settings||typeof s.settings!=='object')s.settings={backupEveryDays:7,lastBackup:null};
   if(!isFinite(s.settings.backupEveryDays))s.settings.backupEveryDays=7;
   if(s.settings.lastBackup!==null&&typeof s.settings.lastBackup!=='string')s.settings.lastBackup=null;
-  s.settings.dark=!!s.settings.dark; s.settings.tourSeen=!!s.settings.tourSeen; s.settings.sound=!!s.settings.sound;
+  s.settings.dark=!!s.settings.dark; if(typeof s.settings.ownerPhone!=='string')s.settings.ownerPhone='';
+  if(!s.danger||typeof s.danger!=='object'||!isFinite(s.danger.startedAt))s.danger=null;
+  else s.danger={name:String(s.danger.name||''),startedAt:Number(s.danger.startedAt),warned:!!s.danger.warned,alarmed:!!s.danger.alarmed}; s.settings.tourSeen=!!s.settings.tourSeen; s.settings.sound=!!s.settings.sound;
   if(!s.game||typeof s.game!=='object')s.game={points:0,plays:0,wins:{},challengeDone:{}};
   s.game.points=isFinite(s.game.points)?Math.max(0,Number(s.game.points)):0;
   s.game.plays=isFinite(s.game.plays)?Number(s.game.plays):0;
   if(!s.game.wins||typeof s.game.wins!=='object')s.game.wins={};
-  ['allergen','quiz','hazard'].forEach(function(k){s.game.wins[k]=isFinite(s.game.wins[k])?Number(s.game.wins[k]):0;});
+  ['allergen','quiz','hazard','inspector'].forEach(function(k){s.game.wins[k]=isFinite(s.game.wins[k])?Number(s.game.wins[k]):0;});
   if(!s.game.challengeDone||typeof s.game.challengeDone!=='object')s.game.challengeDone={};
+  s.game.dangerSessions=isFinite(s.game.dangerSessions)?Number(s.game.dangerSessions):0;
   if(!s.settings.a11y||typeof s.settings.a11y!=='object')s.settings.a11y={};
   ['contrast','motion','dyslexia','targets','focus'].forEach(function(k){s.settings.a11y[k]=!!s.settings.a11y[k];});
   s.settings.a11y.text=[0,1,2].indexOf(s.settings.a11y.text)>=0?s.settings.a11y.text:0;
@@ -260,7 +263,7 @@ function normalize(s){
 var state;
 try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1'))));}catch(e){state=sample();}
 try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}
-var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:''}, currentStaff='', setupMode=false;
+var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:'',ingredients:''}, currentStaff='', setupMode=false;
 var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
 var finderQuery='', pendingAnchor=null, pendingEq='', focusFinder=false, lastCatalog=[];
 var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
@@ -402,11 +405,13 @@ function playCardHtml(){
   return '<section class="card play-card" id="sec-play"><h2>🎮 '+t().play+'</h2><p class="muted">'+t().playSub+'</p><div class="game-grid">'+
   '<button class="game-btn" data-play="allergen"><span>🥜</span><b>'+t().gameAllergen+'</b><small>'+t().gameAllergenSub+'</small></button>'+
   '<button class="game-btn" data-play="quiz"><span>🌡️</span><b>'+t().gameQuiz+'</b><small>'+t().gameQuizSub+'</small></button>'+
+  '<button class="game-btn" data-play="inspector"><span>🕵️</span><b>'+t().inspector+'</b><small>'+t().inspectorSub+'</small></button>'+
   '<button class="game-btn" data-play="hazard"><span>🔎</span><b>'+t().gameHazard+'</b><small>'+t().gameHazardSub+'</small></button>'+
   '</div></section>';
 }
 function startGame(type){
   gameSession={type:type,round:0,score:0,answered:false,feedback:'',found:[],tried:[],seed:Date.now()%100000,finished:false,awarded:0};
+  if(type==='inspector'){gameSession.questions=C.inspectorQuestions(state,todayStr(),gameSession.seed);gameSession.deadline=Date.now()+60000;}
   tab='play';render();window.scrollTo(0,0);
 }
 function finishGame(){
@@ -432,6 +437,7 @@ function viewPlay(){
     '<p class="row" style="justify-content:center"><button class="btn" data-play="'+g.type+'">↻ '+t().playAgain+'</button>'+
     '<button class="btn secondary" data-goto="home">🏠 '+t().backHome+'</button></p></section>'+badgesHtml();
   }
+  if(g.type==='inspector')return head+inspectorQuestionHtml(g);
   if(g.type==='hazard'){
     var decoys=[{id:'d1',icon:'🥗'},{id:'d2',icon:'🍞'},{id:'d3',icon:'🧽'},{id:'d4',icon:'🍎'},{id:'d5',icon:'🥄'},{id:'d6',icon:'🧂'},{id:'d7',icon:'🍋'}];
     var cells=C.shuffled(C.HAZARDS.map(function(h){return{id:h.id,icon:h.icon,hazard:true};}).concat(decoys),g.seed);
@@ -617,6 +623,7 @@ function viewHome(){
     '<div class="kpi '+(d.weekCompliance>=90?'good':d.weekCompliance>=70?'warn':'bad')+'"><div class="n">'+d.weekCompliance+'%</div><div class="l">'+t().kpiWeek+'</div></div></div>';
   html+='<section class="card"><h2>📌 '+t().overdue+'</h2>'+(overdue.length?overdue.map(function(o){return '<p>'+o+'</p>';}).join(''):'<p class="ok">'+t().allDone+'</p>')+'</section>';
   if(d.openAlerts.length)html+='<section class="card" id="sec-alerts"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
+  html+=handoverSection()+dangerHtml();
   var streak=C.checkStreak(state.checks,todayStr()),pts=C.points(state),tip=C.tipOfDay(todayStr());
   html+='<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi good"><div class="n">🔥 '+streak+'</div><div class="l">'+t().streak+' · '+t().daysStreak+'</div></div>'+
   '<div class="kpi"><div class="n">⭐ '+pts.points+'</div><div class="l">'+t().points+' · '+t().level+' '+pts.level+' — '+esc(t().allLevels[pts.level-1])+'</div>'+
@@ -666,6 +673,7 @@ function viewTemps(){
   '<div class="grid2"><div><label>'+t().staff+'</label><select id="t-staff">'+staffOptions(currentStaff)+'</select></div>'+
   '<div><label>'+t().note+'</label><input id="t-note" placeholder="…"></div></div>'+
   '<div id="action-box"></div><p><button class="btn" id="add-temp">➕ '+t().add+'</button></p><div id="temp-feedback"></div></section>'+
+  stickersSection()+
   '<section class="card" id="sec-history"><h2>'+t().history+'</h2><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div></section>';
 }
 function checkSection(key,title){
@@ -705,7 +713,9 @@ function viewDishes(){
   }
   return '<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
   '<div><label>'+t().price+'</label><input id="d-price" value="'+esc(draftDish.price)+'" placeholder="₪38"></div></div>'+
-  '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'"><label>'+t().allergens+'</label><div>'+
+  '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'">'+
+  '<label>🥜 '+t().ingredients+'</label><input id="d-ingredients" value="'+esc(draftDish.ingredients||'')+'" placeholder="tahini, طحينة, טחינה…"><p class="muted">'+t().ingredientsHint+'</p><div id="allergen-suggest">'+suggestionHtml(draftDish.ingredients)+'</div>'+
+  '<label>'+t().allergens+'</label><div>'+
   C.ALLERGENS.map(function(a){return '<button type="button" class="pill '+(newAllergens.indexOf(a.id)>=0?'on':'')+'" data-new-allergen="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="btn" id="add-dish">➕ '+t().addDish+'</button></p></section>'+
   '<section class="card" id="sec-matrix"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
@@ -800,7 +810,7 @@ function viewMore(){
   '<h3>'+t().history+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().status+'</th></tr>'+
   state.temps.slice().reverse().slice(0,80).map(function(l){var ok=C.logOk(l,eqById());return '<tr><td>'+esc(l.date)+' '+esc(l.time||'')+'</td><td>'+esc(l.unit)+'</td><td>'+esc(l.value)+'°C</td><td>'+esc(l.staff||'')+'</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'✓':(l.status==='resolved'?t().resolved:t().open))+'</td></tr>';}).join('')+'</table></div>'+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>'+
-  playCardHtml()+badgesHtml()+expirySection()+logbookSection()+postersSection();
+  handoverSection()+dangerHtml()+playCardHtml()+badgesHtml()+expirySection()+logbookSection()+stickersSection()+postersSection();
 }
 
 function hubCardsHtml(){
@@ -827,6 +837,114 @@ function viewSettings(){
   '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
   '<p><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>'+creditHtml()+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>';
+}
+// ---- v11 best-5: QR stickers, WhatsApp handover, allergen auto-detect,
+// danger-zone bacteria clock, mock inspector ----
+var B5={
+en:{stickers:'Scan-to-Log QR stickers',stickersSub:'Print, stick one on every fridge. Staff scan → quick-log opens with that unit ready. No typing, no wrong fridge.',printStickers:'Print sticker sheet',scanToLog:'Scan to log temperature',handover:'WhatsApp shift handover',handoverSub:'One tap sends today’s summary to the owner on WhatsApp — logs, checks, alerts, expiring items.',handoverTitle:'Shift handover',ownerPhone:'Owner WhatsApp number',ownerPhoneHint:'e.g. 050-1234567 — or leave empty and pick the contact in WhatsApp',sendHandover:'Send handover on WhatsApp',sendAlert:'Send alert on WhatsApp',noAlerts:'No open alerts 🎉',ingredients:'Ingredients (for allergen auto-detect)',ingredientsHint:'Type ingredients in English, Arabic or Hebrew — e.g. tahini, طحينة, טחינה. Saffy suggests, you confirm.',suggested:'Saffy suggests — tap to confirm:',suggestedFrom:'from',danger:'Danger-zone bacteria clock',dangerSub:'Food sitting out between 5–60°C? Start the clock. Bacteria roughly double every 20 minutes — back in the fridge within 2 hours.',dangerFood:'What food is out? (e.g. cooked rice)',dangerStart:'Start clock',dangerStop:'Back in fridge / served — stop',dangerOut:'out for',dangerBacteria:'cartoon bacteria (educational estimate)',dangerOk:'✓ Still in the safe window',dangerWarn:'⚠️ Over 1 hour out — plan to chill or serve now',dangerBad:'⛔ Over 2 hours out — discard perishable food',dangerDisclaimer:'Educational visual only — real growth depends on food and temperature. When in doubt, throw it out.',dangerDone:'Session saved to logbook +5 ⭐',inspector:'Mock Inspector',inspectorSub:'Saffy the inspector: 5 questions from your real records, 60 seconds. Find the answers like inspection day!',inspectorQ:{lastTemp:'What was the last logged temperature of {unit}?',openAlerts:'How many open alerts do you have right now?',dishAllergen:'Which allergen is in {dish}?',checksPercent:'What % of today’s checklists is done?',expiryItem:'Which item is expiring first?',dangerZone:'What is the temperature danger zone?',handwash:'How many seconds should hand-washing take?',reheat:'Reheat leftovers to at least…?',fridgeMax:'A fridge must stay at or below…?',outLimit:'Perishable food can sit out at most how many hours?'},timeLeft:'seconds left',timesUp:'Time’s up! ⏰',deepLog:'Scan received — log this unit 🌡️'},
+ar:{stickers:'ملصقات QR للتسجيل بالمسح',stickersSub:'اطبع والصق واحدًا على كل ثلاجة. الطاقم يمسح → يفتح التسجيل السريع لهذا الجهاز. بدون كتابة وبدون ثلاجة خاطئة.',printStickers:'طباعة ورقة الملصقات',scanToLog:'امسح لتسجيل الحرارة',handover:'تسليم وردية واتساب',handoverSub:'ضغطة واحدة ترسل ملخص اليوم للمالك على واتساب — سجلات وفحوصات وتنبيهات ومواد تنتهي.',handoverTitle:'تسليم وردية',ownerPhone:'رقم واتساب المالك',ownerPhoneHint:'مثل 050-1234567 — أو اتركه فارغًا واختر جهة الاتصال في واتساب',sendHandover:'إرسال التسليم على واتساب',sendAlert:'إرسال تنبيه على واتساب',noAlerts:'لا تنبيهات مفتوحة 🎉',ingredients:'المكونات (لكشف الحساسية التلقائي)',ingredientsHint:'اكتب المكونات بالعربية أو العبرية أو الإنجليزية — مثل طحينة، tahini، טחינה. صافي يقترح وأنت تؤكد.',suggested:'صافي يقترح — اضغط للتأكيد:',suggestedFrom:'من',danger:'ساعة بكتيريا منطقة الخطر',dangerSub:'طعام خارج الثلاجة بين ٥–٦٠°C؟ شغّل الساعة. البكتيريا تتضاعف تقريبًا كل ٢٠ دقيقة — أعده للثلاجة خلال ساعتين.',dangerFood:'أي طعام خارج؟ (مثل أرز مطبوخ)',dangerStart:'ابدأ الساعة',dangerStop:'رجع للثلاجة / قُدّم — إيقاف',dangerOut:'خارج منذ',dangerBacteria:'بكتيريا كرتونية (تقدير تعليمي)',dangerOk:'✓ ما زال ضمن الوقت الآمن',dangerWarn:'⚠️ أكثر من ساعة خارجًا — برّد أو قدّم الآن',dangerBad:'⛔ أكثر من ساعتين خارجًا — تخلص من الطعام القابل للتلف',dangerDisclaimer:'صورة تعليمية فقط — النمو الحقيقي يعتمد على الطعام والحرارة. عند الشك، ارمِه.',dangerDone:'حُفظت الجلسة في السجل +٥ ⭐',inspector:'بروفة المفتش',inspectorSub:'صافي المفتش: ٥ أسئلة من سجلاتك الحقيقية، ٦٠ ثانية. اعثر على الإجابات مثل يوم التفتيش!',inspectorQ:{lastTemp:'ما آخر حرارة مسجلة لـ {unit}؟',openAlerts:'كم تنبيهًا مفتوحًا عندك الآن؟',dishAllergen:'أي مسبب حساسية في {dish}؟',checksPercent:'كم نسبة فحوصات اليوم المنجزة؟',expiryItem:'أي مادة تنتهي أولًا؟',dangerZone:'ما منطقة حرارة الخطر؟',handwash:'كم ثانية يجب أن يستغرق غسل اليدين؟',reheat:'أعد تسخين البقايا إلى على الأقل…؟',fridgeMax:'يجب أن تبقى الثلاجة عند أو تحت…؟',outLimit:'كم ساعة كحد أقصى يبقى الطعام القابل للتلف خارجًا؟'},timeLeft:'ثانية متبقية',timesUp:'انتهى الوقت! ⏰',deepLog:'استُلم المسح — سجّل هذا الجهاز 🌡️'},
+he:{stickers:'מדבקות QR לרישום בסריקה',stickersSub:'הדפיסו והדביקו אחת על כל מקרר. הצוות סורק → הרישום המהיר נפתח עם המכשיר הזה. בלי הקלדה ובלי מקרר שגוי.',printStickers:'הדפסת גיליון מדבקות',scanToLog:'סרקו לרישום טמפרטורה',handover:'מסירת משמרת בוואטסאפ',handoverSub:'לחיצה אחת שולחת לבעלים סיכום יומי בוואטסאפ — רישומים, בדיקות, חריגות ופריטים שפגים.',handoverTitle:'מסירת משמרת',ownerPhone:'מספר וואטסאפ של הבעלים',ownerPhoneHint:'למשל 050-1234567 — או השאירו ריק ובחרו איש קשר בוואטסאפ',sendHandover:'שליחת מסירה בוואטסאפ',sendAlert:'שליחת התראה בוואטסאפ',noAlerts:'אין חריגות פתוחות 🎉',ingredients:'מרכיבים (לזיהוי אלרגנים אוטומטי)',ingredientsHint:'כתבו מרכיבים בעברית, ערבית או אנגלית — למשל טחינה, طحينة, tahini. סאפי מציע, אתם מאשרים.',suggested:'סאפי מציע — לחצו לאישור:',suggestedFrom:'מתוך',danger:'שעון חיידקי אזור הסכנה',dangerSub:'מזון בחוץ בין 5–60°C? הפעילו את השעון. חיידקים מוכפלים בערך כל 20 דקות — חזרה למקרר תוך שעתיים.',dangerFood:'איזה מזון בחוץ? (למשל אורז מבושל)',dangerStart:'הפעלת שעון',dangerStop:'חזר למקרר / הוגש — עצירה',dangerOut:'בחוץ כבר',dangerBacteria:'חיידקים מצוירים (הערכה חינוכית)',dangerOk:'✓ עדיין בחלון הבטוח',dangerWarn:'⚠️ מעל שעה בחוץ — לקרר או להגיש עכשיו',dangerBad:'⛔ מעל שעתיים בחוץ — לזרוק מזון מתכלה',dangerDisclaimer:'המחשה חינוכית בלבד — הגידול האמיתי תלוי במזון ובטמפרטורה. בספק, זורקים.',dangerDone:'המפגש נשמר ביומן +5 ⭐',inspector:'ביקורת מדומה',inspectorSub:'סאפי המבקר: 5 שאלות מהרשומות האמיתיות, 60 שניות. מצאו תשובות כמו ביום ביקורת!',inspectorQ:{lastTemp:'מה הטמפרטורה האחרונה שנרשמה ל{unit}?',openAlerts:'כמה חריגות פתוחות יש עכשיו?',dishAllergen:'איזה אלרגן יש ב{dish}?',checksPercent:'כמה % מבדיקות היום הושלמו?',expiryItem:'איזה פריט פג ראשון?',dangerZone:'מהו אזור הסכנה בטמפרטורה?',handwash:'כמה שניות צריכה שטיפת ידיים?',reheat:'מחממים שאריות לפחות ל…?',fridgeMax:'מקרר חייב להישאר עד…?',outLimit:'מזון מתכלה יכול להיות בחוץ לכל היותר כמה שעות?'},timeLeft:'שניות נותרו',timesUp:'נגמר הזמן! ⏰',deepLog:'הסריקה התקבלה — רשמו את המכשיר הזה 🌡️'}};
+['en','ar','he'].forEach(function(l){Object.keys(B5[l]).forEach(function(k){I[l][k]=B5[l][k];});});
+function appBase(){return location.origin+location.pathname;}
+function stickersSection(){
+  var eqs=state.equipment.filter(function(e){return e.active!==false;});
+  return '<section class="card" id="sec-stickers"><h2>🏷️ '+t().stickers+'</h2><p class="muted no-print">'+t().stickersSub+'</p>'+
+  '<div class="sticker-sheet">'+eqs.map(function(e){
+    return '<div class="sticker"><b>🍽️ SafePlate</b><canvas class="sticker-qr" data-sticker-qr="'+esc(e.id)+'" width="170" height="170" aria-label="QR '+esc(e.name)+'"></canvas>'+
+    '<b>'+esc(e.name)+'</b><span class="muted">'+e.min+'–'+e.max+'°C'+(e.location?' · '+esc(e.location):'')+'</span>'+
+    '<span>🌡️ '+t().scanToLog+'</span><small class="muted">'+esc(displayName())+'</small></div>';
+  }).join('')+'</div>'+
+  '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printStickers+'</button></p></section>';
+}
+function drawQrInto(canvas,text,size){
+  if(!canvas||typeof qrcode==='undefined')return;
+  try{
+    var qr=qrcode(0,'M');qr.addData(text);qr.make();
+    var n=qr.getModuleCount(),cell=size/n,ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#0b3d2e';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor(c*cell),Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell));
+  }catch(e){canvas.style.display='none';}
+}
+function handoverSection(){
+  var phone=state.settings.ownerPhone||'';
+  var summary=C.handoverText(state,todayStr(),t(),false);
+  var alert=C.handoverText(state,todayStr(),t(),true);
+  var open=C.dashboard(state,todayStr()).openAlerts.length;
+  return '<section class="card" id="sec-handover"><h2>💬 '+t().handover+'</h2><p class="muted">'+t().handoverSub+'</p>'+
+  '<label>'+t().ownerPhone+'</label><input id="owner-phone" type="tel" inputmode="tel" value="'+esc(phone)+'" placeholder="050-1234567"><p class="muted">'+t().ownerPhoneHint+'</p>'+
+  '<pre class="wa-preview" id="wa-preview">'+esc(summary)+'</pre>'+
+  '<p class="row"><a class="btn wa-btn" id="wa-send" href="'+esc(C.waLink(phone,summary))+'" target="_blank" rel="noopener">💬 '+t().sendHandover+'</a>'+
+  (open?'<a class="btn warn" id="wa-alert" href="'+esc(C.waLink(phone,alert))+'" target="_blank" rel="noopener">⚠️ '+t().sendAlert+' ('+open+')</a>'
+       :'<span class="badge ok">✓ '+t().noAlerts+'</span>')+'</p></section>';
+}
+function dangerHtml(){
+  var dz=state.danger;
+  var body='';
+  if(dz&&dz.startedAt){
+    var mins=(Date.now()-dz.startedAt)/60000;
+    var z=C.dangerZone(mins);
+    var bugs='';var n=Math.min(40,2+z.doublings*4);
+    for(var i=0;i<n;i++)bugs+='<span class="bug" style="animation-delay:'+(i*90)+'ms">🦠</span>';
+    var levelHtml=z.level==='danger'?'<span class="badge bad">'+t().dangerBad+'</span>'
+      :z.level==='warn'?'<span class="badge warn">'+t().dangerWarn+'</span>'
+      :'<span class="badge ok">'+t().dangerOk+'</span>';
+    body='<p style="font-size:1.15rem">🍲 <b>'+esc(dz.name||'—')+'</b> · '+t().dangerOut+' <b id="danger-elapsed">'+z.minutes+'</b> min</p>'+
+    '<div class="progress danger-bar"><i class="'+z.level+'" style="width:'+z.percent+'%"></i></div>'+
+    '<p>'+levelHtml+'</p><div class="bug-field" aria-hidden="true">'+bugs+'</div>'+
+    '<p class="muted">🦠 <b id="danger-count">'+z.bacteria.toLocaleString()+'</b> '+t().dangerBacteria+'</p>'+
+    '<p><button class="btn" id="danger-stop">🧊 '+t().dangerStop+'</button></p>';
+  }else{
+    body='<label>'+t().dangerFood+'</label><input id="danger-name" placeholder="🍚 …">'+
+    '<p><button class="btn" id="danger-start">🦠 '+t().dangerStart+'</button></p>';
+  }
+  return '<section class="card" id="sec-danger"><h2>🦠 '+t().danger+'</h2><p class="muted">'+t().dangerSub+'</p>'+body+
+  '<p class="disclaimer">'+t().dangerDisclaimer+'</p></section>';
+}
+var dangerTimer=null;
+function tickDanger(){
+  if(!state.danger||!state.danger.startedAt)return;
+  var mins=(Date.now()-state.danger.startedAt)/60000;
+  var z=C.dangerZone(mins);
+  var el=document.getElementById('danger-elapsed');
+  if(el)el.textContent=z.minutes;
+  var cnt=document.getElementById('danger-count');
+  if(cnt)cnt.textContent=z.bacteria.toLocaleString();
+  if(z.level==='warn'&&!state.danger.warned){state.danger.warned=true;save(true);toast(t().dangerWarn);beep([440,440]);try{if(navigator.vibrate)navigator.vibrate([80,40,80]);}catch(e){}render();}
+  if(z.level==='danger'&&!state.danger.alarmed){state.danger.alarmed=true;save(true);toast(t().dangerBad);beep([220,196,220]);try{if(navigator.vibrate)navigator.vibrate([120,60,120,60,120]);}catch(e){}render();}
+}
+function suggestionHtml(text){
+  var found=C.detectAllergens(text||'');
+  if(!found.length)return '';
+  var chips=found.map(function(f){
+    var a=allergen(f.allergen);if(!a)return '';
+    var on=newAllergens.indexOf(f.allergen)>=0;
+    return '<button type="button" class="pill suggest '+(on?'on':'')+'" data-suggest="'+f.allergen+'" aria-pressed="'+on+'">'+
+      (on?'✓ ':'➕ ')+a.icon+' '+esc(a[state.lang]||a.en)+' <small class="muted">('+t().suggestedFrom+' '+esc(f.ingredient[state.lang]||f.ingredient.en)+')</small></button>';
+  }).join('');
+  return '<p class="muted">🍽️ '+t().suggested+'</p><div class="row" style="gap:6px;flex-wrap:wrap">'+chips+'</div>';
+}
+function inspectorQuestionHtml(g){
+  var q=g.questions[g.round];
+  var tpl=(t().inspectorQ&&t().inspectorQ[q.kind])||q.kind;
+  var text=tpl.replace('{unit}',q.unit||'').replace('{dish}',q.dish||'');
+  var options=q.options.map(function(o){
+    var label=o;
+    if(q.kind==='dishAllergen'){var a=allergen(o);if(a)label=a.icon+' '+(a[state.lang]||a.en);}
+    else if(q.kind==='lastTemp')label=o+'°C';
+    else if(q.kind==='checksPercent')label=o+'%';
+    var cls=g.answered?(o===q.correct?'correct':(o===g.picked?'wrong':'')):'';
+    return '<button class="game-option '+cls+'" data-inspector-answer="'+esc(o)+'" '+(g.answered?'disabled':'')+'>'+esc(label)+'</button>';
+  }).join('');
+  var left=Math.max(0,Math.ceil((g.deadline-Date.now())/1000));
+  return '<section class="card"><h2>🕵️ '+t().inspector+' · '+t().round+' '+(g.round+1)+' / 5</h2>'+
+  '<p>⏱️ <b id="inspector-timer">'+left+'</b> '+t().timeLeft+'</p>'+
+  '<div class="progress"><i style="width:'+(g.round*20)+'%"></i></div>'+
+  saffyHtml(g.answered?(g.picked===q.correct?'celebrate':'worried'):'happy',text)+
+  '<div class="game-options">'+options+'</div>'+
+  '<p id="game-feedback" aria-live="polite" style="font-size:1.05rem">'+esc(g.feedback)+'</p>'+
+  (g.answered?'<p><button class="btn" id="game-next">'+(g.round>=4?t().finishGame:t().nextRound)+' →</button></p>':'')+
+  '</section>';
 }
 // ---- Global finder: every feature/page/action/dish/fridge, one search ----
 function catalog(){
@@ -873,6 +991,11 @@ function catalog(){
    e('👋',L.replayTour,'grpSettings','settings','sec-appearance','tour help welcome guide جولة مساعدة دليل סיור עזרה מדריך'),
    e('🧪',L.mode,'grpSettings','settings','sec-mode','demo reset start fresh clear تجريبي إعادة مسح بداية דמו איפוס מחיקה'),
    e('🍽️',L.about,'grpSettings','settings','sec-about','about credit developer razan jaber حول مطورة رزان جبر אודות מפתחת רזאן ג׳בר'),
+   e('🏷️',L.stickers,'grpDaily','temps','sec-stickers','qr stickers scan to log fridge print ملصقات مسح ثلاجة طباعة מדבקות סריקה מקרר הדפסה'),
+   e('💬',L.handover,'grpDaily','home','sec-handover','whatsapp shift handover owner alert summary واتساب تسليم وردية مالك تنبيه וואטסאפ מסירת משמרת בעלים התראה'),
+   e('🦠',L.danger,'grpDaily','home','sec-danger','danger zone bacteria clock food out timer منطقة خطر بكتيريا ساعة مؤقت אזור סכנה חיידקים שעון'),
+   e('🕵️',L.inspector,'grpFun','play',null,'mock inspector rehearsal quiz records مفتش بروفة اختبار سجلات מבקר ביקורת מדומה חידון',{game:'inspector'}),
+   e('🥜',L.ingredients,'grpFood','dishes','sec-dishes','ingredients allergen auto detect tahini مكونات كشف حساسية طحينة מרכיבים זיהוי אלרגנים טחינה'),
    e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
   ];
   state.dishes.forEach(function(d){
@@ -997,7 +1120,7 @@ function bind(){
   if(addD)addD.onclick=function(){
     var name=dn.value.trim();if(!name){toast(t().dishName+'?');dn.focus();return;}
     state.dishes.push({id:uid(),name:name,price:dp.value,desc:dd.value,allergens:newAllergens.slice()});
-    newAllergens=[];draftDish={name:'',price:'',desc:''};save();render();};
+    newAllergens=[];draftDish={name:'',price:'',desc:'',ingredients:''};save();render();};
   document.querySelectorAll('[data-del-dish]').forEach(function(b){b.onclick=function(){state.dishes=state.dishes.filter(function(d){return d.id!==b.dataset.delDish;});save();render();};});
   var pm=document.getElementById('print-matrix');
   if(pm)pm.onclick=function(){window.print();};
@@ -1198,6 +1321,68 @@ function bind(){
   if(soundT)soundT.onclick=function(){state.settings.sound=!state.settings.sound;save(true);render();if(state.settings.sound)beep([523,659,784]);};
   var clearAvoid=document.getElementById('clear-avoid');
   if(clearAvoid)clearAvoid.onclick=function(){avoid=[];favOnly=false;render();};
+
+  // --- v11 best-5 interactions ---
+  document.querySelectorAll('[data-sticker-qr]').forEach(function(cv){
+    drawQrInto(cv,C.logLink(appBase(),cv.dataset.stickerQr),170);});
+  var op=document.getElementById('owner-phone');
+  if(op)op.oninput=function(){
+    state.settings.ownerPhone=op.value;save(true);
+    var summary=C.handoverText(state,todayStr(),t(),false);
+    var alert=C.handoverText(state,todayStr(),t(),true);
+    var a=document.getElementById('wa-send');if(a)a.href=C.waLink(op.value,summary);
+    var b=document.getElementById('wa-alert');if(b)b.href=C.waLink(op.value,alert);
+  };
+  var dStart=document.getElementById('danger-start');
+  if(dStart)dStart.onclick=function(){
+    var name=(document.getElementById('danger-name')||{}).value||'';
+    state.danger={name:name.trim(),startedAt:Date.now(),warned:false,alarmed:false};
+    save();render();beep([523,659]);};
+  var dStop=document.getElementById('danger-stop');
+  if(dStop)dStop.onclick=function(){
+    var mins=state.danger?Math.round((Date.now()-state.danger.startedAt)/60000):0;
+    var name=state.danger?state.danger.name:'';
+    state.logbook.push({id:uid(),type:'incident',title:'🦠 '+t().danger+': '+(name||'—')+' · '+mins+' min',
+      date:todayStr(),everyDays:0,note:mins>=120?t().dangerBad:mins>=60?t().dangerWarn:t().dangerOk});
+    state.game.dangerSessions=(state.game.dangerSessions||0)+1;
+    state.game.points+=5;state.danger=null;
+    save();render();confetti(false);toast(t().dangerDone);};
+  if(dangerTimer)clearInterval(dangerTimer);
+  if(state.danger&&state.danger.startedAt&&document.getElementById('danger-elapsed'))
+    dangerTimer=setInterval(tickDanger,15000);
+  var ding=document.getElementById('d-ingredients');
+  function bindSuggest(){
+    document.querySelectorAll('[data-suggest]').forEach(function(b){b.onclick=function(){
+      if(dn)draftDish.name=dn.value;if(dp)draftDish.price=dp.value;if(dd)draftDish.desc=dd.value;
+      if(ding)draftDish.ingredients=ding.value;
+      var id=b.dataset.suggest;var i=newAllergens.indexOf(id);
+      if(i>=0)newAllergens.splice(i,1);else newAllergens.push(id);
+      render();};});
+  }
+  if(ding)ding.oninput=function(){
+    draftDish.ingredients=ding.value;
+    var box=document.getElementById('allergen-suggest');
+    if(box){box.innerHTML=suggestionHtml(ding.value);bindSuggest();}
+  };
+  bindSuggest();
+  document.querySelectorAll('[data-inspector-answer]').forEach(function(b){b.onclick=function(){
+    var g=gameSession;if(!g||g.answered||g.finished)return;
+    var q=g.questions[g.round];
+    g.picked=b.dataset.inspectorAnswer;g.answered=true;
+    if(g.picked===q.correct){g.score++;g.feedback=t().correct;confetti(false);}
+    else{g.feedback=t().wrong+' '+q.correct;beep([220,196]);}
+    render();};});
+  if(gameSession&&gameSession.type==='inspector'&&!gameSession.finished){
+    if(bind._inspTimer)clearInterval(bind._inspTimer);
+    bind._inspTimer=setInterval(function(){
+      var g=gameSession;
+      if(!g||g.type!=='inspector'||g.finished){clearInterval(bind._inspTimer);return;}
+      var left=Math.ceil((g.deadline-Date.now())/1000);
+      var el=document.getElementById('inspector-timer');
+      if(el)el.textContent=Math.max(0,left);
+      if(left<=0){clearInterval(bind._inspTimer);g.feedback=t().timesUp;finishGame();render();toast(t().timesUp);}
+    },500);
+  }
   var fin=document.getElementById('finish-setup');
   if(fin)fin.onclick=function(){readProfile('s');readEquipment();state.mode='business';setupMode=false;save();tab='home';render();window.scrollTo(0,0);};
   var can=document.getElementById('cancel-setup');
@@ -1262,7 +1447,10 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=10').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=11').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
+(function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
+  if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';
+  setTimeout(function(){toast(t().deepLog);var v=document.getElementById('t-value');if(v)v.focus();},60);}}}catch(e){}})();
 render();
 })();
