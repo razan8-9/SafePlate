@@ -198,7 +198,80 @@
     if (!lastBackup) return true;
     return addDays(lastBackup, everyDays || 7) <= today;
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue};
+
+  function daysBetween(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);}
+  function complianceTrend(state,today,n){
+    var byId=equipmentById(state.equipment);
+    return lastNDates(today,n||14).map(function(date){
+      var logs=(state.temps||[]).filter(function(l){return l.date===date;});
+      var st=tempStats(logs,byId);
+      var ch=dayChecks(state.checks,date).overall;
+      return {date:date,logs:st.total,compliance:logs.length?st.compliance:null,checksPercent:ch.percent,checksDone:ch.done};
+    });
+  }
+  function sparkline(state,equipmentId,n){
+    return (state.temps||[]).filter(function(l){return l.equipmentId===equipmentId;})
+      .slice(-(n||12)).map(function(l){return {date:l.date,time:l.time||'',value:Number(l.value)};})
+      .filter(function(x){return isFinite(x.value);});
+  }
+  // Gentle streak: consecutive days (ending today, or yesterday if today is
+  // still in progress) with every checklist item done. Never negative.
+  function checkStreak(checks,today){
+    var streak=0, cursor=today;
+    if(dayChecks(checks,cursor).overall.percent<100) cursor=addDays(cursor,-1);
+    while(dayChecks(checks,cursor).overall.percent===100 && dayChecks(checks,cursor).overall.done>0){
+      streak++; cursor=addDays(cursor,-1); if(streak>365)break;
+    }
+    return streak;
+  }
+  function points(state){
+    var checkPoints=0;
+    Object.keys(state.checks||{}).forEach(function(d){checkPoints+=dayChecks(state.checks,d).overall.done;});
+    var byId=equipmentById(state.equipment);
+    var okLogs=(state.temps||[]).filter(function(l){return logOk(l,byId);}).length;
+    var total=checkPoints*2+okLogs*3;
+    var level=total>=300?5:total>=180?4:total>=90?3:total>=35?2:1;
+    return {points:total,level:level,checkPoints:checkPoints,okLogs:okLogs};
+  }
+  function expiryStatus(item,today){
+    var useBy=addDays(item.opened,Number(item.days)||0);
+    var left=daysBetween(today,useBy);
+    var status=item.used?'used':left<0?'expired':left===0?'today':left<=2?'soon':'ok';
+    return {useBy:useBy,daysLeft:left,status:status};
+  }
+  function expiryAlerts(items,today){
+    return (items||[]).map(function(it){var e=expiryStatus(it,today);e.item=it;return e;})
+      .filter(function(e){return e.status==='expired'||e.status==='today'||e.status==='soon';})
+      .sort(function(a,b){return a.daysLeft-b.daysLeft;});
+  }
+  function nextDue(entry,today){
+    if(!entry||!entry.everyDays)return null;
+    var due=addDays(entry.date,Number(entry.everyDays)||0);
+    return {due:due,daysLeft:daysBetween(today,due),overdue:daysBetween(today,due)<0};
+  }
+  function searchDishes(dishes,query){
+    var q=String(query||'').trim().toLowerCase();
+    if(!q)return (dishes||[]).slice();
+    return (dishes||[]).filter(function(d){
+      return (d.name+' '+(d.desc||'')+' '+(d.price||'')).toLowerCase().indexOf(q)>=0;
+    });
+  }
+  var TIPS=[
+    {en:'Cool cooked food fast: shallow trays, fridge within 2 hours.',ar:'برّد الطعام المطبوخ بسرعة: صواني ضحلة، إلى الثلاجة خلال ساعتين.',he:'קררו מזון מבושל מהר: מגשים רדודים, למקרר תוך שעתיים.'},
+    {en:'Raw meat below ready-to-eat food — always. Drips carry bacteria down.',ar:'اللحم النيئ تحت الطعام الجاهز للأكل — دائمًا. القطرات تنقل البكتيريا لأسفل.',he:'בשר נא מתחת למזון מוכן לאכילה — תמיד. טפטופים מעבירים חיידקים למטה.'},
+    {en:'The danger zone is 5–60°C. Keep cold food cold and hot food hot.',ar:'منطقة الخطر ٥–٦٠°C. أبقِ البارد باردًا والساخن ساخنًا.',he:'אזור הסכנה הוא 5–60°C. שמרו קר קר וחם חם.'},
+    {en:'Label everything opened: name, date opened, use-by. Future you says thanks.',ar:'ضع ملصقًا على كل ما يُفتح: الاسم وتاريخ الفتح والانتهاء.',he:'תייגו כל דבר שנפתח: שם, תאריך פתיחה, תפוגה.'},
+    {en:'Wash hands 20 seconds after touching money, phones or bins.',ar:'اغسل يديك ٢٠ ثانية بعد لمس النقود أو الهاتف أو السلال.',he:'שטפו ידיים 20 שניות אחרי נגיעה בכסף, טלפון או פח.'},
+    {en:'First in, first out: new stock behind old stock, every delivery.',ar:'الأول يدخل يخرج أولًا: الجديد خلف القديم في كل توصيلة.',he:'ראשון נכנס ראשון יוצא: מלאי חדש מאחורי הישן בכל משלוח.'},
+    {en:'Reheat leftovers to at least 75°C, once only.',ar:'أعد تسخين البقايا إلى ٧٥°C على الأقل، مرة واحدة فقط.',he:'חממו שאריות ל-75°C לפחות, פעם אחת בלבד.'}
+  ];
+  function tipOfDay(today){
+    var d=new Date(today+'T12:00:00');
+    var start=new Date(d.getFullYear(),0,0);
+    var idx=Math.floor((d-start)/86400000)%TIPS.length;
+    return TIPS[idx];
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);

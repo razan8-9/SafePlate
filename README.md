@@ -15,6 +15,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - 🍽️ **Dish → allergen matrix** — EU 14 allergens, tap-to-tag editor, print-ready A4 matrix.
 - 🏷️ **Label designer** — pick a dish, prep date, use-within days, copies and storage note; print labels with use-by date and allergens.
 - 📱 **Customer QR allergen menu** — the menu is encoded *inside the link itself* (base64url JSON in the URL hash). No account, no server. QR is generated **locally** (bundled library, works offline), with a printable table tent and share/copy link. Customers filter "hide sesame / milk / …".
+- 👋 **Welcome tour, streaks & points** — 3-step first-run guide, checklist streak 🔥, points/levels, food-safety tip of the day, 14-day compliance chart.
+- 🌡️ **Quick-log** — tap equipment, big −/+ stepper + preset chips, optional thermometer photo (compressed, stored only on the phone), per-equipment temperature sparkline with safe-range band.
+- 🥛 **Expiry tracker** — opened ingredients/prep with use-by countdowns and expired/today/soon alerts on the dashboard.
+- 📒 **Logbook** — supplier deliveries, pest control, deep cleaning, staff training, incidents, with repeat schedules and next-due/overdue badges.
+- 🔍 **Dish search, ★ customer favorites**, printable hand-washing & allergen posters, dark mode.
+- ♿ **Accessibility toolbar** — floating button: larger text (3 sizes), high contrast, reduce motion, dyslexia-friendly spacing, bigger touch targets, strong focus highlight, read-screen-aloud (speech synthesis, AR/HE/EN). Persisted on device; status always icon + text, never color alone.
 - 📈 **Weekly compliance report + inspection pack** — 7-day logs/alerts/checklist completion, printable inspector summary, JSON backup export/import with a backup reminder.
 
 ## Decisions & trade-offs
@@ -27,12 +33,12 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 ## Tests
 
 ```bash
-node tests/core.test.js   # 20 tests: temp ranges (incl. custom equipment), dashboard
+node tests/core.test.js   # 29 tests: temp ranges (incl. custom equipment), dashboard
                           # overdue/alerts, weekly report, trilingual checklists,
                           # allergen filtering, menu encode/decode, backup due
 ```
 
-Plus jsdom interaction tests at phone width during development: dashboard KPIs, alert resolve, corrective-action flow, checklist ticking with staff, AR/HE RTL switching, dish creation, label use-by, local QR menu, avoid-allergen filtering, setup flow, customer menu via hash.
+Plus `tests/boot.test.js` (7 corrupt/partial-state boot scenarios — never a blank page) and `tests/interaction.test.js` (27 jsdom interactions: tour, accessibility toolbar, quick-log stepper/presets, streak, dish search, favorites, expiry/logbook, dark mode, AR RTL).
 
 ## Run locally
 
@@ -40,7 +46,7 @@ Open `index.html` in a browser, or serve the folder: `python3 -m http.server 800
 
 ## Roadmap
 
-Multi-site sync, staff PINs, supplier/delivery temperature checks, use-by stock alerts, PDF inspection pack, paid setup service for Haifa food businesses.
+Multi-site sync, staff PINs, supplier temperature checks, PDF inspection pack, paid setup service for Haifa food businesses.
 
 ## License
 

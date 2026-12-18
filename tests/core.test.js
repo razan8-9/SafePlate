@@ -22,4 +22,13 @@ t('resolved alert not open',()=>{const s2=JSON.parse(JSON.stringify(state));s2.t
 t('weekly report 7 days',()=>{const w=C.weeklyReport(state,'2026-12-18');assert.strictEqual(w.days.length,7);assert.strictEqual(w.totalLogs,2);assert.strictEqual(w.compliance,50)});
 t('use-by date',()=>assert.strictEqual(C.useByDate('2026-12-18',3),'2026-12-21'));
 t('backup due',()=>{assert.strictEqual(C.backupDue(null,'2026-12-18',7),true);assert.strictEqual(C.backupDue('2026-12-17','2026-12-18',7),false);assert.strictEqual(C.backupDue('2026-12-01','2026-12-18',7),true)});
+t('trend 14 days + null compliance',()=>{const tr=C.complianceTrend(state,'2026-12-18',14);assert.strictEqual(tr.length,14);assert.strictEqual(tr[13].compliance,0);assert.strictEqual(tr[0].compliance,null)});
+t('sparkline per equipment',()=>{assert.strictEqual(C.sparkline(state,'f1').length,1)});
+t('streak counts full days, today in progress ok',()=>{const full={};Object.values(C.CHECKS).forEach(()=>{});const mk=()=>{const d={};Object.keys(C.CHECKS).forEach(k=>{d[k]={};C.CHECKS[k].forEach(i=>d[k][i.id]={done:true})});return d};const checks={'2026-12-16':mk(),'2026-12-17':mk(),'2026-12-18':{opening:{hands:{done:true}}}};assert.strictEqual(C.checkStreak(checks,'2026-12-18'),2);assert.strictEqual(C.checkStreak({},'2026-12-18'),0)});
+t('points + level',()=>{const p=C.points(state);assert.ok(p.points>0&&p.level>=1)});
+t('expiry status buckets',()=>{assert.strictEqual(C.expiryStatus({opened:'2026-12-15',days:3},'2026-12-18').status,'today');assert.strictEqual(C.expiryStatus({opened:'2026-12-10',days:3},'2026-12-18').status,'expired');assert.strictEqual(C.expiryStatus({opened:'2026-12-18',days:5},'2026-12-18').status,'ok');assert.strictEqual(C.expiryStatus({opened:'2026-12-18',days:5,used:true},'2026-12-18').status,'used')});
+t('expiry alerts sorted',()=>{const a=C.expiryAlerts([{name:'a',opened:'2026-12-18',days:1},{name:'b',opened:'2026-12-10',days:1},{name:'c',opened:'2026-12-18',days:30}],'2026-12-18');assert.deepStrictEqual(a.map(x=>x.item.name),['b','a'])});
+t('next due overdue',()=>{const nd=C.nextDue({date:'2026-11-18',everyDays:30},'2026-12-18');assert.strictEqual(nd.due,'2026-12-18');assert.strictEqual(C.nextDue({date:'2026-12-18',everyDays:0},'2026-12-18'),null)});
+t('search dishes',()=>{assert.strictEqual(C.searchDishes([{name:'Hummus',desc:'tahini'},{name:'Salad'}],'tahini').length,1);assert.strictEqual(C.searchDishes([{name:'Hummus'}],'').length,1)});
+t('tips trilingual + rotates',()=>{C.TIPS.forEach(x=>assert.ok(x.en&&x.ar&&x.he));assert.ok(C.tipOfDay('2026-12-18').en)});
 console.log(n+' tests passed');

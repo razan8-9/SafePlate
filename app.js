@@ -71,6 +71,34 @@ mode:'מצב',demoMode:'נתוני דמו',myBusiness:'העסק שלי',resetDem
 disclaimer:'SafePlate עוזר לשמור רשומות בסגנון HACCP. זו אינה הסמכה, ביקורת או ייעוץ משפטי. פעלו תמיד לפי דרישות משרד הבריאות והרשות המקומית ואמתו מידע אלרגנים לכל מנה.',
 saved:'נשמר במכשיר זה',fridge:'מקרר',freezer:'מקפיא',hot:'החזקה חמה',coldDisplay:'תצוגה קרה',custom:'מותאם',date:'תאריך',time:'שעה',status:'סטטוס',open:'פתוח',
 credit:'פותח על ידי רזאן ג׳בר',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
+var X={
+en:{tip:'Food-safety tip of the day',streak:'Checklist streak',daysStreak:'full days in a row',points:'points',level:'Level',trend14:'Last 14 days',trendSub:'Bars = temperature compliance · dot = checklist %',expiry:'Expiry tracker',expirySub:'Opened ingredients & prep — never serve past use-by.',itemName:'Item (e.g. opened milk)',opened:'Opened / prepared',useWithin:'Use within (days)',addItem:'Add item',expired:'EXPIRED',useToday:'Use today',daysLeft:'days left',used:'Used up',markUsed:'Mark used',noExpiry:'Nothing tracked yet — add your first opened ingredient 🥛',logbook:'Logbook',logbookSub:'Deliveries, pest control, deep cleaning, staff training, incidents.',entryType:'Type',delivery:'Supplier delivery',pest:'Pest control',cleaningLog:'Deep cleaning',training:'Staff training',incident:'Incident',title:'Title',everyDays:'Repeat every (days, 0 = once)',addEntry:'Add entry',nextDue:'Next due',overdueBy:'overdue',noLog:'No entries yet 📒',posters:'Printable posters',posterHand:'Wash hands — 20 seconds, soap, before touching food',posterAllergen:'Allergies? Ask us — we will show you exactly what is in every dish.',printPosters:'Print posters',dark:'Dark mode',tourTitle:'Welcome to SafePlate 👋',tourSteps:['🌡️ Temps: tap an equipment card, use the big − / + buttons, save. Out of range? Pick the corrective action.','✅ Checks: tick opening, cleaning and closing lists. Full days build your streak 🔥','🍽️ Dishes + QR: add dishes with allergens, print labels and the customer QR menu.'],next:'Next',skip:'Skip',doneTour:'Start',replayTour:'Replay welcome tour',searchDishes:'Search dishes…',noDishes:'No dishes match — try another search 🔍',favorites:'Favorites',favOnly:'★ Favorites only',quickTap:'Quick-log: tap a card, adjust with − / +, save',photo:'Photo of thermometer (optional)',photoHint:'Stored small, only on this phone',emptyDishes:'No dishes yet — add your first dish above 🍽️',celebrate:'Section complete — nice work! 🎉',expiringSoon:'Expiring soon',seeExpiry:'Open expiry tracker',allLevels:['Starter','Careful','Pro','Inspector-ready','Food-safety star']},
+ar:{tip:'نصيحة سلامة غذاء اليوم',streak:'سلسلة الفحوصات',daysStreak:'أيام كاملة متتالية',points:'نقطة',level:'المستوى',trend14:'آخر ١٤ يومًا',trendSub:'الأعمدة = امتثال الحرارة · النقطة = نسبة الفحوصات',expiry:'متتبع الانتهاء',expirySub:'مكونات مفتوحة وتحضيرات — لا تقدّم بعد تاريخ الانتهاء.',itemName:'المادة (مثل حليب مفتوح)',opened:'فُتح / حُضّر',useWithin:'يُستخدم خلال (أيام)',addItem:'إضافة مادة',expired:'منتهي',useToday:'استخدم اليوم',daysLeft:'أيام متبقية',used:'استُخدم',markUsed:'تحديد كمستخدم',noExpiry:'لا شيء بعد — أضف أول مادة مفتوحة 🥛',logbook:'سجل الأحداث',logbookSub:'توصيلات، مكافحة آفات، تنظيف عميق، تدريب موظفين، حوادث.',entryType:'النوع',delivery:'توصيلة مورد',pest:'مكافحة آفات',cleaningLog:'تنظيف عميق',training:'تدريب موظفين',incident:'حادث',title:'العنوان',everyDays:'تكرار كل (أيام، ٠ = مرة واحدة)',addEntry:'إضافة سجل',nextDue:'الموعد التالي',overdueBy:'متأخر',noLog:'لا سجلات بعد 📒',posters:'ملصقات للطباعة',posterHand:'اغسل يديك — ٢٠ ثانية بالصابون قبل لمس الطعام',posterAllergen:'عندك حساسية؟ اسألنا — سنريك بالضبط ما في كل طبق.',printPosters:'طباعة الملصقات',dark:'الوضع الليلي',tourTitle:'أهلًا بك في SafePlate 👋',tourSteps:['🌡️ الحرارة: اضغط بطاقة جهاز، استخدم أزرار − / + الكبيرة، واحفظ. خارج النطاق؟ اختر الإجراء التصحيحي.','✅ الفحوصات: علّم قوائم الافتتاح والتنظيف والإغلاق. الأيام الكاملة تبني سلسلتك 🔥','🍽️ الأطباق وQR: أضف أطباقًا مع الحساسية واطبع الملصقات وقائمة الزبائن.'],next:'التالي',skip:'تخطي',doneTour:'ابدأ',replayTour:'إعادة الجولة الترحيبية',searchDishes:'ابحث عن طبق…',noDishes:'لا أطباق مطابقة — جرّب بحثًا آخر 🔍',favorites:'المفضلة',favOnly:'★ المفضلة فقط',quickTap:'تسجيل سريع: اضغط بطاقة، عدّل بـ − / +، واحفظ',photo:'صورة مقياس الحرارة (اختياري)',photoHint:'تُحفظ صغيرة، على هذا الهاتف فقط',emptyDishes:'لا أطباق بعد — أضف أول طبق أعلاه 🍽️',celebrate:'اكتمل القسم — أحسنت! 🎉',expiringSoon:'ينتهي قريبًا',seeExpiry:'فتح متتبع الانتهاء',allLevels:['مبتدئ','حذر','محترف','جاهز للتفتيش','نجم سلامة الغذاء']},
+he:{tip:'טיפ בטיחות מזון של היום',streak:'רצף בדיקות',daysStreak:'ימים מלאים ברצף',points:'נקודות',level:'רמה',trend14:'14 הימים האחרונים',trendSub:'עמודות = עמידת טמפרטורה · נקודה = % בדיקות',expiry:'מעקב תפוגה',expirySub:'מרכיבים פתוחים והכנות — לא מגישים אחרי תפוגה.',itemName:'פריט (למשל חלב פתוח)',opened:'נפתח / הוכן',useWithin:'שימוש תוך (ימים)',addItem:'הוספת פריט',expired:'פג תוקף',useToday:'לשימוש היום',daysLeft:'ימים נותרו',used:'נגמר',markUsed:'סימון כנגמר',noExpiry:'אין מעקב עדיין — הוסיפו מרכיב פתוח ראשון 🥛',logbook:'יומן אירועים',logbookSub:'משלוחים, הדברה, ניקיון עמוק, הדרכת צוות, אירועים.',entryType:'סוג',delivery:'משלוח ספק',pest:'הדברה',cleaningLog:'ניקיון עמוק',training:'הדרכת צוות',incident:'אירוע',title:'כותרת',everyDays:'חזרה כל (ימים, 0 = פעם אחת)',addEntry:'הוספת רישום',nextDue:'מועד הבא',overdueBy:'באיחור',noLog:'אין רישומים עדיין 📒',posters:'כרזות להדפסה',posterHand:'שטפו ידיים — 20 שניות עם סבון לפני נגיעה במזון',posterAllergen:'אלרגיה? שאלו אותנו — נראה בדיוק מה יש בכל מנה.',printPosters:'הדפסת כרזות',dark:'מצב כהה',tourTitle:'ברוכים הבאים ל-SafePlate 👋',tourSteps:['🌡️ טמפרטורות: לחצו על כרטיס מכשיר, כוונו עם − / + הגדולים ושמרו. מחוץ לתחום? בחרו פעולה מתקנת.','✅ בדיקות: סמנו פתיחה, ניקיון וסגירה. ימים מלאים בונים רצף 🔥','🍽️ מנות ו-QR: הוסיפו מנות עם אלרגנים, הדפיסו תוויות ותפריט לקוחות.'],next:'הבא',skip:'דילוג',doneTour:'התחלה',replayTour:'סיור היכרות מחדש',searchDishes:'חיפוש מנות…',noDishes:'אין מנות תואמות — נסו חיפוש אחר 🔍',favorites:'מועדפים',favOnly:'★ מועדפים בלבד',quickTap:'רישום מהיר: לחצו כרטיס, כוונו עם − / +, שמרו',photo:'תמונת מדחום (רשות)',photoHint:'נשמרת קטנה, רק בטלפון זה',emptyDishes:'אין מנות עדיין — הוסיפו מנה ראשונה למעלה 🍽️',celebrate:'הסעיף הושלם — כל הכבוד! 🎉',expiringSoon:'פג בקרוב',seeExpiry:'פתיחת מעקב תפוגה',allLevels:['מתחיל','זהיר','מקצוען','מוכן לביקורת','כוכב בטיחות מזון']}};
+['en','ar','he'].forEach(function(l){Object.keys(X[l]).forEach(function(k){I[l][k]=X[l][k];});});
+var A11Y={
+en:{title:'Accessibility',text:'Larger text',contrast:'High contrast',motion:'Reduce motion',dyslexia:'Dyslexia-friendly spacing',targets:'Bigger touch targets',focus:'Strong focus highlight',read:'Read this screen aloud',stop:'Stop reading',close:'Close',normal:'Normal',large:'Large',xlarge:'Extra large',open:'Open accessibility options'},
+ar:{title:'إمكانية الوصول',text:'نص أكبر',contrast:'تباين عالٍ',motion:'تقليل الحركة',dyslexia:'تباعد مناسب لعسر القراءة',targets:'أزرار لمس أكبر',focus:'إبراز تركيز قوي',read:'اقرأ هذه الشاشة بصوت عالٍ',stop:'إيقاف القراءة',close:'إغلاق',normal:'عادي',large:'كبير',xlarge:'كبير جدًا',open:'فتح خيارات إمكانية الوصول'},
+he:{title:'נגישות',text:'טקסט גדול יותר',contrast:'ניגודיות גבוהה',motion:'הפחתת תנועה',dyslexia:'ריווח ידידותי לדיסלקציה',targets:'מטרות מגע גדולות',focus:'הדגשת מיקוד חזקה',read:'קריאת המסך בקול',stop:'עצירת קריאה',close:'סגירה',normal:'רגיל',large:'גדול',xlarge:'גדול מאוד',open:'פתיחת אפשרויות נגישות'}};
+function a11y(){if(!state.settings.a11y||typeof state.settings.a11y!=='object')state.settings.a11y={};return state.settings.a11y;}
+function applyA11y(){
+  var a=a11y(),b=document.body;if(!b||!b.classList)return;
+  var map={'a11y-contrast':a.contrast,'a11y-motion':a.motion,'a11y-dyslexia':a.dyslexia,'a11y-targets':a.targets,'a11y-focus':a.focus,'dark':state.settings.dark};
+  Object.keys(map).forEach(function(k){if(map[k])b.classList.add(k);else b.classList.remove(k);});
+  if(document.documentElement.style)document.documentElement.style.fontSize=a.text===2?'20px':a.text===1?'18px':'';
+}
+var a11yOpen=false;
+function a11yHtml(){
+  var L=A11Y[state.lang]||A11Y.en,a=a11y();
+  var tog=function(key,label){return '<button class="a11y-row" data-a11y="'+key+'" aria-pressed="'+(!!a[key])+'"><span>'+label+'</span><span class="a11y-state">'+(a[key]?'✓ ON':'○ OFF')+'</span></button>';};
+  return '<button id="a11y-fab" aria-label="'+L.open+'" aria-expanded="'+a11yOpen+'" title="'+L.title+'">♿</button>'+
+  (a11yOpen?'<div class="a11y-panel" role="dialog" aria-label="'+L.title+'"><div class="row" style="justify-content:space-between"><h2>♿ '+L.title+'</h2><button class="btn secondary small" id="a11y-close" aria-label="'+L.close+'">✕</button></div>'+
+  '<div class="a11y-row"><span>'+L.text+'</span><span class="row" style="gap:4px">'+
+  [[0,L.normal],[1,L.large],[2,L.xlarge]].map(function(o){return '<button class="pill '+((a.text||0)===o[0]?'on':'')+'" data-a11y-text="'+o[0]+'" aria-pressed="'+((a.text||0)===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>'+
+  tog('contrast',L.contrast)+tog('motion',L.motion)+tog('dyslexia',L.dyslexia)+tog('targets',L.targets)+tog('focus',L.focus)+
+  '<p><button class="btn" id="a11y-read" style="width:100%">🔊 '+L.read+'</button></p>'+
+  '<p><button class="btn secondary" id="a11y-stop" style="width:100%">⏹ '+L.stop+'</button></p></div>':'');
+}
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowTime(){return new Date().toTimeString().slice(0,5);}
@@ -97,7 +125,15 @@ function sample(){
     {id:uid(),name:'Cheese bourekas',price:'₪18',desc:'',allergens:['gluten','milk','eggs','sesame']},
     {id:uid(),name:'Garden salad',price:'₪38',desc:'',allergens:[]},
     {id:uid(),name:'Almond cake',price:'₪26',desc:'',allergens:['nuts','eggs','milk','gluten']}],
-  settings:{backupEveryDays:7,lastBackup:null}};
+  expiry:[
+    {id:uid(),name:'Opened milk',opened:yest,days:3,used:false},
+    {id:uid(),name:'Hummus prep tray',opened:today,days:2,used:false},
+    {id:uid(),name:'Cream cheese',opened:C.addDays(today,-4),days:3,used:false}],
+  logbook:[
+    {id:uid(),type:'delivery',title:'Dairy delivery — checked temps OK',date:today,everyDays:0,note:''},
+    {id:uid(),type:'pest',title:'Pest control visit',date:C.addDays(today,-20),everyDays:30,note:''},
+    {id:uid(),type:'training',title:'Allergen training — all staff',date:C.addDays(today,-60),everyDays:180,note:''}],
+  settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false}};
 }
 function blank(lang){
   return {version:2,mode:'business',lang:lang||'en',
@@ -105,7 +141,7 @@ function blank(lang){
   equipment:[
     {id:uid(),name:'Main fridge',type:'fridge',min:0,max:5,location:'',active:true},
     {id:uid(),name:'Freezer',type:'freezer',min:-30,max:-18,location:'',active:true}],
-  staff:[],temps:[],checks:{},dishes:[],settings:{backupEveryDays:7,lastBackup:null}};
+  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false}};
 }
 function migrate(old){
   if(!old||typeof old!=='object')return sample();
@@ -150,11 +186,24 @@ function normalize(s){
   if(!s.settings||typeof s.settings!=='object')s.settings={backupEveryDays:7,lastBackup:null};
   if(!isFinite(s.settings.backupEveryDays))s.settings.backupEveryDays=7;
   if(s.settings.lastBackup!==null&&typeof s.settings.lastBackup!=='string')s.settings.lastBackup=null;
+  s.settings.dark=!!s.settings.dark; s.settings.tourSeen=!!s.settings.tourSeen;
+  if(!s.settings.a11y||typeof s.settings.a11y!=='object')s.settings.a11y={};
+  ['contrast','motion','dyslexia','targets','focus'].forEach(function(k){s.settings.a11y[k]=!!s.settings.a11y[k];});
+  s.settings.a11y.text=[0,1,2].indexOf(s.settings.a11y.text)>=0?s.settings.a11y.text:0;
+  if(!Array.isArray(s.expiry))s.expiry=[];
+  s.expiry=s.expiry.filter(function(x){return x&&typeof x==='object'&&x.opened;}).map(function(x){
+    return{id:x.id||uid(),name:String(x.name||''),opened:String(x.opened),days:isFinite(x.days)?Number(x.days):3,used:!!x.used};});
+  if(!Array.isArray(s.logbook))s.logbook=[];
+  s.logbook=s.logbook.filter(function(x){return x&&typeof x==='object'&&x.date;}).map(function(x){
+    return{id:x.id||uid(),type:['delivery','pest','cleaningLog','training','incident'].indexOf(x.type)>=0?x.type:'delivery',
+      title:String(x.title||''),date:String(x.date),everyDays:isFinite(x.everyDays)?Number(x.everyDays):0,note:String(x.note||'')};});
   return s;
 }
 var state;
 try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1'))));}catch(e){state=sample();}
 var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:''}, currentStaff='', setupMode=false;
+var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
+var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–5°C'};
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
 function t(){return I[state.lang]||I.en;}
@@ -190,6 +239,76 @@ function alertCard(l){
   (l.action?'<br>'+t().actionTaken+': '+esc(l.action):'')+(l.note?'<br><span class="muted">'+esc(l.note)+'</span>':'')+
   '</div><button class="btn secondary small" data-resolve="'+l.id+'">✓ '+t().resolve+'</button></div>';
 }
+function sparkSvg(eq){
+  var pts=C.sparkline(state,eq.id,12);
+  if(pts.length<2)return '<div class="muted" style="font-size:.8rem">📈 —</div>';
+  var vals=pts.map(function(p){return p.value;});
+  var lo=Math.min.apply(null,vals.concat([eq.min])),hi=Math.max.apply(null,vals.concat([eq.max]));
+  if(hi===lo){hi+=1;lo-=1;}
+  var W=220,H=44,pad=4;
+  var xy=pts.map(function(p,i){return (pad+i*(W-2*pad)/(pts.length-1)).toFixed(1)+','+(H-pad-(p.value-lo)/(hi-lo)*(H-2*pad)).toFixed(1);}).join(' ');
+  var yMax=(H-pad-(eq.max-lo)/(hi-lo)*(H-2*pad)).toFixed(1),yMin=(H-pad-(eq.min-lo)/(hi-lo)*(H-2*pad)).toFixed(1);
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(eq.name)+' trend"><rect x="0" y="'+Math.min(yMax,yMin)+'" width="'+W+'" height="'+Math.abs(yMin-yMax)+'" fill="rgba(20,184,166,.15)"/><polyline points="'+xy+'" fill="none" stroke="var(--brand2)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
+function trendHtml(){
+  var days=C.complianceTrend(state,todayStr(),14);
+  var bars=days.map(function(d){
+    var h=d.compliance===null?4:Math.max(4,d.compliance*0.7);
+    var cls=d.compliance===null?'none':d.compliance>=90?'good':d.compliance>=70?'warn':'bad';
+    return '<div class="tbar" title="'+d.date+' · '+(d.compliance===null?'—':d.compliance+'%')+' · ✅'+d.checksPercent+'%"><i class="'+cls+'" style="height:'+h+'px"></i><span>'+d.date.slice(8)+'</span></div>';
+  }).join('');
+  return '<section class="card"><h2>📊 '+t().trend14+'</h2><div class="trend" dir="ltr">'+bars+'</div><p class="muted">'+t().trendSub+'</p></section>';
+}
+function tourHtml(){
+  if(state.settings.tourSeen)return '';
+  var step=Math.min(tourStep,t().tourSteps.length-1);
+  return '<div class="tour" role="dialog" aria-label="'+esc(t().tourTitle)+'"><div class="tour-card"><h2>'+t().tourTitle+'</h2>'+
+  '<p style="font-size:1.05rem">'+esc(t().tourSteps[step])+'</p>'+
+  '<p class="muted">'+(step+1)+' / '+t().tourSteps.length+'</p>'+
+  '<p class="row"><button class="btn" id="tour-next">'+(step===t().tourSteps.length-1?t().doneTour:t().next)+' →</button>'+
+  '<button class="btn secondary" id="tour-skip">'+t().skip+'</button></p>'+creditHtml()+'</div></div>';
+}
+function expiryBadge(e){
+  if(e.status==='expired')return '<span class="badge bad">⛔ '+t().expired+' ('+Math.abs(e.daysLeft)+'d)</span>';
+  if(e.status==='today')return '<span class="badge warn">⏰ '+t().useToday+'</span>';
+  if(e.status==='soon')return '<span class="badge warn">⚠️ '+e.daysLeft+' '+t().daysLeft+'</span>';
+  if(e.status==='used')return '<span class="badge grey">✓ '+t().used+'</span>';
+  return '<span class="badge ok">✓ '+e.daysLeft+' '+t().daysLeft+'</span>';
+}
+function expirySection(){
+  var items=state.expiry.slice().sort(function(a,b){return C.expiryStatus(a,todayStr()).daysLeft-C.expiryStatus(b,todayStr()).daysLeft;});
+  var rows=items.map(function(it){var e=C.expiryStatus(it,todayStr());
+    return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>'+esc(it.name)+'</b> '+expiryBadge(e)+'<br><span class="muted">'+t().opened+': '+esc(it.opened)+' · '+t().useBy+': '+e.useBy+'</span></div>'+
+    '<span class="row" style="gap:6px">'+(it.used?'':'<button class="btn secondary small" data-expiry-used="'+it.id+'">✓ '+t().markUsed+'</button>')+
+    '<button class="btn secondary small" data-expiry-del="'+it.id+'" aria-label="'+t().delete+'">🗑️</button></span></div>';}).join('');
+  return '<section class="card" id="expiry"><h2>🥛 '+t().expiry+'</h2><p class="muted">'+t().expirySub+'</p>'+
+  (items.length?rows:'<p class="muted">'+t().noExpiry+'</p>')+
+  '<div class="grid2"><div><label>'+t().itemName+'</label><input id="x-name" placeholder="Milk / חלב / حليب"></div>'+
+  '<div><label>'+t().opened+'</label><input id="x-opened" type="date" value="'+todayStr()+'"></div>'+
+  '<div><label>'+t().useWithin+'</label><input id="x-days" type="number" min="0" max="90" value="3"></div></div>'+
+  '<p><button class="btn" id="add-expiry">➕ '+t().addItem+'</button></p></section>';
+}
+function logbookSection(){
+  var icons={delivery:'🚚',pest:'🐜',cleaningLog:'🧼',training:'🎓',incident:'⚠️'};
+  var rows=state.logbook.slice().reverse().map(function(en){var nd=C.nextDue(en,todayStr());
+    return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div>'+icons[en.type]+' <b>'+esc(en.title)+'</b> <span class="badge grey">'+t()[en.type]+'</span><br><span class="muted">'+esc(en.date)+(en.note?' · '+esc(en.note):'')+'</span>'+
+    (nd?'<br>'+(nd.overdue?'<span class="badge bad">⏰ '+t().nextDue+': '+nd.due+' ('+t().overdueBy+' '+Math.abs(nd.daysLeft)+'d)</span>':'<span class="badge ok">✓ '+t().nextDue+': '+nd.due+'</span>'):'')+
+    '</div><button class="btn secondary small" data-log-del="'+en.id+'" aria-label="'+t().delete+'">🗑️</button></div>';}).join('');
+  return '<section class="card"><h2>📒 '+t().logbook+'</h2><p class="muted">'+t().logbookSub+'</p>'+
+  (state.logbook.length?rows:'<p class="muted">'+t().noLog+'</p>')+
+  '<div class="grid2"><div><label>'+t().entryType+'</label><select id="lb-type">'+Object.keys(icons).map(function(k){return '<option value="'+k+'">'+icons[k]+' '+t()[k]+'</option>';}).join('')+'</select></div>'+
+  '<div><label>'+t().title+'</label><input id="lb-title" placeholder="…"></div>'+
+  '<div><label>'+t().date+'</label><input id="lb-date" type="date" value="'+todayStr()+'"></div>'+
+  '<div><label>'+t().everyDays+'</label><input id="lb-every" type="number" min="0" max="365" value="0"></div></div>'+
+  '<label>'+t().note+'</label><input id="lb-note" placeholder="…">'+
+  '<p><button class="btn" id="add-log">➕ '+t().addEntry+'</button></p></section>';
+}
+function postersSection(){
+  return '<section class="card"><h2>🖨️ '+t().posters+'</h2>'+
+  '<div class="poster"><div style="font-size:64px">🧼👐</div><h2>'+esc(t().posterHand)+'</h2><p class="muted">'+esc(state.profile.name)+' · SafePlate</p></div>'+
+  '<div class="poster"><div style="font-size:64px">⚠️🍽️</div><h2>'+esc(t().posterAllergen)+'</h2><p class="muted">'+esc(state.profile.name)+' · SafePlate</p></div>'+
+  '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printPosters+'</button></p></section>';
+}
 function viewHome(){
   var d=C.dashboard(state,todayStr());
   var checksLeft=d.checks.overall.total-d.checks.overall.done;
@@ -209,6 +328,14 @@ function viewHome(){
     '<div class="kpi '+(d.weekCompliance>=90?'good':d.weekCompliance>=70?'warn':'bad')+'"><div class="n">'+d.weekCompliance+'%</div><div class="l">'+t().kpiWeek+'</div></div></div>';
   html+='<section class="card"><h2>📌 '+t().overdue+'</h2>'+(overdue.length?overdue.map(function(o){return '<p>'+o+'</p>';}).join(''):'<p class="ok">'+t().allDone+'</p>')+'</section>';
   if(d.openAlerts.length)html+='<section class="card"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
+  var streak=C.checkStreak(state.checks,todayStr()),pts=C.points(state),tip=C.tipOfDay(todayStr());
+  html+='<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi good"><div class="n">🔥 '+streak+'</div><div class="l">'+t().streak+' · '+t().daysStreak+'</div></div>'+
+  '<div class="kpi"><div class="n">⭐ '+pts.points+'</div><div class="l">'+t().points+' · '+t().level+' '+pts.level+' — '+esc(t().allLevels[pts.level-1])+'</div></div></div>';
+  var exp=C.expiryAlerts(state.expiry,todayStr());
+  if(exp.length)html+='<section class="card"><h2>⏰ '+t().expiringSoon+'</h2>'+exp.map(function(e){return '<p><b>'+esc(e.item.name)+'</b> '+expiryBadge(e)+'</p>';}).join('')+
+  '<p><button class="btn secondary small" data-goto="more">🥛 '+t().seeExpiry+'</button></p></section>';
+  html+=trendHtml();
+  html+='<section class="card tip"><h2>💡 '+t().tip+'</h2><p style="font-size:1.05rem">'+esc(tip[state.lang]||tip.en)+'</p></section>';
   html+='<p class="disclaimer">'+t().disclaimer+'</p>'+creditHtml();
   return html;
 }
@@ -225,21 +352,23 @@ function viewTemps(){
     '<div class="muted">'+t().range+': '+e.min+'–'+e.max+'°C'+(e.location?' · '+esc(e.location):'')+'</div>'+
     (last?'<div class="last '+(ok?'ok':'bad')+'">'+esc(last.value)+'°C</div><div class="muted">'+t().lastReading+': '+esc(last.date)+' '+esc(last.time||'')+(last.staff?' · '+esc(last.staff):'')+'</div>'
          :'<div class="last muted">—</div><div class="muted">'+t().noReading+'</div>')+
-    '<p><button class="btn secondary small" data-log-eq="'+e.id+'">🌡️ '+t().quickLog+'</button></p></div>';
+    sparkSvg(e)+'<p><button class="btn secondary small" data-log-eq="'+e.id+'">🌡️ '+t().quickLog+'</button></p></div>';
   }).join('');
   var rows=state.temps.slice().reverse().slice(0,60).map(function(l){
     var ok=C.logOk(l,eqById());
     return '<tr><td>'+esc(l.date)+'<br><span class="muted">'+esc(l.time||'')+'</span></td><td><b>'+esc(l.unit)+'</b><br><span class="muted">'+(t()[l.type]||'')+'</span></td>'+
-    '<td><b>'+esc(l.value)+'°C</b><br><span class="badge '+(ok?'ok':'bad')+'">'+(ok?t().inRange:t().out)+'</span></td>'+
+    '<td><b>'+esc(l.value)+'°C</b><br><span class="badge '+(ok?'ok':'bad')+'">'+(ok?'✓ '+t().inRange:'⚠️ '+t().out)+'</span>'+(l.photo?'<br><img class="thumb" src="'+l.photo+'" alt="📷">':'')+'</td>'+
     '<td>'+esc(l.staff||'')+'</td><td>'+(l.action?esc(l.action):'')+(l.note?'<br><span class="muted">'+esc(l.note)+'</span>':'')+
     (!ok?(l.status==='resolved'?'<br><span class="badge ok">'+t().resolved+'</span>':'<br><button class="btn secondary small" data-resolve="'+l.id+'">✓ '+t().resolve+'</button>'):'')+
     '</td><td><button class="btn secondary small" data-del-temp="'+l.id+'" aria-label="'+t().delete+'">🗑️</button></td></tr>';
   }).join('');
-  return '<section class="card"><h1>🌡️ '+t().tempLog+'</h1><p class="muted">'+s.total+' '+t().logs+' · '+s.compliance+'% '+t().compliance+' · '+s.outOfRange+' '+t().alerts+'</p>'+
+  return '<section class="card"><h1>🌡️ '+t().tempLog+'</h1><p class="muted">👆 '+t().quickTap+'</p><p class="muted">'+s.total+' '+t().logs+' · '+s.compliance+'% '+t().compliance+' · '+s.outOfRange+' '+t().alerts+'</p>'+
   '<div class="eqgrid">'+eqCards+'</div></section>'+
   '<section class="card" id="log-form"><h2>➕ '+t().add+'</h2><div class="grid2"><div><label>'+t().equipment+'</label><select id="t-eq">'+
   state.equipment.filter(function(e){return e.active!==false;}).map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' ('+e.min+'–'+e.max+'°C)</option>';}).join('')+'</select></div>'+
-  '<div><label>'+t().value+'</label><input id="t-value" type="number" step="0.1" inputmode="decimal" value="4.0"></div></div>'+
+  '<div><label>'+t().value+'</label><div class="stepper"><button type="button" class="btn secondary" data-step="-0.5" aria-label="-0.5">−</button><input id="t-value" type="number" step="0.1" inputmode="decimal" value="4.0"><button type="button" class="btn secondary" data-step="0.5" aria-label="+0.5">+</button></div>'+
+  '<div class="row" style="gap:4px;margin-top:6px">'+[-20,-18,0,3,4,5,8,60,65,75].map(function(v){return '<button type="button" class="pill" data-preset="'+v+'">'+v+'°</button>';}).join('')+'</div></div></div>'+
+  '<label>📷 '+t().photo+'</label><input id="t-photo" type="file" accept="image/*"><p class="muted">'+t().photoHint+'</p><div id="photo-prev"></div>'+
   '<div class="grid2"><div><label>'+t().staff+'</label><select id="t-staff">'+staffOptions(currentStaff)+'</select></div>'+
   '<div><label>'+t().note+'</label><input id="t-note" placeholder="…"></div></div>'+
   '<div id="action-box"></div><p><button class="btn" id="add-temp">➕ '+t().add+'</button></p><div id="temp-feedback"></div></section>'+
@@ -249,7 +378,7 @@ function checkSection(key,title){
   var day=todayStr();state.checks[day]=state.checks[day]||{};
   var done=state.checks[day][key]||{};
   var p=C.checklistProgress(C.CHECKS[key],done);
-  return '<section class="card"><h2>'+title+' · '+p.done+'/'+p.total+'</h2><div class="progress"><i style="width:'+p.percent+'%"></i></div>'+
+  return '<section class="card'+(p.complete?' celebrate':'')+'"><h2>'+title+' · '+p.done+'/'+p.total+(p.complete?' 🎉':'')+'</h2>'+(p.complete?'<p class="ok">✓ '+t().celebrate+'</p>':'')+'<div class="progress"><i style="width:'+p.percent+'%"></i></div>'+
   C.CHECKS[key].map(function(item){
     var rec=done[item.id];var isDone=rec&&(typeof rec==='object'?rec.done:rec);
     var meta=rec&&typeof rec==='object'&&rec.done?'<div class="meta">'+esc(rec.staff||'')+' · '+esc(rec.time||'')+'</div>':'';
@@ -262,8 +391,9 @@ function viewChecks(){
   '<p class="disclaimer">'+t().disclaimer+'</p>';
 }
 function matrixTable(){
+  var list=C.searchDishes(state.dishes,dishQuery);
   var head=C.ALLERGENS.map(function(a){return '<th title="'+esc(a[state.lang]||a.en)+'">'+a.icon+'<br><small>'+esc(a[state.lang]||a.en)+'</small></th>';}).join('');
-  var rows=state.dishes.map(function(d){
+  var rows=list.map(function(d){
     return '<tr><td><b>'+esc(d.name)+'</b><br><span class="muted">'+esc(d.price)+'</span></td>'+
     C.ALLERGENS.map(function(a){return '<td>'+(d.allergens.indexOf(a.id)>=0?'●':'·')+'</td>';}).join('')+
     '<td class="no-print"><button class="btn secondary small" data-del-dish="'+d.id+'">🗑️</button></td></tr>';
@@ -279,13 +409,13 @@ function viewDishes(){
     '<div>'+pills(dish.allergens)+'</div><p><small>'+t().prepared+': '+esc(labelCfg.prep)+' · <b>'+t().useBy+': '+C.useByDate(labelCfg.prep,labelCfg.days)+'</b><br>'+esc(labelCfg.storage)+'</small></p></div>';
     for(var i=0;i<Math.min(24,Math.max(1,Number(labelCfg.copies)||1));i++)labels+=one;
   }
-  return '<section class="card no-print"><h1>🍽️ '+t().dishes+'</h1><div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
+  return '<section class="card no-print"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
   '<div><label>'+t().price+'</label><input id="d-price" value="'+esc(draftDish.price)+'" placeholder="₪38"></div></div>'+
   '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'"><label>'+t().allergens+'</label><div>'+
   C.ALLERGENS.map(function(a){return '<button type="button" class="pill '+(newAllergens.indexOf(a.id)>=0?'on':'')+'" data-new-allergen="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="btn" id="add-dish">➕ '+t().addDish+'</button></p></section>'+
   '<section class="card"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
-  '<div class="print-only"><h2>'+esc(state.profile.name)+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+matrixTable()+'<p class="muted">● = '+t().contains+'</p></section>'+
+  '<div class="print-only"><h2>'+esc(state.profile.name)+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="muted">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
   '<section class="card"><h2>🏷️ '+t().labels+'</h2><div class="grid2 no-print"><div><label>'+t().labelDish+'</label><select id="label-dish">'+
   state.dishes.map(function(d){return '<option value="'+d.id+'"'+(dish&&d.id===dish.id?' selected':'')+'>'+esc(d.name)+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().prepDate+'</label><input id="label-prep" type="date" value="'+esc(labelCfg.prep)+'"></div>'+
@@ -300,11 +430,12 @@ function menuLink(){
 }
 function dishListHtml(dishes){
   return dishes.map(function(d){
-    return '<div class="menu-dish"><div><b>'+esc(d.name)+'</b>'+(d.desc?'<div class="muted">'+esc(d.desc)+'</div>':'')+'<div>'+pills(d.allergens)+'</div></div><div class="price">'+esc(d.price)+'</div></div>';
+    var fav=favs.indexOf(d.name)>=0;
+    return '<div class="menu-dish"><div><b>'+esc(d.name)+'</b> <button class="fav" data-fav="'+esc(d.name)+'" aria-label="'+t().favorites+'" aria-pressed="'+fav+'">'+(fav?'★':'☆')+'</button>'+(d.desc?'<div class="muted">'+esc(d.desc)+'</div>':'')+'<div>'+pills(d.allergens)+'</div></div><div class="price">'+esc(d.price)+'</div></div>';
   }).join('');
 }
 function viewMenu(){
-  var shown=C.filterDishes(state.dishes,avoid);
+  var shown=C.filterDishes(state.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
   return '<section class="card tent"><h1>📱 '+t().qrTitle+'</h1><p class="muted no-print">'+t().qrSub+'</p>'+
   '<h2>'+esc(state.profile.name)+'</h2><canvas id="qr" width="260" height="260"></canvas><p><b>'+t().scanMe+'</b></p>'+
   '<div class="no-print"><label>Link</label><input id="menu-link" readonly value="'+esc(menuLink())+'">'+
@@ -313,10 +444,10 @@ function viewMenu(){
   '<button class="btn secondary" onclick="window.print()">🖨️ '+t().print+'</button></p></div></section>'+
   '<section class="card"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
-  '</div>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
+  '</div><p><button class="pill '+(favOnly?'on':'')+'" data-favonly="1" aria-pressed="'+favOnly+'">'+t().favOnly+'</button></p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
 }
 function viewCustomer(menu){
-  var shown=C.filterDishes(menu.dishes,avoid);
+  var shown=C.filterDishes(menu.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
   return '<section class="card hero"><h1>🍽️ '+esc(menu.business||t().customerMenu)+'</h1>'+(menu.address?'<p class="muted">'+esc(menu.address)+'</p>':'')+'<h2>'+t().customerMenu+'</h2></section>'+
   '<section class="card"><p><b>'+t().avoid+'</b></p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
@@ -375,7 +506,9 @@ function viewMore(){
   '<h3>🧊 '+t().equipment+'</h3>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p>'+
   '<h3>'+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h3>'+
   '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
-  '<section class="card no-print"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
+  expirySection()+logbookSection()+postersSection()+
+  '<section class="card no-print"><h2>🍽️ '+t().about+'</h2><p class="row"><button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
+  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button></p><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
 }
 function viewSetup(){
   return '<section class="card hero"><h1>🍽️ '+t().setupTitle+'</h1><p class="muted">'+t().setupSub+'</p></section>'+
@@ -421,7 +554,8 @@ function bind(){
     var actionEl=document.getElementById('t-action');
     state.temps.push({id:uid(),date:todayStr(),time:nowTime(),equipmentId:eq.id,unit:eq.name,type:eq.type,value:value,
       staff:document.getElementById('t-staff').value,note:document.getElementById('t-note').value,
-      action:e.ok?'':(actionEl?actionEl.value:''),status:e.ok?'ok':'open'});
+      action:e.ok?'':(actionEl?actionEl.value:''),status:e.ok?'ok':'open',photo:pendingPhoto||''});
+    pendingPhoto='';try{if(navigator.vibrate)navigator.vibrate(e.ok?30:[60,40,60]);}catch(err){}
     currentStaff=document.getElementById('t-staff').value;
     save();render();
     setTimeout(function(){var f=document.getElementById('temp-feedback');if(f)f.innerHTML='<p class="'+(e.ok?'ok':'bad')+'">'+(e.ok?'✓ '+t().inRange:'⚠️ '+t().out)+'</p>';},30);
@@ -490,6 +624,96 @@ function bind(){
   if(rd)rd.onclick=function(){var lang=state.lang;state=sample();state.lang=lang;save();tab='home';render();};
   var sf=document.getElementById('start-fresh');
   if(sf)sf.onclick=function(){if(confirm(t().confirmFresh)){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);}};
+  // --- v6 interactions ---
+  document.querySelectorAll('[data-step]').forEach(function(b){b.onclick=function(){
+    var v=document.getElementById('t-value');if(!v)return;
+    v.value=(Math.round(((Number(v.value)||0)+Number(b.dataset.step))*10)/10).toFixed(1);
+    if(v.oninput)v.oninput();};});
+  document.querySelectorAll('[data-preset]').forEach(function(b){b.onclick=function(){
+    var v=document.getElementById('t-value');if(!v)return;v.value=b.dataset.preset;if(v.oninput)v.oninput();};});
+  var photoIn=document.getElementById('t-photo');
+  if(photoIn)photoIn.onchange=function(){
+    var f=photoIn.files&&photoIn.files[0];if(!f)return;
+    var img=new Image(),url=URL.createObjectURL(f);
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,320/img.width),cv=document.createElement('canvas');
+        cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        pendingPhoto=cv.toDataURL('image/jpeg',0.6);
+        if(pendingPhoto.length>120000)pendingPhoto='';
+        var pv=document.getElementById('photo-prev');
+        if(pv&&pendingPhoto)pv.innerHTML='<img class="thumb" src="'+pendingPhoto+'" alt="📷">';
+      }catch(e){pendingPhoto='';}
+      URL.revokeObjectURL(url);
+    };
+    img.src=url;
+  };
+  var ds=document.getElementById('dish-search');
+  if(ds)ds.oninput=function(){dishQuery=ds.value;var pos=ds.selectionStart;render();
+    var n=document.getElementById('dish-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
+  document.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){
+    var name=b.dataset.fav,i=favs.indexOf(name);
+    if(i>=0)favs.splice(i,1);else favs.push(name);
+    try{localStorage.setItem('safeplate-favs',JSON.stringify(favs));}catch(e){}
+    render();};});
+  document.querySelectorAll('[data-favonly]').forEach(function(b){b.onclick=function(){favOnly=!favOnly;render();};});
+  var ax=document.getElementById('add-expiry');
+  if(ax)ax.onclick=function(){
+    var name=document.getElementById('x-name').value.trim();if(!name){toast(t().itemName+'?');return;}
+    state.expiry.push({id:uid(),name:name,opened:document.getElementById('x-opened').value||todayStr(),
+      days:Number(document.getElementById('x-days').value)||0,used:false});
+    save();render();};
+  document.querySelectorAll('[data-expiry-used]').forEach(function(b){b.onclick=function(){
+    state.expiry.forEach(function(x){if(x.id===b.dataset.expiryUsed)x.used=true;});save();render();};});
+  document.querySelectorAll('[data-expiry-del]').forEach(function(b){b.onclick=function(){
+    state.expiry=state.expiry.filter(function(x){return x.id!==b.dataset.expiryDel;});save();render();};});
+  var al=document.getElementById('add-log');
+  if(al)al.onclick=function(){
+    var title=document.getElementById('lb-title').value.trim();if(!title){toast(t().title+'?');return;}
+    state.logbook.push({id:uid(),type:document.getElementById('lb-type').value,title:title,
+      date:document.getElementById('lb-date').value||todayStr(),
+      everyDays:Number(document.getElementById('lb-every').value)||0,
+      note:document.getElementById('lb-note').value});
+    save();render();};
+  document.querySelectorAll('[data-log-del]').forEach(function(b){b.onclick=function(){
+    state.logbook=state.logbook.filter(function(x){return x.id!==b.dataset.logDel;});save();render();};});
+  var dk=document.getElementById('dark-toggle');
+  if(dk)dk.onclick=function(){state.settings.dark=!state.settings.dark;save(true);render();};
+  var tr=document.getElementById('tour-replay');
+  if(tr)tr.onclick=function(){state.settings.tourSeen=false;tourStep=0;save(true);tab='home';render();window.scrollTo(0,0);};
+  var tn=document.getElementById('tour-next');
+  if(tn)tn.onclick=function(){
+    if(tourStep>=t().tourSteps.length-1){state.settings.tourSeen=true;tourStep=0;save(true);}
+    else tourStep++;
+    render();};
+  var ts=document.getElementById('tour-skip');
+  if(ts)ts.onclick=function(){state.settings.tourSeen=true;tourStep=0;save(true);render();};
+  // --- accessibility toolbar ---
+  var fab=document.getElementById('a11y-fab');
+  if(fab)fab.onclick=function(){a11yOpen=!a11yOpen;render();
+    var c=document.getElementById('a11y-close');if(c)c.focus();};
+  var ac=document.getElementById('a11y-close');
+  if(ac)ac.onclick=function(){a11yOpen=false;render();
+    var f=document.getElementById('a11y-fab');if(f)f.focus();};
+  document.querySelectorAll('[data-a11y]').forEach(function(b){b.onclick=function(){
+    var k=b.dataset.a11y;a11y()[k]=!a11y()[k];save(true);render();};});
+  document.querySelectorAll('[data-a11y-text]').forEach(function(b){b.onclick=function(){
+    a11y().text=Number(b.dataset.a11yText);save(true);render();};});
+  var rd2=document.getElementById('a11y-read');
+  if(rd2)rd2.onclick=function(){
+    try{
+      if(!('speechSynthesis' in window)){toast('🔊 —');return;}
+      window.speechSynthesis.cancel();
+      var main=document.getElementById('app');
+      var text=(main?main.innerText||main.textContent:'').replace(/\s+/g,' ').slice(0,1200);
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=state.lang==='ar'?'ar':state.lang==='he'?'he-IL':'en';
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  var st2=document.getElementById('a11y-stop');
+  if(st2)st2.onclick=function(){try{if('speechSynthesis' in window)window.speechSynthesis.cancel();}catch(e){}};
   var fin=document.getElementById('finish-setup');
   if(fin)fin.onclick=function(){readProfile('s');readEquipment();state.mode='business';setupMode=false;save();tab='home';render();window.scrollTo(0,0);};
   var can=document.getElementById('cancel-setup');
@@ -509,13 +733,15 @@ function renderInner(){
   var hash=location.hash.match(/menu=([A-Za-z0-9_-]+)/);
   var menu=hash?C.decodeMenu(hash[1]):null;
   renderChrome(!!menu);
+  applyA11y();
   var app=document.getElementById('app');
-  if(menu){app.innerHTML=viewCustomer(menu);bind();return;}
-  if(setupMode){app.innerHTML=viewSetup();bind();return;}
-  app.innerHTML=tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():viewMore();
+  if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
+  if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():viewMore())+tourHtml()+a11yHtml();
   bind();
 }
 window.addEventListener('hashchange',render);
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&a11yOpen){a11yOpen=false;render();}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   var hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
@@ -523,7 +749,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=5').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=6').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();
