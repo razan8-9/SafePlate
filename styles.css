@@ -174,3 +174,69 @@ body.a11y-targets button,body.a11y-targets .pill,body.a11y-targets input,body.a1
 body.a11y-targets .check{padding:18px 4px}
 body.a11y-targets .check input{width:34px;height:34px}
 @media print{#a11y-fab,.a11y-panel,.tour{display:none!important}.poster{break-inside:avoid}}
+
+/* v7 fun layer: Saffy, gauges, games, badges */
+.tab-enter{animation:tabin .32s ease}
+@keyframes tabin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+[dir="rtl"] .tab-enter{animation-name:tabin-rtl}
+@keyframes tabin-rtl{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.saffy-wrap{display:flex;gap:12px;align-items:center;margin:10px 0}
+.saffy-btn{background:none;border:0;padding:0;flex:none;border-radius:50%}
+.saffy{animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+.saffy-celebrate{animation:jump .7s ease-in-out infinite}
+.saffy-worried{animation:shake 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-13px) scale(1.04)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.saffy-wiggle{animation:wiggle .55s ease}
+@keyframes wiggle{0%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.07)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.bubble{position:relative;background:#fff;color:#14231d;border-radius:16px;padding:12px 15px;font-size:1rem;box-shadow:0 8px 22px rgba(0,0,0,.16);flex:1}
+.bubble::before{content:"";position:absolute;inset-inline-start:-8px;top:34px;border:8px solid transparent;border-inline-end-color:#fff;border-inline-start:0}
+.hero .swipe-hint{color:#9fc6b6;font-size:.8rem}
+.confetti{position:fixed;inset:0;z-index:90;pointer-events:none}
+.challenge{background:linear-gradient(135deg,#fff7ed,#fef3c7);border-color:#fcd34d;color:#14231d}
+body.dark .challenge{background:linear-gradient(135deg,#2c2110,#3a2c10);color:var(--ink)}
+.play-card{background:linear-gradient(135deg,#f0fdfa,#ecfeff);border-color:#99f6e4}
+body.dark .play-card{background:#10231f;border-color:#1f4d38}
+.game-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.game-grid{grid-template-columns:repeat(3,1fr)}}
+.game-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);transition:transform .15s,border-color .15s}
+.game-btn span{font-size:2.2rem}
+.game-btn small{color:var(--muted)}
+.game-btn:hover,.game-btn:focus-visible{transform:translateY(-3px) scale(1.02);border-color:var(--accent)}
+.game-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.game-option{padding:16px 10px;border-radius:14px;border:2px solid var(--line);background:#f7faf8;color:var(--ink);font-weight:700;font-size:1.02rem;min-height:58px;transition:transform .12s}
+body.dark .game-option{background:#122019}
+.game-option:hover:not(:disabled){transform:scale(1.03);border-color:var(--accent)}
+.game-option.correct{background:var(--green-bg);border-color:var(--green);color:var(--green);animation:pop .4s ease}
+.game-option.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.hazard-scene{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:linear-gradient(180deg,#fef9ec,#fdeeda);border:2px dashed #f59e0b;border-radius:18px;padding:16px}
+body.dark .hazard-scene{background:#241b0d}
+.hazard-cell{position:relative;font-size:2.4rem;padding:16px 4px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.75);transition:transform .12s}
+.hazard-cell:hover:not(:disabled){transform:scale(1.1) rotate(-2deg)}
+.hazard-cell.found{background:var(--green-bg);border-color:var(--green);opacity:.95}
+.hazard-check{position:absolute;top:2px;inset-inline-end:6px;font-size:1rem;color:var(--green);font-weight:900}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.badge-cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 6px;border-radius:16px;border:2px solid var(--line);background:#f7faf8;color:var(--ink);font-weight:700;font-size:.82rem}
+body.dark .badge-cell{background:#122019}
+.badge-cell.earned{border-color:#f59e0b;background:linear-gradient(160deg,#fffbeb,#fef3c7);color:#713f12;animation:badgeglow 2.4s ease-in-out infinite}
+body.dark .badge-cell.earned{background:linear-gradient(160deg,#33270d,#3a2c10);color:#fde68a}
+.badge-cell.locked{opacity:.55;filter:grayscale(.7)}
+.badge-icon{font-size:2rem}
+@keyframes badgeglow{0%,100%{box-shadow:0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 16px rgba(245,158,11,.45)}}
+.level-bar{height:12px}
+.eq-flex{display:flex;gap:14px}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;padding-top:4px}
+.gauge{position:relative;width:30px;height:128px;border:3px solid var(--brand2);border-radius:16px;background:rgba(20,184,166,.08);overflow:hidden}
+.gauge i{position:absolute;bottom:0;left:0;right:0;display:block;background:linear-gradient(180deg,#5eead4,#0f766e);transition:height .8s cubic-bezier(.2,.9,.3,1.2)}
+.gauge i::after{content:"";position:absolute;top:-6px;left:-30%;width:160%;height:12px;border-radius:50%;background:rgba(255,255,255,.55);animation:slosh 2.2s ease-in-out infinite}
+@keyframes slosh{0%,100%{transform:translateX(-6%) rotate(-3deg)}50%{transform:translateX(6%) rotate(3deg)}}
+.gauge-band{position:absolute;left:0;right:0;top:32%;height:36%;border-top:2px dashed var(--green);border-bottom:2px dashed var(--green);background:rgba(34,197,94,.14);z-index:2}
+.gauge.glow-ok{box-shadow:0 0 14px rgba(34,197,94,.55)}
+.gauge.glow-bad{border-color:var(--red);box-shadow:0 0 14px rgba(220,38,38,.6);animation:shake 1.2s ease-in-out infinite}
+.gauge.glow-bad i{background:linear-gradient(180deg,#fca5a5,#b91c1c)}
+.gauge-bulb{font-size:1.35rem;line-height:1}
+.dish-in{animation:dishin .45s ease both}
+@keyframes dishin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media print{.confetti,.saffy-wrap,.challenge,.play-card{display:none!important}}
+.hazard-cell.tried{opacity:.45;filter:grayscale(.6)}

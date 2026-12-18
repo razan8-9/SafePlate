@@ -229,9 +229,10 @@
     Object.keys(state.checks||{}).forEach(function(d){checkPoints+=dayChecks(state.checks,d).overall.done;});
     var byId=equipmentById(state.equipment);
     var okLogs=(state.temps||[]).filter(function(l){return logOk(l,byId);}).length;
-    var total=checkPoints*2+okLogs*3;
+    var gamePoints=(state.game&&isFinite(state.game.points))?Number(state.game.points):0;
+    var total=checkPoints*2+okLogs*3+gamePoints;
     var level=total>=300?5:total>=180?4:total>=90?3:total>=35?2:1;
-    return {points:total,level:level,checkPoints:checkPoints,okLogs:okLogs};
+    return {points:total,level:level,checkPoints:checkPoints,okLogs:okLogs,gamePoints:gamePoints,nextLevelAt:level>=5?null:[35,90,180,300][level-1]};
   }
   function expiryStatus(item,today){
     var useBy=addDays(item.opened,Number(item.days)||0);
@@ -271,7 +272,88 @@
     var idx=Math.floor((d-start)/86400000)%TIPS.length;
     return TIPS[idx];
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay};
+
+  // ---- v7 fun layer: badges, daily challenge, training games (pure) ----
+  var BADGES=[
+    {id:'first-log',icon:'🌡️',en:'First Log',ar:'أول سجل',he:'רישום ראשון',hint:{en:'Log 1 temperature',ar:'سجّل حرارة واحدة',he:'רשמו טמפרטורה אחת'}},
+    {id:'temp-pro',icon:'🧊',en:'Temp Pro',ar:'محترف الحرارة',he:'מקצוען טמפרטורה',hint:{en:'10 in-range logs',ar:'١٠ سجلات ضمن النطاق',he:'10 רישומים בתחום'}},
+    {id:'checklist-hero',icon:'✅',en:'Checklist Hero',ar:'بطل الفحوصات',he:'גיבור הבדיקות',hint:{en:'Finish a full checklist day',ar:'أنهِ يوم فحوصات كاملًا',he:'השלימו יום בדיקות מלא'}},
+    {id:'streak-3',icon:'🔥',en:'On Fire',ar:'مشتعل',he:'בוער',hint:{en:'3-day streak',ar:'سلسلة ٣ أيام',he:'רצף 3 ימים'}},
+    {id:'allergen-ace',icon:'🥜',en:'Allergen Ace',ar:'خبير الحساسية',he:'אלוף אלרגנים',hint:{en:'Win Allergen Match',ar:'افُز بلعبة الحساسية',he:'נצחו במשחק האלרגנים'}},
+    {id:'hazard-hunter',icon:'🔎',en:'Hazard Hunter',ar:'صياد المخاطر',he:'צייד סכנות',hint:{en:'Win Spot the Hazard',ar:'افُز بصيد المخاطر',he:'נצחו בציד הסכנות'}},
+    {id:'quiz-whiz',icon:'🧠',en:'Quiz Whiz',ar:'عبقري الأسئلة',he:'אלוף החידון',hint:{en:'Win Temperature Quiz',ar:'افُز بمسابقة الحرارة',he:'נצחו בחידון הטמפרטורה'}},
+    {id:'star-100',icon:'⭐',en:'100-Point Star',ar:'نجم ١٠٠ نقطة',he:'כוכב 100 נקודות',hint:{en:'Reach 100 points',ar:'اجمع ١٠٠ نقطة',he:'הגיעו ל-100 נקודות'}},
+    {id:'menu-maker',icon:'📱',en:'Menu Maker',ar:'صانع القوائم',he:'יוצר תפריט',hint:{en:'Add 5 dishes',ar:'أضف ٥ أطباق',he:'הוסיפו 5 מנות'}},
+    {id:'safety-star',icon:'🏆',en:'Food-Safety Star',ar:'نجم سلامة الغذاء',he:'כוכב בטיחות מזון',hint:{en:'Reach level 5',ar:'اصل للمستوى ٥',he:'הגיעו לרמה 5'}}
+  ];
+  function earnedBadges(state,today){
+    state=state||{};var byId=equipmentById(state.equipment);
+    var logs=(state.temps||[]).length;
+    var okLogs=(state.temps||[]).filter(function(l){return logOk(l,byId);}).length;
+    var pts=points(state);
+    var g=state.game||{};var wins=g.wins||{};
+    var fullDay=Object.keys(state.checks||{}).some(function(d){var o=dayChecks(state.checks,d).overall;return o.done>0&&o.percent===100;});
+    var streak=today?checkStreak(state.checks||{},today):0;
+    var has={'first-log':logs>=1,'temp-pro':okLogs>=10,'checklist-hero':fullDay,'streak-3':streak>=3,
+      'allergen-ace':(wins.allergen||0)>=1,'hazard-hunter':(wins.hazard||0)>=1,'quiz-whiz':(wins.quiz||0)>=1,
+      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'safety-star':pts.level>=5};
+    return BADGES.map(function(b){var c={};Object.keys(b).forEach(function(k){c[k]=b[k];});c.earned=!!has[b.id];return c;});
+  }
+  var CHALLENGES=[
+    {id:'log-all',icon:'🌡️',en:'Log every equipment temperature before noon',ar:'سجّل حرارة كل الأجهزة قبل الظهر',he:'רשמו טמפרטורה לכל המכשירים לפני הצהריים'},
+    {id:'hands',icon:'🧼',en:'Team hand-wash check: 20 seconds, soap, together',ar:'فحص غسل أيدي الفريق: ٢٠ ثانية بالصابون معًا',he:'בדיקת שטיפת ידיים צוותית: 20 שניות עם סבון'},
+    {id:'labels',icon:'🏷️',en:'Label 3 opened items with name + date',ar:'ضع ملصقًا على ٣ مواد مفتوحة مع الاسم والتاريخ',he:'תייגו 3 פריטים פתוחים עם שם ותאריך'},
+    {id:'fifo',icon:'🔄',en:'FIFO sweep: move oldest stock to the front',ar:'جولة FIFO: انقل الأقدم إلى الأمام',he:'סבב FIFO: העבירו את הישן ביותר קדימה'},
+    {id:'allergen-talk',icon:'🥜',en:'Ask a teammate: which dish has sesame?',ar:'اسأل زميلًا: أي طبق فيه سمسم؟',he:'שאלו חבר צוות: באיזו מנה יש שומשום?'},
+    {id:'fridge-order',icon:'🧊',en:'Fridge order check: raw meat below ready food',ar:'فحص ترتيب الثلاجة: اللحم النيئ تحت الجاهز',he:'בדיקת סדר מקרר: בשר נא מתחת למוכן'},
+    {id:'game',icon:'🎮',en:'Play one training game and beat your score',ar:'العب لعبة تدريب واحدة وتجاوز نتيجتك',he:'שחקו משחק הדרכה אחד ושברו את השיא'}
+  ];
+  function dailyChallenge(today){
+    var d=new Date(today+'T12:00:00');var start=new Date(d.getFullYear(),0,0);
+    return CHALLENGES[Math.floor((d-start)/86400000)%CHALLENGES.length];
+  }
+  function rng(seed){var x=(seed||1)>>>0||1;return function(){x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
+  function shuffled(list,seed){var r=rng(seed),a=(list||[]).slice();
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+  var GAME_DISHES=[
+    {name:'Hummus + pita',allergens:['sesame','gluten']},{name:'Shakshuka',allergens:['eggs']},
+    {name:'Grilled fish',allergens:['fish']},{name:'Cheese bourekas',allergens:['gluten','milk','eggs','sesame']},
+    {name:'Almond cake',allergens:['nuts','eggs','milk']},{name:'Peanut noodles',allergens:['peanuts','gluten','soy']},
+    {name:'Shrimp salad',allergens:['crustaceans']},{name:'Mustard potato salad',allergens:['mustard','eggs']}
+  ];
+  function allergenRound(seed,dishes){
+    var pool=(dishes&&dishes.filter(function(d){return validAllergens(d.allergens).length;}))||[];
+    if(pool.length<3)pool=GAME_DISHES;
+    var r=rng(seed);var dish=pool[Math.floor(r()*pool.length)];
+    var correct=validAllergens(dish.allergens)[0];
+    var others=shuffled(ALLERGENS.map(function(a){return a.id;}).filter(function(id){return validAllergens(dish.allergens).indexOf(id)<0;}),seed+7).slice(0,3);
+    return {dish:dish.name,correct:correct,options:shuffled([correct].concat(others),seed+13)};
+  }
+  var TEMP_QUIZ=[
+    {type:'fridge',value:3.5},{type:'fridge',value:8},{type:'freezer',value:-20},{type:'freezer',value:-10},
+    {type:'hot',value:68},{type:'hot',value:45},{type:'coldDisplay',value:6},{type:'coldDisplay',value:12},
+    {type:'fridge',value:5},{type:'hot',value:60}
+  ];
+  function tempQuizRound(seed){
+    var r=rng(seed);var q=TEMP_QUIZ[Math.floor(r()*TEMP_QUIZ.length)];
+    var e=evaluateTemp(q.type,q.value);
+    return {type:q.type,value:q.value,ok:e.ok,status:e.status,rule:e.rule};
+  }
+  var HAZARDS=[
+    {id:'raw-above',icon:'🍗',en:'Raw chicken above salad',ar:'دجاج نيئ فوق السلطة',he:'עוף נא מעל סלט'},
+    {id:'phone-board',icon:'📱',en:'Phone on the chopping board',ar:'الهاتف على لوح التقطيع',he:'טלפון על קרש החיתוך'},
+    {id:'no-soap',icon:'🧴',en:'Empty soap dispenser',ar:'موزع صابون فارغ',he:'מתקן סבון ריק'},
+    {id:'expired',icon:'🥛',en:'Expired milk, no label',ar:'حليب منتهٍ بدون ملصق',he:'חלב פג תוקף בלי תווית'},
+    {id:'floor-food',icon:'📦',en:'Food box on the floor',ar:'صندوق طعام على الأرض',he:'קופסת מזון על הרצפה'}
+  ];
+  // Thermometer fill 0..100: safe range sits in the middle band.
+  function gaugePercent(eq,value){
+    if(!eq||!isFinite(value))return 0;
+    var lo=Number(eq.min),hi=Number(eq.max),span=(hi-lo)||1;
+    var pct=50+((Number(value)-(lo+hi)/2)/(span*2))*100;
+    return Math.max(4,Math.min(100,Math.round(pct)));
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);

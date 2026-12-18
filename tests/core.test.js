@@ -32,3 +32,16 @@ t('next due overdue',()=>{const nd=C.nextDue({date:'2026-11-18',everyDays:30},'2
 t('search dishes',()=>{assert.strictEqual(C.searchDishes([{name:'Hummus',desc:'tahini'},{name:'Salad'}],'tahini').length,1);assert.strictEqual(C.searchDishes([{name:'Hummus'}],'').length,1)});
 t('tips trilingual + rotates',()=>{C.TIPS.forEach(x=>assert.ok(x.en&&x.ar&&x.he));assert.ok(C.tipOfDay('2026-12-18').en)});
 console.log(n+' tests passed');
+// --- v7 fun layer ---
+t('badges trilingual + earned logic',()=>{C.BADGES.forEach(b=>assert.ok(b.en&&b.ar&&b.he&&b.hint.en&&b.hint.ar&&b.hint.he,b.id));
+  const st={equipment:[],temps:[{type:'fridge',value:3}],checks:{},dishes:[1,2,3,4,5].map(i=>({name:'d'+i})),game:{points:0,wins:{quiz:1}}};
+  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,10);
+  assert.ok(e.find(b=>b.id==='first-log').earned&&e.find(b=>b.id==='quiz-whiz').earned&&e.find(b=>b.id==='menu-maker').earned);
+  assert.ok(!e.find(b=>b.id==='temp-pro').earned)});
+t('daily challenge deterministic trilingual',()=>{const a=C.dailyChallenge('2026-12-18');assert.strictEqual(a.id,C.dailyChallenge('2026-12-18').id);C.CHALLENGES.forEach(c=>assert.ok(c.en&&c.ar&&c.he))});
+t('allergen round has correct in options, no dup allergens of dish',()=>{for(let s=1;s<30;s++){const r=C.allergenRound(s*13);assert.strictEqual(r.options.length,4);assert.ok(r.options.includes(r.correct));assert.strictEqual(new Set(r.options).size,4)}});
+t('temp quiz round agrees with evaluateTemp',()=>{for(let s=1;s<30;s++){const q=C.tempQuizRound(s*7);assert.strictEqual(q.ok,C.evaluateTemp(q.type,q.value).ok)}});
+t('hazards 5 trilingual',()=>{assert.strictEqual(C.HAZARDS.length,5);C.HAZARDS.forEach(h=>assert.ok(h.en&&h.ar&&h.he))});
+t('gauge percent clamped, safe band middle',()=>{assert.strictEqual(C.gaugePercent({min:0,max:5},2.5),50);assert.strictEqual(C.gaugePercent({min:0,max:5},99),100);assert.strictEqual(C.gaugePercent({min:0,max:5},-99),4);assert.strictEqual(C.gaugePercent(null,3),0)});
+t('game points feed points/level + nextLevelAt',()=>{const p=C.points({checks:{},temps:[],equipment:[],game:{points:95}});assert.strictEqual(p.points,95);assert.strictEqual(p.level,3);assert.strictEqual(p.nextLevelAt,180)});
+console.log('v7 core additions passed');

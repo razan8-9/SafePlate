@@ -76,6 +76,11 @@ en:{tip:'Food-safety tip of the day',streak:'Checklist streak',daysStreak:'full 
 ar:{tip:'نصيحة سلامة غذاء اليوم',streak:'سلسلة الفحوصات',daysStreak:'أيام كاملة متتالية',points:'نقطة',level:'المستوى',trend14:'آخر ١٤ يومًا',trendSub:'الأعمدة = امتثال الحرارة · النقطة = نسبة الفحوصات',expiry:'متتبع الانتهاء',expirySub:'مكونات مفتوحة وتحضيرات — لا تقدّم بعد تاريخ الانتهاء.',itemName:'المادة (مثل حليب مفتوح)',opened:'فُتح / حُضّر',useWithin:'يُستخدم خلال (أيام)',addItem:'إضافة مادة',expired:'منتهي',useToday:'استخدم اليوم',daysLeft:'أيام متبقية',used:'استُخدم',markUsed:'تحديد كمستخدم',noExpiry:'لا شيء بعد — أضف أول مادة مفتوحة 🥛',logbook:'سجل الأحداث',logbookSub:'توصيلات، مكافحة آفات، تنظيف عميق، تدريب موظفين، حوادث.',entryType:'النوع',delivery:'توصيلة مورد',pest:'مكافحة آفات',cleaningLog:'تنظيف عميق',training:'تدريب موظفين',incident:'حادث',title:'العنوان',everyDays:'تكرار كل (أيام، ٠ = مرة واحدة)',addEntry:'إضافة سجل',nextDue:'الموعد التالي',overdueBy:'متأخر',noLog:'لا سجلات بعد 📒',posters:'ملصقات للطباعة',posterHand:'اغسل يديك — ٢٠ ثانية بالصابون قبل لمس الطعام',posterAllergen:'عندك حساسية؟ اسألنا — سنريك بالضبط ما في كل طبق.',printPosters:'طباعة الملصقات',dark:'الوضع الليلي',tourTitle:'أهلًا بك في SafePlate 👋',tourSteps:['🌡️ الحرارة: اضغط بطاقة جهاز، استخدم أزرار − / + الكبيرة، واحفظ. خارج النطاق؟ اختر الإجراء التصحيحي.','✅ الفحوصات: علّم قوائم الافتتاح والتنظيف والإغلاق. الأيام الكاملة تبني سلسلتك 🔥','🍽️ الأطباق وQR: أضف أطباقًا مع الحساسية واطبع الملصقات وقائمة الزبائن.'],next:'التالي',skip:'تخطي',doneTour:'ابدأ',replayTour:'إعادة الجولة الترحيبية',searchDishes:'ابحث عن طبق…',noDishes:'لا أطباق مطابقة — جرّب بحثًا آخر 🔍',favorites:'المفضلة',favOnly:'★ المفضلة فقط',quickTap:'تسجيل سريع: اضغط بطاقة، عدّل بـ − / +، واحفظ',photo:'صورة مقياس الحرارة (اختياري)',photoHint:'تُحفظ صغيرة، على هذا الهاتف فقط',emptyDishes:'لا أطباق بعد — أضف أول طبق أعلاه 🍽️',celebrate:'اكتمل القسم — أحسنت! 🎉',expiringSoon:'ينتهي قريبًا',seeExpiry:'فتح متتبع الانتهاء',allLevels:['مبتدئ','حذر','محترف','جاهز للتفتيش','نجم سلامة الغذاء']},
 he:{tip:'טיפ בטיחות מזון של היום',streak:'רצף בדיקות',daysStreak:'ימים מלאים ברצף',points:'נקודות',level:'רמה',trend14:'14 הימים האחרונים',trendSub:'עמודות = עמידת טמפרטורה · נקודה = % בדיקות',expiry:'מעקב תפוגה',expirySub:'מרכיבים פתוחים והכנות — לא מגישים אחרי תפוגה.',itemName:'פריט (למשל חלב פתוח)',opened:'נפתח / הוכן',useWithin:'שימוש תוך (ימים)',addItem:'הוספת פריט',expired:'פג תוקף',useToday:'לשימוש היום',daysLeft:'ימים נותרו',used:'נגמר',markUsed:'סימון כנגמר',noExpiry:'אין מעקב עדיין — הוסיפו מרכיב פתוח ראשון 🥛',logbook:'יומן אירועים',logbookSub:'משלוחים, הדברה, ניקיון עמוק, הדרכת צוות, אירועים.',entryType:'סוג',delivery:'משלוח ספק',pest:'הדברה',cleaningLog:'ניקיון עמוק',training:'הדרכת צוות',incident:'אירוע',title:'כותרת',everyDays:'חזרה כל (ימים, 0 = פעם אחת)',addEntry:'הוספת רישום',nextDue:'מועד הבא',overdueBy:'באיחור',noLog:'אין רישומים עדיין 📒',posters:'כרזות להדפסה',posterHand:'שטפו ידיים — 20 שניות עם סבון לפני נגיעה במזון',posterAllergen:'אלרגיה? שאלו אותנו — נראה בדיוק מה יש בכל מנה.',printPosters:'הדפסת כרזות',dark:'מצב כהה',tourTitle:'ברוכים הבאים ל-SafePlate 👋',tourSteps:['🌡️ טמפרטורות: לחצו על כרטיס מכשיר, כוונו עם − / + הגדולים ושמרו. מחוץ לתחום? בחרו פעולה מתקנת.','✅ בדיקות: סמנו פתיחה, ניקיון וסגירה. ימים מלאים בונים רצף 🔥','🍽️ מנות ו-QR: הוסיפו מנות עם אלרגנים, הדפיסו תוויות ותפריט לקוחות.'],next:'הבא',skip:'דילוג',doneTour:'התחלה',replayTour:'סיור היכרות מחדש',searchDishes:'חיפוש מנות…',noDishes:'אין מנות תואמות — נסו חיפוש אחר 🔍',favorites:'מועדפים',favOnly:'★ מועדפים בלבד',quickTap:'רישום מהיר: לחצו כרטיס, כוונו עם − / +, שמרו',photo:'תמונת מדחום (רשות)',photoHint:'נשמרת קטנה, רק בטלפון זה',emptyDishes:'אין מנות עדיין — הוסיפו מנה ראשונה למעלה 🍽️',celebrate:'הסעיף הושלם — כל הכבוד! 🎉',expiringSoon:'פג בקרוב',seeExpiry:'פתיחת מעקב תפוגה',allLevels:['מתחיל','זהיר','מקצוען','מוכן לביקורת','כוכב בטיחות מזון']}};
 ['en','ar','he'].forEach(function(l){Object.keys(X[l]).forEach(function(k){I[l][k]=X[l][k];});});
+var F={
+en:{saffy:'Saffy',saffyHi:'Hi! I’m Saffy, your food-safety buddy 🍽️ Tap me for a tip!',saffyAlert:'Careful! An open alert needs action ⚠️',saffyTodo:'A few things left today — you’ve got this!',saffyDone:'Everything done today. Star work! 🎉',saffyMenu:'Check allergens before you order — ask us anything!',play:'Play & train',playSub:'60-second training games for the whole team. Earn points & badges!',gameAllergen:'Allergen Match',gameAllergenSub:'Which allergen is in this dish?',gameQuiz:'Temperature Quiz',gameQuizSub:'In range, or danger?',gameHazard:'Spot the Hazard',gameHazardSub:'Find 5 kitchen hazards',round:'Round',score:'Score',correct:'Correct! 🎉',wrong:'Not quite —',nextRound:'Next',finishGame:'See result',playAgain:'Play again',backHome:'Back home',youWon:'You won! 🏆',goodTry:'Good training! 💪',pointsEarned:'points earned',inRangeQ:'✓ In range',outQ:'⚠️ Out of range',hazardFound:'hazards found',hazardTap:'Tap every hazard you can spot in this kitchen:',safeItem:'That one is safe ✓',badges:'Badge shelf',badgesSub:'Earn them all — tap a locked badge for its mission',locked:'Locked',mission:'Mission',challenge:'Daily challenge',challengeDone:'Challenge complete! +15 ⭐',doChallenge:'Mark done +15 ⭐',levelUp:'Level up!',newBadge:'New badge!',sound:'Sound effects',shareCard:'Share my Food-Safety Star card',cardTitle:'Food-Safety Star',swipeHint:'Swipe ← → to switch tabs',showing:'Showing',dishesWord:'dishes',clearFilter:'Clear filters',toNext:'to next level',maxLevel:'Max level — legend! 🏆',tapSaffy:'Tap Saffy for a tip'},
+ar:{saffy:'صافي',saffyHi:'مرحبًا! أنا صافي، رفيقك في سلامة الغذاء 🍽️ اضغط عليّ لنصيحة!',saffyAlert:'انتبه! تنبيه مفتوح يحتاج إجراء ⚠️',saffyTodo:'بقيت أشياء قليلة اليوم — أنت قدّها!',saffyDone:'كل شيء منجز اليوم. عمل نجوم! 🎉',saffyMenu:'افحص الحساسية قبل الطلب — اسألنا أي شيء!',play:'العب وتدرّب',playSub:'ألعاب تدريب ٦٠ ثانية لكل الفريق. اجمع نقاطًا وشارات!',gameAllergen:'مطابقة الحساسية',gameAllergenSub:'أي مسبب حساسية في هذا الطبق؟',gameQuiz:'مسابقة الحرارة',gameQuizSub:'ضمن النطاق أم خطر؟',gameHazard:'اصطد الخطر',gameHazardSub:'اعثر على ٥ مخاطر في المطبخ',round:'الجولة',score:'النتيجة',correct:'صحيح! 🎉',wrong:'ليس تمامًا —',nextRound:'التالي',finishGame:'النتيجة',playAgain:'العب مجددًا',backHome:'عودة للرئيسية',youWon:'فزت! 🏆',goodTry:'تدريب جيد! 💪',pointsEarned:'نقطة مكتسبة',inRangeQ:'✓ ضمن النطاق',outQ:'⚠️ خارج النطاق',hazardFound:'مخاطر وُجدت',hazardTap:'اضغط كل خطر تراه في هذا المطبخ:',safeItem:'هذا آمن ✓',badges:'رف الشارات',badgesSub:'اجمعها كلها — اضغط شارة مقفلة لمهمتها',locked:'مقفلة',mission:'المهمة',challenge:'تحدي اليوم',challengeDone:'اكتمل التحدي! +١٥ ⭐',doChallenge:'أنجزته +١٥ ⭐',levelUp:'مستوى جديد!',newBadge:'شارة جديدة!',sound:'المؤثرات الصوتية',shareCard:'شارك بطاقة نجم سلامة الغذاء',cardTitle:'نجم سلامة الغذاء',swipeHint:'اسحب ← → لتبديل التبويبات',showing:'يُعرض',dishesWord:'أطباق',clearFilter:'مسح الفلاتر',toNext:'للمستوى التالي',maxLevel:'أعلى مستوى — أسطورة! 🏆',tapSaffy:'اضغط صافي لنصيحة'},
+he:{saffy:'סאפי',saffyHi:'שלום! אני סאפי, חבר בטיחות המזון שלכם 🍽️ לחצו עלי לטיפ!',saffyAlert:'זהירות! חריגה פתוחה דורשת פעולה ⚠️',saffyTodo:'נותרו כמה דברים היום — אתם יכולים!',saffyDone:'הכול הושלם היום. עבודת כוכבים! 🎉',saffyMenu:'בדקו אלרגנים לפני הזמנה — שאלו אותנו הכול!',play:'משחק והדרכה',playSub:'משחקי הדרכה של 60 שניות לכל הצוות. צברו נקודות ותגים!',gameAllergen:'התאמת אלרגנים',gameAllergenSub:'איזה אלרגן יש במנה הזו?',gameQuiz:'חידון טמפרטורה',gameQuizSub:'בתחום או סכנה?',gameHazard:'צייד הסכנות',gameHazardSub:'מצאו 5 סכנות במטבח',round:'סיבוב',score:'ניקוד',correct:'נכון! 🎉',wrong:'לא בדיוק —',nextRound:'הבא',finishGame:'לתוצאה',playAgain:'שחקו שוב',backHome:'חזרה לבית',youWon:'ניצחתם! 🏆',goodTry:'הדרכה טובה! 💪',pointsEarned:'נקודות נצברו',inRangeQ:'✓ בתחום',outQ:'⚠️ מחוץ לתחום',hazardFound:'סכנות נמצאו',hazardTap:'לחצו על כל סכנה במטבח הזה:',safeItem:'זה בטוח ✓',badges:'מדף התגים',badgesSub:'אספו את כולם — לחצו על תג נעול למשימה',locked:'נעול',mission:'משימה',challenge:'אתגר יומי',challengeDone:'האתגר הושלם! +15 ⭐',doChallenge:'בוצע +15 ⭐',levelUp:'עליתם רמה!',newBadge:'תג חדש!',sound:'אפקטי קול',shareCard:'שיתוף כרטיס כוכב בטיחות המזון',cardTitle:'כוכב בטיחות מזון',swipeHint:'החליקו ← → להחלפת לשוניות',showing:'מוצגות',dishesWord:'מנות',clearFilter:'ניקוי מסננים',toNext:'לרמה הבאה',maxLevel:'רמה מרבית — אגדה! 🏆',tapSaffy:'לחצו על סאפי לטיפ'}};
+['en','ar','he'].forEach(function(l){Object.keys(F[l]).forEach(function(k){I[l][k]=F[l][k];});});
 var A11Y={
 en:{title:'Accessibility',text:'Larger text',contrast:'High contrast',motion:'Reduce motion',dyslexia:'Dyslexia-friendly spacing',targets:'Bigger touch targets',focus:'Strong focus highlight',read:'Read this screen aloud',stop:'Stop reading',close:'Close',normal:'Normal',large:'Large',xlarge:'Extra large',open:'Open accessibility options'},
 ar:{title:'إمكانية الوصول',text:'نص أكبر',contrast:'تباين عالٍ',motion:'تقليل الحركة',dyslexia:'تباعد مناسب لعسر القراءة',targets:'أزرار لمس أكبر',focus:'إبراز تركيز قوي',read:'اقرأ هذه الشاشة بصوت عالٍ',stop:'إيقاف القراءة',close:'إغلاق',normal:'عادي',large:'كبير',xlarge:'كبير جدًا',open:'فتح خيارات إمكانية الوصول'},
@@ -133,7 +138,7 @@ function sample(){
     {id:uid(),type:'delivery',title:'Dairy delivery — checked temps OK',date:today,everyDays:0,note:''},
     {id:uid(),type:'pest',title:'Pest control visit',date:C.addDays(today,-20),everyDays:30,note:''},
     {id:uid(),type:'training',title:'Allergen training — all staff',date:C.addDays(today,-60),everyDays:180,note:''}],
-  settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false}};
+  game:{points:0,plays:0,wins:{},challengeDone:{}},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function blank(lang){
   return {version:2,mode:'business',lang:lang||'en',
@@ -141,7 +146,7 @@ function blank(lang){
   equipment:[
     {id:uid(),name:'Main fridge',type:'fridge',min:0,max:5,location:'',active:true},
     {id:uid(),name:'Freezer',type:'freezer',min:-30,max:-18,location:'',active:true}],
-  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false}};
+  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],game:{points:0,plays:0,wins:{},challengeDone:{}},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function migrate(old){
   if(!old||typeof old!=='object')return sample();
@@ -186,7 +191,13 @@ function normalize(s){
   if(!s.settings||typeof s.settings!=='object')s.settings={backupEveryDays:7,lastBackup:null};
   if(!isFinite(s.settings.backupEveryDays))s.settings.backupEveryDays=7;
   if(s.settings.lastBackup!==null&&typeof s.settings.lastBackup!=='string')s.settings.lastBackup=null;
-  s.settings.dark=!!s.settings.dark; s.settings.tourSeen=!!s.settings.tourSeen;
+  s.settings.dark=!!s.settings.dark; s.settings.tourSeen=!!s.settings.tourSeen; s.settings.sound=!!s.settings.sound;
+  if(!s.game||typeof s.game!=='object')s.game={points:0,plays:0,wins:{},challengeDone:{}};
+  s.game.points=isFinite(s.game.points)?Math.max(0,Number(s.game.points)):0;
+  s.game.plays=isFinite(s.game.plays)?Number(s.game.plays):0;
+  if(!s.game.wins||typeof s.game.wins!=='object')s.game.wins={};
+  ['allergen','quiz','hazard'].forEach(function(k){s.game.wins[k]=isFinite(s.game.wins[k])?Number(s.game.wins[k]):0;});
+  if(!s.game.challengeDone||typeof s.game.challengeDone!=='object')s.game.challengeDone={};
   if(!s.settings.a11y||typeof s.settings.a11y!=='object')s.settings.a11y={};
   ['contrast','motion','dyslexia','targets','focus'].forEach(function(k){s.settings.a11y[k]=!!s.settings.a11y[k];});
   s.settings.a11y.text=[0,1,2].indexOf(s.settings.a11y.text)>=0?s.settings.a11y.text:0;
@@ -197,6 +208,8 @@ function normalize(s){
   s.logbook=s.logbook.filter(function(x){return x&&typeof x==='object'&&x.date;}).map(function(x){
     return{id:x.id||uid(),type:['delivery','pest','cleaningLog','training','incident'].indexOf(x.type)>=0?x.type:'delivery',
       title:String(x.title||''),date:String(x.date),everyDays:isFinite(x.everyDays)?Number(x.everyDays):0,note:String(x.note||'')};});
+  if(!isFinite(s.settings.lastLevel))s.settings.lastLevel=C.points(s).level;
+  if(!Array.isArray(s.settings.badgesSeen))s.settings.badgesSeen=C.earnedBadges(s,todayStr()).filter(function(b){return b.earned;}).map(function(b){return b.id;});
   return s;
 }
 var state;
@@ -232,6 +245,217 @@ function renderChrome(customer){
   var tabs=document.getElementById('tabs');
   tabs.style.display=customer?'none':'';
   tabs.innerHTML=navHtml();
+}
+// ---- v7 fun layer: Saffy mascot, confetti, sound, badges, games ----
+var saffyTipIdx=-1, gameSession=null;
+function reducedMotion(){
+  if(a11y().motion)return true;
+  try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}
+}
+function beep(notes){
+  if(!state.settings.sound)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    beep._ctx=beep._ctx||new AC();var ctx=beep._ctx;
+    notes.forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.12,ctx.currentTime+i*0.11);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.11+0.22);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*0.11);o.stop(ctx.currentTime+i*0.11+0.24);
+    });
+  }catch(e){}
+}
+function confetti(big){
+  beep(big?[523,659,784,1047]:[659,784]);
+  if(reducedMotion())return;
+  try{
+    var cv=document.createElement('canvas');cv.className='confetti';cv.setAttribute('aria-hidden','true');
+    document.body.appendChild(cv);
+    var ctx=cv.getContext('2d');if(!ctx){cv.remove();return;}
+    cv.width=window.innerWidth||390;cv.height=window.innerHeight||700;
+    var colors=['#14b8a6','#f59e0b','#ec4899','#3b82f6','#22c55e','#a855f7'];
+    var parts=[],n=big?160:80;
+    for(var i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.4,
+      w:6+Math.random()*7,h:8+Math.random()*8,vy:2.2+Math.random()*3,vx:-1.6+Math.random()*3.2,
+      rot:Math.random()*Math.PI,vr:-0.15+Math.random()*0.3,c:colors[i%colors.length]});
+    var frames=0;
+    (function tick(){
+      ctx.clearRect(0,0,cv.width,cv.height);frames++;
+      parts.forEach(function(pt){
+        pt.x+=pt.vx;pt.y+=pt.vy;pt.rot+=pt.vr;
+        ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.rot);ctx.fillStyle=pt.c;
+        ctx.fillRect(-pt.w/2,-pt.h/2,pt.w,pt.h);ctx.restore();
+      });
+      if(frames<110&&typeof requestAnimationFrame==='function')requestAnimationFrame(tick);
+      else cv.remove();
+    })();
+  }catch(e){}
+}
+function mascotSvg(mood,size){
+  var eyes=mood==='celebrate'
+    ?'<path d="M38 52 q6 -8 12 0" stroke="#0b3d2e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M70 52 q6 -8 12 0" stroke="#0b3d2e" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    :mood==='worried'
+    ?'<circle cx="44" cy="52" r="5" fill="#0b3d2e"/><circle cx="76" cy="52" r="5" fill="#0b3d2e"/><path d="M36 40 l14 6 M84 40 l-14 6" stroke="#0b3d2e" stroke-width="4" stroke-linecap="round"/>'
+    :'<circle cx="44" cy="52" r="6" fill="#0b3d2e"/><circle cx="76" cy="52" r="6" fill="#0b3d2e"/><circle cx="46" cy="50" r="2" fill="#fff"/><circle cx="78" cy="50" r="2" fill="#fff"/>';
+  var mouth=mood==='worried'
+    ?'<path d="M48 78 q12 -8 24 0" stroke="#0b3d2e" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    :mood==='celebrate'
+    ?'<path d="M44 70 q16 18 32 0 q-4 14 -16 14 q-12 0 -16 -14" fill="#0b3d2e"/>'
+    :'<path d="M46 72 q14 12 28 0" stroke="#0b3d2e" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  var arms=mood==='celebrate'
+    ?'<path d="M18 74 q-14 -16 -8 -30" stroke="#0f766e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M102 74 q14 -16 8 -30" stroke="#0f766e" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    :'<path d="M18 76 q-12 6 -16 16" stroke="#0f766e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M102 76 q12 6 16 16" stroke="#0f766e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  return '<svg class="saffy saffy-'+mood+'" width="'+(size||92)+'" height="'+(size||92)+'" viewBox="0 0 120 120" role="img" aria-label="'+esc(t().saffy)+'">'+
+  arms+
+  '<circle cx="60" cy="62" r="46" fill="#ffffff" stroke="#14b8a6" stroke-width="5"/>'+
+  '<circle cx="60" cy="62" r="33" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="3"/>'+
+  '<path d="M34 26 q4 -16 18 -14 q2 -10 12 -10 q12 0 13 10 q14 -2 17 13 q-30 -8 -60 1" fill="#0f766e"/>'+
+  eyes+mouth+
+  '<circle cx="32" cy="66" r="6" fill="#fbcfe8" opacity=".85"/><circle cx="88" cy="66" r="6" fill="#fbcfe8" opacity=".85"/>'+
+  (mood==='worried'?'<text x="96" y="34" font-size="22">⚠️</text>':mood==='celebrate'?'<text x="8" y="30" font-size="20">🎉</text><text x="94" y="30" font-size="20">⭐</text>':'')+
+  '</svg>';
+}
+function saffyHtml(mood,message){
+  return '<div class="saffy-wrap"><button class="saffy-btn" id="saffy-btn" aria-label="'+esc(t().tapSaffy)+'" title="'+esc(t().tapSaffy)+'">'+mascotSvg(mood,92)+'</button>'+
+  '<div class="bubble" id="saffy-bubble"><b>'+esc(t().saffy)+':</b> '+esc(message)+'</div></div>';
+}
+function badgesHtml(){
+  var badges=C.earnedBadges(state,todayStr());
+  var earned=badges.filter(function(b){return b.earned;}).length;
+  return '<section class="card"><h2>🏅 '+t().badges+' · '+earned+'/'+badges.length+'</h2><p class="muted">'+t().badgesSub+'</p><div class="badge-grid">'+
+  badges.map(function(b){
+    return '<button class="badge-cell '+(b.earned?'earned':'locked')+'" data-badge="'+b.id+'" aria-label="'+esc(b[state.lang]||b.en)+'">'+
+    '<span class="badge-icon">'+(b.earned?b.icon:'🔒')+'</span><span>'+esc(b[state.lang]||b.en)+'</span></button>';
+  }).join('')+'</div><p class="muted" id="badge-hint"></p></section>';
+}
+function challengeHtml(){
+  var ch=C.dailyChallenge(todayStr());
+  var done=!!state.game.challengeDone[todayStr()];
+  return '<section class="card challenge"><h2>'+ch.icon+' '+t().challenge+'</h2><p style="font-size:1.05rem">'+esc(ch[state.lang]||ch.en)+'</p>'+
+  (done?'<p class="ok">✓ '+t().challengeDone+'</p>':'<p><button class="btn" id="challenge-done">⭐ '+t().doChallenge+'</button></p>')+'</section>';
+}
+function playCardHtml(){
+  return '<section class="card play-card"><h2>🎮 '+t().play+'</h2><p class="muted">'+t().playSub+'</p><div class="game-grid">'+
+  '<button class="game-btn" data-play="allergen"><span>🥜</span><b>'+t().gameAllergen+'</b><small>'+t().gameAllergenSub+'</small></button>'+
+  '<button class="game-btn" data-play="quiz"><span>🌡️</span><b>'+t().gameQuiz+'</b><small>'+t().gameQuizSub+'</small></button>'+
+  '<button class="game-btn" data-play="hazard"><span>🔎</span><b>'+t().gameHazard+'</b><small>'+t().gameHazardSub+'</small></button>'+
+  '</div></section>';
+}
+function startGame(type){
+  gameSession={type:type,round:0,score:0,answered:false,feedback:'',found:[],tried:[],seed:Date.now()%100000,finished:false,awarded:0};
+  tab='play';render();window.scrollTo(0,0);
+}
+function finishGame(){
+  var g=gameSession;if(!g||g.finished)return;
+  g.finished=true;
+  var total=g.type==='hazard'?5:5;
+  var won=g.score>=total;
+  g.awarded=g.score*5+(won?10:0);
+  state.game.points+=g.awarded;state.game.plays++;
+  if(won)state.game.wins[g.type]=(state.game.wins[g.type]||0)+1;
+  save(true);
+  if(won)confetti(true);else beep([440,554]);
+}
+function viewPlay(){
+  var g=gameSession;
+  if(!g)return playCardHtml();
+  var head='<section class="card hero"><div class="row" style="justify-content:space-between"><h1>🎮 '+t().play+'</h1><button class="btn secondary small" data-goto="home">🏠 '+t().backHome+'</button></div>'+
+  '<p>'+t().score+': <b>'+g.score+'</b> ⭐</p></section>';
+  if(g.finished){
+    var won=g.score>=5;
+    return head+'<section class="card" style="text-align:center">'+mascotSvg(won?'celebrate':'happy',120)+
+    '<h2>'+(won?t().youWon:t().goodTry)+'</h2><p style="font-size:1.3rem"><b>'+g.score+' / 5</b> · +'+g.awarded+' '+t().pointsEarned+' ⭐</p>'+
+    '<p class="row" style="justify-content:center"><button class="btn" data-play="'+g.type+'">↻ '+t().playAgain+'</button>'+
+    '<button class="btn secondary" data-goto="home">🏠 '+t().backHome+'</button></p></section>'+badgesHtml();
+  }
+  if(g.type==='hazard'){
+    var decoys=[{id:'d1',icon:'🥗'},{id:'d2',icon:'🍞'},{id:'d3',icon:'🧽'},{id:'d4',icon:'🍎'},{id:'d5',icon:'🥄'},{id:'d6',icon:'🧂'},{id:'d7',icon:'🍋'}];
+    var cells=C.shuffled(C.HAZARDS.map(function(h){return{id:h.id,icon:h.icon,hazard:true};}).concat(decoys),g.seed);
+    return head+'<section class="card"><h2>🔎 '+t().gameHazard+'</h2><p>'+t().hazardTap+'</p>'+
+    '<p><b>'+g.found.length+' / 5</b> '+t().hazardFound+'</p><div class="hazard-scene" role="group" aria-label="'+esc(t().gameHazard)+'">'+
+    cells.map(function(c){
+      var found=g.found.indexOf(c.id)>=0;
+      var tried=(g.tried||[]).indexOf(c.id)>=0;
+      return '<button class="hazard-cell '+(found?'found':tried?'tried':'')+'" data-hazard="'+c.id+'" aria-label="?" '+((found||tried)?'disabled':'')+'>'+c.icon+(found?'<span class="hazard-check">✓</span>':tried?'<span class="hazard-check">·</span>':'')+'</button>';
+    }).join('')+'</div><p id="game-feedback" aria-live="polite">'+esc(g.feedback)+'</p></section>';
+  }
+  var isAllergen=g.type==='allergen';
+  var q=isAllergen?C.allergenRound(g.seed+g.round*97,state.dishes):C.tempQuizRound(g.seed+g.round*97);
+  var options=isAllergen
+    ?q.options.map(function(id){var a=allergen(id);return{id:id,label:a.icon+' '+(a[state.lang]||a.en)};})
+    :[{id:'ok',label:t().inRangeQ},{id:'out',label:t().outQ}];
+  var correctId=isAllergen?q.correct:(q.ok?'ok':'out');
+  var question=isAllergen
+    ?'<p style="font-size:1.25rem">🍽️ <b>'+esc(q.dish)+'</b></p><p>'+t().gameAllergenSub+'</p>'
+    :'<p style="font-size:1.25rem">'+(q.type==='freezer'?'🧊':q.type==='hot'?'🔥':'❄️')+' <b>'+esc(t()[q.type])+'</b>: <b>'+q.value+'°C</b></p><p class="muted">'+t().range+': '+esc(q.rule.label)+'</p><p>'+t().gameQuizSub+'</p>';
+  return head+'<section class="card"><h2>'+(isAllergen?'🥜 '+t().gameAllergen:'🌡️ '+t().gameQuiz)+' · '+t().round+' '+(g.round+1)+' / 5</h2>'+
+  '<div class="progress"><i style="width:'+(g.round*20)+'%"></i></div>'+question+
+  '<div class="game-options">'+options.map(function(o){
+    var cls=g.answered?(o.id===correctId?'correct':(o.id===g.picked?'wrong':'')):'';
+    return '<button class="game-option '+cls+'" data-answer="'+o.id+'" '+(g.answered?'disabled':'')+'>'+esc(o.label)+'</button>';
+  }).join('')+'</div>'+
+  '<p id="game-feedback" aria-live="polite" style="font-size:1.05rem">'+esc(g.feedback)+'</p>'+
+  (g.answered?'<p><button class="btn" id="game-next">'+(g.round>=4?t().finishGame:t().nextRound)+' →</button></p>':'')+
+  '</section>';
+}
+function shareScoreCard(){
+  try{
+    var pts=C.points(state),streak=C.checkStreak(state.checks,todayStr());
+    var badges=C.earnedBadges(state,todayStr()).filter(function(b){return b.earned;});
+    var cv=document.createElement('canvas');cv.width=1080;cv.height=1080;
+    var ctx=cv.getContext('2d');if(!ctx)throw new Error('no canvas');
+    var grad=ctx.createLinearGradient(0,0,1080,1080);
+    grad.addColorStop(0,'#0b3d2e');grad.addColorStop(1,'#0f766e');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1080);
+    ctx.fillStyle='rgba(255,255,255,.12)';
+    for(var i=0;i<26;i++){ctx.beginPath();ctx.arc((i*173)%1080,(i*271)%1080,14+(i%4)*10,0,7);ctx.fill();}
+    ctx.textAlign='center';ctx.fillStyle='#ffffff';
+    ctx.font='190px sans-serif';ctx.fillText('🍽️',540,300);
+    ctx.font='bold 76px sans-serif';ctx.fillText('SafePlate',540,430);
+    ctx.font='bold 58px sans-serif';ctx.fillStyle='#fde68a';ctx.fillText('⭐ '+t().cardTitle,540,525);
+    ctx.fillStyle='#ffffff';ctx.font='bold 64px sans-serif';
+    ctx.fillText(String(state.profile.name||'SafePlate'),540,640);
+    ctx.font='52px sans-serif';
+    ctx.fillText('⭐ '+pts.points+' '+t().points+' · '+t().level+' '+pts.level,540,735);
+    ctx.fillText('🔥 '+streak+' · 🏅 '+badges.length+' '+t().badges,540,820);
+    ctx.font='90px sans-serif';
+    ctx.fillText(badges.map(function(b){return b.icon;}).join(' ')||'🍽️',540,950);
+    ctx.font='36px sans-serif';ctx.fillStyle='#bcd8cb';
+    ctx.fillText(t().credit+' · razan8-9.github.io/SafePlate',540,1030);
+    var done=function(blob){
+      if(!blob)return;
+      var file=null;
+      try{file=new File([blob],'safeplate-star.png',{type:'image/png'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'SafePlate'}).catch(function(){});
+      }else{
+        var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='safeplate-star.png';a.click();
+      }
+      confetti(false);
+    };
+    if(cv.toBlob)cv.toBlob(done,'image/png');
+    else toast('⭐ '+pts.points);
+  }catch(e){toast('⭐ '+C.points(state).points+' '+t().points);}
+}
+function celebrateProgress(){
+  try{
+    var pts=C.points(state);
+    if(pts.level>state.settings.lastLevel){
+      state.settings.lastLevel=pts.level;save(true);
+      toast('🎉 '+t().levelUp+' '+t().level+' '+pts.level+' — '+t().allLevels[pts.level-1]);
+      confetti(true);return;
+    }
+    var fresh=C.earnedBadges(state,todayStr()).filter(function(b){return b.earned&&state.settings.badgesSeen.indexOf(b.id)<0;});
+    if(fresh.length){
+      fresh.forEach(function(b){state.settings.badgesSeen.push(b.id);});
+      save(true);
+      toast('🏅 '+t().newBadge+' '+fresh[0].icon+' '+(fresh[0][state.lang]||fresh[0].en));
+      confetti(false);
+    }
+  }catch(e){}
 }
 function alertCard(l){
   var eq=eqById()[l.equipmentId];
@@ -319,8 +543,11 @@ function viewHome(){
   if(state.mode==='demo')html+='<div class="banner demo"><span class="grow">🧪 '+t().demoBanner+'</span><button class="btn small" id="start-mine">'+t().startMine+'</button></div>';
   if(C.backupDue(state.settings.lastBackup,todayStr(),state.settings.backupEveryDays)&&state.mode!=='demo')
     html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="more">'+t().backupNow+'</button></div>';
-  html+='<section class="card hero"><h1>'+t().hello+' '+esc(state.profile.name||'SafePlate')+'</h1><p class="muted">'+t().sub+'</p>'+
-    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button></p></section>';
+  var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
+  var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
+  html+='<section class="card hero"><h1>'+t().hello+' '+esc(state.profile.name||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
+    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button></p>'+
+    '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
   html+='<div class="kpis">'+
     '<div class="kpi '+(d.missingEquipment.length?'warn':'good')+'"><div class="n">'+d.equipmentLogged+'/'+d.equipmentTotal+'</div><div class="l">'+t().kpiTemps+'</div></div>'+
     '<div class="kpi '+(d.checks.overall.percent===100?'good':'warn')+'"><div class="n">'+d.checks.overall.percent+'%</div><div class="l">'+t().kpiChecks+'</div></div>'+
@@ -330,7 +557,10 @@ function viewHome(){
   if(d.openAlerts.length)html+='<section class="card"><h2>⚠️ '+t().openAlerts+'</h2>'+d.openAlerts.map(alertCard).join('')+'</section>';
   var streak=C.checkStreak(state.checks,todayStr()),pts=C.points(state),tip=C.tipOfDay(todayStr());
   html+='<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi good"><div class="n">🔥 '+streak+'</div><div class="l">'+t().streak+' · '+t().daysStreak+'</div></div>'+
-  '<div class="kpi"><div class="n">⭐ '+pts.points+'</div><div class="l">'+t().points+' · '+t().level+' '+pts.level+' — '+esc(t().allLevels[pts.level-1])+'</div></div></div>';
+  '<div class="kpi"><div class="n">⭐ '+pts.points+'</div><div class="l">'+t().points+' · '+t().level+' '+pts.level+' — '+esc(t().allLevels[pts.level-1])+'</div>'+
+  (pts.nextLevelAt?'<div class="progress level-bar"><i style="width:'+Math.min(100,Math.round(pts.points/pts.nextLevelAt*100))+'%"></i></div><div class="muted">'+(pts.nextLevelAt-pts.points)+' ⭐ '+t().toNext+'</div>':'<div class="muted">'+t().maxLevel+'</div>')+'</div></div>';
+  html+=challengeHtml()+playCardHtml()+badgesHtml()+
+  '<p style="text-align:center"><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>';
   var exp=C.expiryAlerts(state.expiry,todayStr());
   if(exp.length)html+='<section class="card"><h2>⏰ '+t().expiringSoon+'</h2>'+exp.map(function(e){return '<p><b>'+esc(e.item.name)+'</b> '+expiryBadge(e)+'</p>';}).join('')+
   '<p><button class="btn secondary small" data-goto="more">🥛 '+t().seeExpiry+'</button></p></section>';
@@ -348,11 +578,13 @@ function viewTemps(){
   var eqCards=state.equipment.filter(function(e){return e.active!==false;}).map(function(e){
     var last=lastLogFor(e.id);
     var ok=last?C.evaluateTemp(e.type,last.value,e).ok:null;
-    return '<div class="eq"><div class="row" style="justify-content:space-between"><b>'+esc(e.name)+'</b><span class="badge grey">'+t()[e.type]+'</span></div>'+
+    var gauge=last?C.gaugePercent(e,last.value):0;
+    var gaugeHtml='<div class="gauge-wrap" aria-hidden="true"><div class="gauge '+(last?(ok?'glow-ok':'glow-bad'):'')+'"><i style="height:'+gauge+'%"></i><span class="gauge-band"></span></div><div class="gauge-bulb '+(last?(ok?'ok':'bad'):'')+'">'+(e.type==='hot'?'🔥':e.type==='freezer'?'🧊':'❄️')+'</div></div>';
+    return '<div class="eq"><div class="eq-flex"><div class="grow"><div class="row" style="justify-content:space-between"><b>'+esc(e.name)+'</b><span class="badge grey">'+t()[e.type]+'</span></div>'+
     '<div class="muted">'+t().range+': '+e.min+'–'+e.max+'°C'+(e.location?' · '+esc(e.location):'')+'</div>'+
     (last?'<div class="last '+(ok?'ok':'bad')+'">'+esc(last.value)+'°C</div><div class="muted">'+t().lastReading+': '+esc(last.date)+' '+esc(last.time||'')+(last.staff?' · '+esc(last.staff):'')+'</div>'
          :'<div class="last muted">—</div><div class="muted">'+t().noReading+'</div>')+
-    sparkSvg(e)+'<p><button class="btn secondary small" data-log-eq="'+e.id+'">🌡️ '+t().quickLog+'</button></p></div>';
+    sparkSvg(e)+'<p><button class="btn secondary small" data-log-eq="'+e.id+'">🌡️ '+t().quickLog+'</button></p></div>'+gaugeHtml+'</div></div>';
   }).join('');
   var rows=state.temps.slice().reverse().slice(0,60).map(function(l){
     var ok=C.logOk(l,eqById());
@@ -429,9 +661,9 @@ function menuLink(){
   return location.origin+location.pathname+'#menu='+C.encodeMenu(menu);
 }
 function dishListHtml(dishes){
-  return dishes.map(function(d){
+  return dishes.map(function(d,idx){
     var fav=favs.indexOf(d.name)>=0;
-    return '<div class="menu-dish"><div><b>'+esc(d.name)+'</b> <button class="fav" data-fav="'+esc(d.name)+'" aria-label="'+t().favorites+'" aria-pressed="'+fav+'">'+(fav?'★':'☆')+'</button>'+(d.desc?'<div class="muted">'+esc(d.desc)+'</div>':'')+'<div>'+pills(d.allergens)+'</div></div><div class="price">'+esc(d.price)+'</div></div>';
+    return '<div class="menu-dish dish-in" style="animation-delay:'+(Math.min(idx,10)*60)+'ms"><div><b>'+esc(d.name)+'</b> <button class="fav" data-fav="'+esc(d.name)+'" aria-label="'+t().favorites+'" aria-pressed="'+fav+'">'+(fav?'★':'☆')+'</button>'+(d.desc?'<div class="muted">'+esc(d.desc)+'</div>':'')+'<div>'+pills(d.allergens)+'</div></div><div class="price">'+esc(d.price)+'</div></div>';
   }).join('');
 }
 function viewMenu(){
@@ -444,14 +676,15 @@ function viewMenu(){
   '<button class="btn secondary" onclick="window.print()">🖨️ '+t().print+'</button></p></div></section>'+
   '<section class="card"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
-  '</div><p><button class="pill '+(favOnly?'on':'')+'" data-favonly="1" aria-pressed="'+favOnly+'">'+t().favOnly+'</button></p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
+  '</div><p><button class="pill '+(favOnly?'on':'')+'" data-favonly="1" aria-pressed="'+favOnly+'">'+t().favOnly+'</button></p>'+
+  '<p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
 }
 function viewCustomer(menu){
   var shown=C.filterDishes(menu.dishes,avoid); if(favOnly)shown=shown.filter(function(d){return favs.indexOf(d.name)>=0;});
-  return '<section class="card hero"><h1>🍽️ '+esc(menu.business||t().customerMenu)+'</h1>'+(menu.address?'<p class="muted">'+esc(menu.address)+'</p>':'')+'<h2>'+t().customerMenu+'</h2></section>'+
+  return '<section class="card hero"><h1>🍽️ '+esc(menu.business||t().customerMenu)+'</h1>'+(menu.address?'<p class="muted">'+esc(menu.address)+'</p>':'')+saffyHtml('happy',t().saffyMenu)+'<h2>'+t().customerMenu+'</h2></section>'+
   '<section class="card"><p><b>'+t().avoid+'</b></p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
-  '</div>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p><p><a href="'+location.pathname+'">'+t().back+'</a></p></section>';
+  '</div><p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p><p><a href="'+location.pathname+'">'+t().back+'</a></p></section>';
 }
 function profileForm(prefix){
   var p=state.profile;
@@ -506,9 +739,11 @@ function viewMore(){
   '<h3>🧊 '+t().equipment+'</h3>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p>'+
   '<h3>'+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h3>'+
   '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
-  expirySection()+logbookSection()+postersSection()+
+  playCardHtml()+badgesHtml()+expirySection()+logbookSection()+postersSection()+
   '<section class="card no-print"><h2>🍽️ '+t().about+'</h2><p class="row"><button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
-  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button></p><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
+  '<button class="btn secondary" id="sound-toggle" aria-pressed="'+!!state.settings.sound+'">🔊 '+t().sound+': '+(state.settings.sound?'✓ ON':'○ OFF')+'</button>'+
+  '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button>'+
+  '<button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p><p>'+esc(t().tag)+'</p>'+creditHtml()+'</section>';
 }
 function viewSetup(){
   return '<section class="card hero"><h1>🍽️ '+t().setupTitle+'</h1><p class="muted">'+t().setupSub+'</p></section>'+
@@ -533,7 +768,7 @@ function bind(){
   var sm=document.getElementById('start-mine');
   if(sm)sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};
   document.querySelectorAll('[data-resolve]').forEach(function(b){b.onclick=function(){
-    state.temps.forEach(function(l){if(l.id===b.dataset.resolve)l.status='resolved';});save();render();};});
+    state.temps.forEach(function(l){if(l.id===b.dataset.resolve)l.status='resolved';});save();render();confetti(false);};});
   document.querySelectorAll('[data-log-eq]').forEach(function(b){b.onclick=function(){
     var sel=document.getElementById('t-eq');if(sel)sel.value=b.dataset.logEq;
     var f=document.getElementById('log-form');if(f)f.scrollIntoView({behavior:'smooth'});
@@ -557,7 +792,7 @@ function bind(){
       action:e.ok?'':(actionEl?actionEl.value:''),status:e.ok?'ok':'open',photo:pendingPhoto||''});
     pendingPhoto='';try{if(navigator.vibrate)navigator.vibrate(e.ok?30:[60,40,60]);}catch(err){}
     currentStaff=document.getElementById('t-staff').value;
-    save();render();
+    save();render();if(e.ok)confetti(false);else beep([220,196]);
     setTimeout(function(){var f=document.getElementById('temp-feedback');if(f)f.innerHTML='<p class="'+(e.ok?'ok':'bad')+'">'+(e.ok?'✓ '+t().inRange:'⚠️ '+t().out)+'</p>';},30);
   };
   document.querySelectorAll('[data-del-temp]').forEach(function(b){b.onclick=function(){state.temps=state.temps.filter(function(l){return l.id!==b.dataset.delTemp;});save();render();};});
@@ -567,7 +802,10 @@ function bind(){
     var p=cb.dataset.check.split(':');var day=todayStr();
     state.checks[day]=state.checks[day]||{};state.checks[day][p[0]]=state.checks[day][p[0]]||{};
     state.checks[day][p[0]][p[1]]=cb.checked?{done:true,staff:currentStaff,time:nowTime()}:{done:false};
-    save();render();};});
+    var sectionDone=C.checklistProgress(C.CHECKS[p[0]],state.checks[day][p[0]]).complete;
+    var allDone=C.dayChecks(state.checks,day).overall.percent===100;
+    save();render();
+    if(cb.checked&&allDone)confetti(true);else if(cb.checked&&sectionDone)confetti(false);else if(cb.checked)beep([784]);};});
   var dn=document.getElementById('d-name'),dp=document.getElementById('d-price'),dd=document.getElementById('d-desc');
   if(dn)dn.oninput=function(){draftDish.name=dn.value;};
   if(dp)dp.oninput=function(){draftDish.price=dp.value;};
@@ -714,6 +952,73 @@ function bind(){
   };
   var st2=document.getElementById('a11y-stop');
   if(st2)st2.onclick=function(){try{if('speechSynthesis' in window)window.speechSynthesis.cancel();}catch(e){}};
+
+  // --- v7 fun interactions ---
+  var saffyBtn=document.getElementById('saffy-btn');
+  if(saffyBtn)saffyBtn.onclick=function(){
+    saffyTipIdx=(saffyTipIdx+1)%C.TIPS.length;
+    var bubble=document.getElementById('saffy-bubble');
+    var tip=C.TIPS[saffyTipIdx];
+    if(bubble)bubble.innerHTML='<b>'+esc(t().saffy)+':</b> 💡 '+esc(tip[state.lang]||tip.en);
+    beep([880,1175]);
+    try{if(navigator.vibrate)navigator.vibrate(20);}catch(e){}
+    saffyBtn.classList.remove('saffy-wiggle');void saffyBtn.offsetWidth;saffyBtn.classList.add('saffy-wiggle');
+  };
+  var chBtn=document.getElementById('challenge-done');
+  if(chBtn)chBtn.onclick=function(){
+    if(state.game.challengeDone[todayStr()])return;
+    state.game.challengeDone[todayStr()]=true;state.game.points+=15;
+    save();render();confetti(true);toast('⭐ '+t().challengeDone);
+  };
+  document.querySelectorAll('[data-play]').forEach(function(b){b.onclick=function(){startGame(b.dataset.play);};});
+  document.querySelectorAll('[data-answer]').forEach(function(b){b.onclick=function(){
+    var g=gameSession;if(!g||g.answered)return;
+    var correctId;
+    if(g.type==='allergen'){var q=C.allergenRound(g.seed+g.round*97,state.dishes);correctId=q.correct;}
+    else{var qq=C.tempQuizRound(g.seed+g.round*97);correctId=qq.ok?'ok':'out';}
+    g.picked=b.dataset.answer;g.answered=true;
+    if(g.picked===correctId){g.score++;g.feedback=t().correct;confetti(false);}
+    else{
+      var label=correctId;
+      if(g.type==='allergen'){var a=allergen(correctId);label=a.icon+' '+(a[state.lang]||a.en);}
+      else label=correctId==='ok'?t().inRangeQ:t().outQ;
+      g.feedback=t().wrong+' '+label;beep([220,196]);
+    }
+    render();
+  };});
+  var gNext=document.getElementById('game-next');
+  if(gNext)gNext.onclick=function(){
+    var g=gameSession;if(!g)return;
+    if(g.round>=4){finishGame();render();}
+    else{g.round++;g.answered=false;g.feedback='';g.picked=null;render();}
+  };
+  document.querySelectorAll('[data-hazard]').forEach(function(b){b.onclick=function(){
+    var g=gameSession;if(!g||g.finished)return;
+    var id=b.dataset.hazard;
+    var hz=C.HAZARDS.filter(function(h){return h.id===id;})[0];
+    if(hz){
+      if(g.found.indexOf(id)<0){g.found.push(id);g.score=g.found.length;}
+      g.feedback='✓ '+(hz[state.lang]||hz.en);beep([784,988]);
+      if(g.found.length>=5){finishGame();}
+      render();if(g.finished&&g.score>=5)confetti(true);
+    }else{
+      g.tried=g.tried||[];if(g.tried.indexOf(id)<0)g.tried.push(id);
+      g.feedback=t().safeItem;beep([440]);render();
+    }
+  };});
+  document.querySelectorAll('[data-badge]').forEach(function(b){b.onclick=function(){
+    var badge=C.earnedBadges(state,todayStr()).filter(function(x){return x.id===b.dataset.badge;})[0];
+    var hint=document.getElementById('badge-hint');
+    if(badge&&hint)hint.textContent=(badge.earned?badge.icon+' ':'🔒 '+t().locked+' · '+t().mission+': ')+
+      (badge.earned?(badge[state.lang]||badge.en):(badge.hint[state.lang]||badge.hint.en));
+    beep([660]);
+  };});
+  var shareCard=document.getElementById('share-card');
+  if(shareCard)shareCard.onclick=shareScoreCard;
+  var soundT=document.getElementById('sound-toggle');
+  if(soundT)soundT.onclick=function(){state.settings.sound=!state.settings.sound;save(true);render();if(state.settings.sound)beep([523,659,784]);};
+  var clearAvoid=document.getElementById('clear-avoid');
+  if(clearAvoid)clearAvoid.onclick=function(){avoid=[];favOnly=false;render();};
   var fin=document.getElementById('finish-setup');
   if(fin)fin.onclick=function(){readProfile('s');readEquipment();state.mode='business';setupMode=false;save();tab='home';render();window.scrollTo(0,0);};
   var can=document.getElementById('cancel-setup');
@@ -737,10 +1042,35 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():viewMore())+tourHtml()+a11yHtml();
-  bind();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():viewMore())+tourHtml()+a11yHtml();
+  if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
+  bind();celebrateProgress();
 }
 window.addEventListener('hashchange',render);
+(function(){
+  var appEl=document.getElementById('app');
+  if(!appEl||!appEl.addEventListener)return;
+  var sx=0,sy=0;
+  appEl.addEventListener('touchstart',function(e){
+    if(e.touches&&e.touches[0]){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}
+  },{passive:true});
+  appEl.addEventListener('touchend',function(e){
+    try{
+      if(location.hash.indexOf('menu=')>=0||setupMode||tab==='play')return;
+      var tg=e.target&&e.target.tagName;
+      if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+      var t0=e.changedTouches&&e.changedTouches[0];if(!t0)return;
+      var dx=t0.clientX-sx,dy=t0.clientY-sy;
+      if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+      var order=TABS.map(function(x){return x[0];});
+      var i=order.indexOf(tab);if(i<0)return;
+      var rtl=document.documentElement.dir==='rtl';
+      var next=(dx<0)!==rtl?i+1:i-1;
+      if(next<0||next>=order.length)return;
+      tab=order[next];render();window.scrollTo(0,0);
+    }catch(err){}
+  },{passive:true});
+})();
 window.addEventListener('keydown',function(e){if(e.key==='Escape'&&a11yOpen){a11yOpen=false;render();}});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   var hadController=!!navigator.serviceWorker.controller;
@@ -749,7 +1079,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=6').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=7').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 render();
 })();

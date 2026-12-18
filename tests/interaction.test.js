@@ -52,5 +52,48 @@ d.getElementById('dark-toggle').click(); check('dark mode class', d.body.classLi
 d.querySelector('#topbar [data-lang="ar"]').click();
 check('arabic RTL + credit + a11y arabic', d.documentElement.dir==='rtl' && app().includes('رزان جبر'));
 d.getElementById('a11y-fab').click(); check('a11y panel arabic', d.querySelector('.a11y-panel').innerHTML.includes('إمكانية الوصول'));
+
+// --- v7 fun layer (language is Arabic here; use ids/classes) ---
+clickTab('home');
+check('v7 home: saffy mascot + bubble', !!d.getElementById('saffy-btn') && !!d.getElementById('saffy-bubble') && app().includes('صافي'));
+const bubbleBefore=d.getElementById('saffy-bubble').innerHTML;
+d.getElementById('saffy-btn').click();
+check('saffy tap gives tip', d.getElementById('saffy-bubble').innerHTML!==bubbleBefore);
+check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===10);
+const ptsBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points;
+d.getElementById('challenge-done').click();
+check('daily challenge +15 persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points===ptsBefore+15 && !d.getElementById('challenge-done'));
+d.querySelector('[data-badge="temp-pro"]').click();
+check('locked badge shows mission', (d.getElementById('badge-hint').textContent||'').length>3);
+check('share score card button + click safe', !!d.getElementById('share-card'));
+d.getElementById('share-card').click();
+// Allergen game full run
+d.querySelector('[data-play="allergen"]').click();
+check('allergen game round 1 options', d.querySelectorAll('[data-answer]').length===4);
+for(let r=0;r<5;r++){ d.querySelector('[data-answer]').click(); check('allergen answered round '+(r+1), !!d.getElementById('game-next')); d.getElementById('game-next').click(); }
+check('allergen game finished + awarded persisted', app().includes('/ 5') && JSON.parse(w.localStorage.getItem('safeplate-v2')).game.plays>=1);
+// Hazard game: tap every cell until all 5 found
+d.querySelector('[data-goto="home"]').click();
+d.querySelector('[data-play="hazard"]').click();
+check('hazard scene cells', d.querySelectorAll('[data-hazard]').length===12);
+for(let i=0;i<14 && d.querySelectorAll('[data-hazard]:not([disabled])').length;i++){
+  const cell=d.querySelector('[data-hazard]:not([disabled])'); if(!cell)break; cell.click();
+  if(app().includes('🏆')||!d.querySelector('[data-hazard]'))break;
+}
+check('hazard game won 5/5', app().includes('5 / 5') && JSON.parse(w.localStorage.getItem('safeplate-v2')).game.wins.hazard>=1);
+// Quiz game starts
+d.querySelector('[data-goto="home"]').click();
+d.querySelector('[data-play="quiz"]').click();
+check('quiz game 2 options', d.querySelectorAll('[data-answer]').length===2);
+d.querySelector('[data-answer]').click(); check('quiz feedback + next', !!d.getElementById('game-next'));
+// Gauge on temps
+clickTab('temps');
+check('thermometer gauge rendered', app().includes('gauge') && app().includes('gauge-band'));
+// Sound toggle on More
+clickTab('more');
+check('sound toggle present (off default)', !!d.getElementById('sound-toggle'));
+d.getElementById('sound-toggle').click();
+check('sound on persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.sound===true);
+check('credit still present', app().includes('رزان جبر'));
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
