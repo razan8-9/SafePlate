@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafePlate — HACCP + Allergen Kit for Small Food Sellers</title>
+<meta name="description" content="Temperature logs, HACCP checklists, allergen matrix and QR allergen menu for small cafés and food sellers. Arabic, Hebrew, English. Works offline on your phone.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">🍽️</span><div><strong>SafePlate</strong><small id="tagline">HACCP + allergen kit</small></div></div>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="ar">عربي</button><button data-lang="he">עברית</button>
+  </div>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="core.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
