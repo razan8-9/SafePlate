@@ -169,6 +169,10 @@
       openAlerts: openAlerts,
       checks: checks,
       weekCompliance: week.compliance,
+      cookingToday: (state.cooking||[]).filter(function(l){ return l.date === today; }).length,
+      cookingOpen: (state.cooking||[]).filter(function(l){ return !evaluateCooking(l.value).ok && l.status !== 'resolved'; }),
+      fitnessToday: fitnessSummary(state.fitness, today).checkedToday,
+      unfitActive: fitnessSummary(state.fitness, today).activeUnfit,
       overdue: missing.length + (checks.overall.percent < 100 ? 1 : 0)
     };
   }
@@ -230,9 +234,10 @@
     var byId=equipmentById(state.equipment);
     var okLogs=(state.temps||[]).filter(function(l){return logOk(l,byId);}).length;
     var gamePoints=(state.game&&isFinite(state.game.points))?Number(state.game.points):0;
-    var total=checkPoints*2+okLogs*3+gamePoints;
+    var cookingOk=(state.cooking||[]).filter(function(l){return evaluateCooking(l.value).ok;}).length;
+    var total=checkPoints*2+okLogs*3+gamePoints+cookingOk*3;
     var level=total>=300?5:total>=180?4:total>=90?3:total>=35?2:1;
-    return {points:total,level:level,checkPoints:checkPoints,okLogs:okLogs,gamePoints:gamePoints,nextLevelAt:level>=5?null:[35,90,180,300][level-1]};
+    return {points:total,level:level,checkPoints:checkPoints,okLogs:okLogs,gamePoints:gamePoints,cookingOk:cookingOk,nextLevelAt:level>=5?null:[35,90,180,300][level-1]};
   }
   function expiryStatus(item,today){
     var useBy=addDays(item.opened,Number(item.days)||0);
@@ -286,6 +291,9 @@
     {id:'menu-maker',icon:'📱',en:'Menu Maker',ar:'صانع القوائم',he:'יוצר תפריט',hint:{en:'Add 5 dishes',ar:'أضف ٥ أطباق',he:'הוסיפו 5 מנות'}},
     {id:'inspector-pro',icon:'🕵️',en:'Inspector-Ready',ar:'جاهز للمفتش',he:'מוכן למבקר',hint:{en:'Win Mock Inspector',ar:'افُز ببروفة المفتش',he:'נצחו בביקורת המדומה'}},
     {id:'bacteria-buster',icon:'🦠',en:'Bacteria Buster',ar:'قاهر البكتيريا',he:'צייד חיידקים',hint:{en:'Finish a danger-zone clock session',ar:'أنهِ جلسة ساعة منطقة الخطر',he:'סיימו שעון אזור סכנה'}},
+    {id:'guest-guardian',icon:'🚨',en:'Guest Guardian',ar:'حارس الزبائن',he:'שומר האורחים',hint:{en:'Check a guest allergy against a dish',ar:'افحص حساسية زبون مقابل طبق',he:'בדקו אלרגיית אורח מול מנה'}},
+    {id:'fit-team',icon:'🤒',en:'Fit Team',ar:'فريق سليم',he:'צוות כשיר',hint:{en:'Log a staff fitness-to-work check',ar:'سجّل فحص لياقة طاقم للعمل',he:'רשמו בדיקת כשירות צוות'}},
+    {id:'cooking-pro',icon:'🍳',en:'Cooking Pro',ar:'محترف الطبخ',he:'מקצוען בישול',hint:{en:'3 cooking logs at 75°C+',ar:'٣ سجلات طبخ عند ٧٥°C+',he:'3 רישומי בישול ב-75°C+'}},
     {id:'safety-star',icon:'🏆',en:'Food-Safety Star',ar:'نجم سلامة الغذاء',he:'כוכב בטיחות מזון',hint:{en:'Reach level 5',ar:'اصل للمستوى ٥',he:'הגיעו לרמה 5'}}
   ];
   function earnedBadges(state,today){
@@ -298,7 +306,7 @@
     var streak=today?checkStreak(state.checks||{},today):0;
     var has={'first-log':logs>=1,'temp-pro':okLogs>=10,'checklist-hero':fullDay,'streak-3':streak>=3,
       'allergen-ace':(wins.allergen||0)>=1,'hazard-hunter':(wins.hazard||0)>=1,'quiz-whiz':(wins.quiz||0)>=1,
-      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'inspector-pro':(wins.inspector||0)>=1,'bacteria-buster':(g.dangerSessions||0)>=1,'safety-star':pts.level>=5};
+      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'inspector-pro':(wins.inspector||0)>=1,'bacteria-buster':(g.dangerSessions||0)>=1,'guest-guardian':(g.guestChecks||0)>=1,'fit-team':(state.fitness||[]).length>=1,'cooking-pro':pts.cookingOk>=3,'safety-star':pts.level>=5};
     return BADGES.map(function(b){var c={};Object.keys(b).forEach(function(k){c[k]=b[k];});c.earned=!!has[b.id];return c;});
   }
   var CHALLENGES=[
@@ -407,6 +415,9 @@
       var exp = expiryAlerts(state.expiry, today);
       if (exp.length) lines.push('🥛 ' + (L.expiringSoon || 'Expiring') + ': ' + exp.map(function(e){return e.item.name;}).join(', '));
     }
+    if (!alertOnly && L.cookingToday) lines.push('🍳 ' + L.cookingToday + ': ' + d.cookingToday);
+    if (d.unfitActive && d.unfitActive.length && L.unfitStaff)
+      lines.push('🤒 ' + L.unfitStaff + ': ' + d.unfitActive.map(function(e){return e.staff || '—';}).join(', '));
     if (d.openAlerts.length) {
       lines.push('⚠️ ' + (L.openAlerts || 'Open alerts') + ': ' + d.openAlerts.length);
       d.openAlerts.slice(0, 5).forEach(function(l) {
@@ -527,7 +538,73 @@
     while (out.length < 5 && ki < knowledge.length) out.push(knowledge[ki++]);
     return out.slice(0, 5);
   }
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions};
+
+  // ---- v13: guest allergen checker, staff fitness, cooking CCP ----
+  function guestAllergenCheck(dish, guestAllergens) {
+    var guest = validAllergens(guestAllergens);
+    if (!dish || !guest.length) return {status:'unknown', conflicts:[], guest:guest,
+      dishAllergens: dish ? validAllergens(dish.allergens) : []};
+    var dishAllergens = validAllergens(dish.allergens);
+    var conflicts = dishAllergens.filter(function(a){ return guest.indexOf(a) >= 0; });
+    return {status: conflicts.length ? 'conflict' : 'clear', conflicts:conflicts,
+      guest:guest, dishAllergens:dishAllergens};
+  }
+  function safeDishesForGuest(dishes, guestAllergens) {
+    var guest = validAllergens(guestAllergens);
+    var safe = [], conflict = [];
+    (dishes||[]).forEach(function(d){
+      var r = guestAllergenCheck(d, guest);
+      (r.status === 'conflict' ? conflict : safe).push(d);
+    });
+    return {safe:safe, conflict:conflict};
+  }
+  var SYMPTOMS = [
+    {id:'vomiting', icon:'🤮', en:'Vomiting', ar:'قيء', he:'הקאות'},
+    {id:'diarrhea', icon:'🚽', en:'Diarrhea', ar:'إسهال', he:'שלשול'},
+    {id:'fever', icon:'🤒', en:'Fever', ar:'حمى', he:'חום'},
+    {id:'sore-throat', icon:'😷', en:'Sore throat / cough', ar:'التهاب حلق / سعال', he:'כאב גרון / שיעול'},
+    {id:'wound', icon:'🩹', en:'Infected cut / wound', ar:'جرح ملتهب', he:'חתך / פצע מזוהם'},
+    {id:'jaundice', icon:'🟡', en:'Jaundice (yellow skin/eyes)', ar:'يرقان (اصفرار الجلد/العينين)', he:'צהבת (עור/עיניים צהובים)'},
+    {id:'stomach', icon:'🤢', en:'Stomach pain / nausea', ar:'ألم معدة / غثيان', he:'כאב בטן / בחילה'},
+    {id:'other', icon:'❓', en:'Other illness', ar:'مرض آخر', he:'מחלה אחרת'}
+  ];
+  function validSymptoms(list) {
+    var ids = {}; SYMPTOMS.forEach(function(x){ ids[x.id] = 1; });
+    return (list||[]).filter(function(x){ return ids[x]; });
+  }
+  // fit = no symptoms declared. unfit = symptoms and return date still ahead
+  // (or none set). returned = return date reached; manager confirms.
+  function fitnessStatus(entry, today) {
+    var symptoms = validSymptoms(entry && entry.symptoms);
+    if (!symptoms.length) return {status:'fit', fit:true, symptoms:symptoms};
+    if (entry.returnDate && today && entry.returnDate <= today)
+      return {status:'returned', fit:false, symptoms:symptoms};
+    return {status:'unfit', fit:false, symptoms:symptoms};
+  }
+  function fitnessSummary(entries, today) {
+    var list = entries || [];
+    var todays = list.filter(function(e){ return e.date === today; });
+    var activeUnfit = list.filter(function(e){ return fitnessStatus(e, today).status === 'unfit'; });
+    return {checkedToday: todays.length, fitToday: todays.filter(function(e){ return fitnessStatus(e, today).fit; }).length,
+      unfitToday: todays.filter(function(e){ return fitnessStatus(e, today).status === 'unfit'; }),
+      activeUnfit: activeUnfit};
+  }
+  var COOK_TARGET = 75;
+  function evaluateCooking(value, target) {
+    var t = isFinite(target) ? Number(target) : COOK_TARGET;
+    var v = Number(value);
+    if (!isFinite(v)) return {ok:false, status:'invalid', target:t};
+    return {ok: v >= t, status: v >= t ? 'safe' : 'below', target:t,
+      diff: Math.round((v - t) * 10) / 10};
+  }
+  function cookingStats(logs) {
+    var list = logs || [];
+    var ok = list.filter(function(l){ return evaluateCooking(l.value).ok; }).length;
+    return {total:list.length, ok:ok, below:list.length - ok,
+      compliance: list.length ? Math.round(ok / list.length * 100) : 100,
+      open: list.filter(function(l){ return !evaluateCooking(l.value).ok && l.status !== 'resolved'; }).length};
+  }
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions,guestAllergenCheck:guestAllergenCheck,safeDishesForGuest:safeDishesForGuest,SYMPTOMS:SYMPTOMS,validSymptoms:validSymptoms,fitnessStatus:fitnessStatus,fitnessSummary:fitnessSummary,COOK_TARGET:COOK_TARGET,evaluateCooking:evaluateCooking,cookingStats:cookingStats};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);

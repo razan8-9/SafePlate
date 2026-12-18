@@ -285,3 +285,15 @@ body.dark .guide-tab{background:#122019}
 .guide-faq summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .topbar .icon-btn{width:40px;height:40px}
 @media(max-width:420px){.topbar{gap:6px}.topbar .langs button{padding:6px 8px}}
+
+/* v13 guest checker / fitness / cooking */
+.guest-card{border:2px solid #f59e0b}
+.guest-result{border-radius:16px;padding:18px;margin:14px 0;border:2px solid var(--line)}
+.guest-result.conflict{background:var(--red-bg);border-color:var(--red);color:var(--ink);animation:shake 1.2s ease-in-out 2}
+.guest-result.clear{background:var(--green-bg);border-color:var(--green);color:var(--ink)}
+.guest-result.unknown{background:#f7faf8;color:var(--ink)}
+body.dark .guest-result.unknown{background:#122019}
+.guest-big{font-size:1.35rem;font-weight:900;line-height:1.25;margin-bottom:8px}
+.guest-result.conflict .guest-big{color:var(--red)}
+.guest-result.clear .guest-big{color:var(--green)}
+@media print{#sec-guest-checker,#sec-fitness .no-print{display:none!important}}

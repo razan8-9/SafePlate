@@ -62,7 +62,7 @@ check('v7 home: saffy mascot + bubble', !!d.getElementById('saffy-btn') && !!d.g
 const bubbleBefore=d.getElementById('saffy-bubble').innerHTML;
 d.getElementById('saffy-btn').click();
 check('saffy tap gives tip', d.getElementById('saffy-bubble').innerHTML!==bubbleBefore);
-check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===12);
+check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===15);
 const ptsBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points;
 d.getElementById('challenge-done').click();
 check('daily challenge +15 persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points===ptsBefore+15 && !d.getElementById('challenge-done'));
@@ -148,7 +148,7 @@ check('v11 finder finds mock inspector', d.querySelectorAll('[data-find]').lengt
 // --- v12 help/guide (Arabic UI here) ---
 check('v12 topbar help button present', !!d.querySelector('#topbar [data-goto="guide"]'));
 d.querySelector('#topbar [data-goto="guide"]').click();
-check('v12 guide arabic: title+routine+faq+credit', app().includes('كيف يعمل SafePlate') && app().includes('روتينك اليومي') && d.querySelectorAll('[data-guide-step]').length===6 && d.querySelectorAll('.guide-faq').length===6 && app().includes('رزان جبر'));
+check('v12 guide arabic: title+routine+faq+credit', app().includes('كيف يعمل SafePlate') && app().includes('روتينك اليومي') && d.querySelectorAll('[data-guide-step]').length===6 && d.querySelectorAll('.guide-faq').length===8 && app().includes('رزان جبر'));
 const gs=d.querySelector('[data-guide-step="0"]'); gs.checked=true; gs.dispatchEvent(new w.Event('change'));
 check('v12 guide routine tick updates progress', app().includes('1/6'));
 d.querySelector('[data-guide-go="temps:log-form"]').click();
@@ -162,6 +162,52 @@ d.querySelector('#topbar [data-goto="guide"]').click();
 check('v12 guide hebrew + credit', app().includes('איך SafePlate עובד') && app().includes('רזאן ג׳בר'));
 d.querySelector('#topbar [data-lang="en"]').click();
 check('v12 guide english', app().includes('How SafePlate works') && app().includes('Developed by Razan Jaber'));
+
+
+// --- v13 guest checker / fitness / cooking (English UI here) ---
+clickTab('dishes');
+check('v13 guest checker present + unknown first', !!d.getElementById('sec-guest-checker') && app().includes('Guest allergen checker'));
+d.querySelector('[data-guest-allergen="sesame"]').click();
+check('v13 guest conflict red for hummus+sesame', app().includes('guest-result conflict') && app().includes('STOP'));
+check('v13 guest check counted for badge', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.guestChecks>=1);
+check('v13 safe alternatives listed', app().includes('Safe alternatives') && d.querySelectorAll('[data-guest-dish-pick]').length>=1);
+[...d.querySelectorAll('[data-guest-dish-pick]')].find(b=>b.textContent.includes('Garden salad')).click();
+check('v13 guest clear green for salad', app().includes('guest-result clear'));
+clickTab('menu');
+check('v13 guest checker in QR menu tab', !!d.getElementById('sec-guest-checker'));
+clickTab('checks');
+check('v13 fitness section + sample entries', !!d.getElementById('sec-fitness') && app().includes('Staff fitness-to-work'));
+const fitBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).fitness.length;
+d.getElementById('fit-quick').click();
+check('v13 quick fit logged + persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).fitness.length===fitBefore+1);
+d.querySelector('[data-fit-symptom="fever"]').click();
+check('v13 symptom pill on', !!d.querySelector('[data-fit-symptom="fever"].on'));
+d.getElementById('fit-action').selectedIndex=1;
+d.getElementById('add-fitness').click();
+const fitState=JSON.parse(w.localStorage.getItem('safeplate-v2')).fitness;
+check('v13 unfit entry with symptoms+return persisted', fitState.some(e=>e.symptoms.includes('fever')&&e.returnDate) && app().includes('UNFIT'));
+clickTab('temps');
+check('v13 cooking section + sample history', !!d.getElementById('sec-cooking') && app().includes('Chicken soup'));
+d.getElementById('c-dish').value='Test chicken';
+d.querySelector('[data-cook-preset="70"]').click();
+check('v13 cooking below-target feedback + action box', app().includes('Below 75') && !!d.getElementById('c-action'));
+d.getElementById('add-cooking').click();
+check('v13 cooking below log persisted open', JSON.parse(w.localStorage.getItem('safeplate-v2')).cooking.some(l=>l.dish==='Test chicken'&&l.value===70&&l.status==='open'));
+d.getElementById('c-dish').value='Safe soup';
+d.querySelector('[data-cook-preset="80"]').click();
+check('v13 cooking safe feedback', app().includes('Safe — at/above 75'));
+d.getElementById('add-cooking').click();
+check('v13 cooking safe log persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).cooking.some(l=>l.dish==='Safe soup'&&l.value===80&&l.status==='ok'));
+clickTab('more');
+check('v13 inspection pack has cooking+fitness tables', app().includes('Cooking &amp; reheating CCP') && app().includes('Staff fitness-to-work'));
+d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('guest allergy');
+check('v13 finder finds guest checker', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚨')));
+fsearch('fitness sick');
+check('v13 finder finds fitness log', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🤒')));
+fsearch('cooking 75');
+check('v13 finder finds cooking CCP', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🍳')));
+d.querySelector('#topbar [data-goto="settings"]').click();
+check('v13 settings safety targets card', !!d.getElementById('sec-safety-targets') && app().includes('≥75°C'));
 
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

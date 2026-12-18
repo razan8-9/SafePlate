@@ -35,7 +35,7 @@ console.log(n+' tests passed');
 // --- v7 fun layer ---
 t('badges trilingual + earned logic',()=>{C.BADGES.forEach(b=>assert.ok(b.en&&b.ar&&b.he&&b.hint.en&&b.hint.ar&&b.hint.he,b.id));
   const st={equipment:[],temps:[{type:'fridge',value:3}],checks:{},dishes:[1,2,3,4,5].map(i=>({name:'d'+i})),game:{points:0,wins:{quiz:1}}};
-  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,12);
+  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,15);
   assert.ok(e.find(b=>b.id==='first-log').earned&&e.find(b=>b.id==='quiz-whiz').earned&&e.find(b=>b.id==='menu-maker').earned);
   assert.ok(!e.find(b=>b.id==='temp-pro').earned)});
 t('daily challenge deterministic trilingual',()=>{const a=C.dailyChallenge('2026-12-18');assert.strictEqual(a.id,C.dailyChallenge('2026-12-18').id);C.CHALLENGES.forEach(c=>assert.ok(c.en&&c.ar&&c.he))});
@@ -77,5 +77,53 @@ t('inspector questions from records, correct in options, unique options',()=>{
     qs.forEach(q=>{assert.ok(q.options.includes(q.correct),q.kind);assert.strictEqual(new Set(q.options).size,q.options.length,q.kind+' dup '+q.options)});}
   const empty=C.inspectorQuestions({},'2026-12-18',3);assert.strictEqual(empty.length,5)});
 t('new badges inspector + bacteria',()=>{const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],game:{points:0,wins:{inspector:1},dangerSessions:1}},'2026-12-18');
-  assert.strictEqual(b.length,12);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
+  assert.strictEqual(b.length,15);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
 console.log('v11 core additions passed');
+
+// --- v13 guest checker / fitness / cooking ---
+t('guest checker conflict/clear/unknown + safe partition',()=>{
+  const dishes=[{name:'Hummus',allergens:['sesame','gluten']},{name:'Salad',allergens:[]},{name:'Cake',allergens:['milk','eggs']}];
+  assert.strictEqual(C.guestAllergenCheck(dishes[0],['sesame']).status,'conflict');
+  assert.deepStrictEqual(C.guestAllergenCheck(dishes[0],['sesame','milk']).conflicts,['sesame']);
+  assert.strictEqual(C.guestAllergenCheck(dishes[1],['sesame']).status,'clear');
+  assert.strictEqual(C.guestAllergenCheck(dishes[0],[]).status,'unknown');
+  assert.strictEqual(C.guestAllergenCheck(null,['milk']).status,'unknown');
+  assert.strictEqual(C.guestAllergenCheck(dishes[2],['bogus']).status,'unknown');
+  const part=C.safeDishesForGuest(dishes,['sesame','milk']);
+  assert.deepStrictEqual(part.safe.map(d=>d.name),['Salad']);
+  assert.deepStrictEqual(part.conflict.map(d=>d.name),['Hummus','Cake']);});
+t('symptoms trilingual + fitness status/summary',()=>{
+  assert.ok(C.SYMPTOMS.length>=8);C.SYMPTOMS.forEach(x=>assert.ok(x.en&&x.ar&&x.he,x.id));
+  assert.deepStrictEqual(C.validSymptoms(['fever','bogus']),['fever']);
+  assert.strictEqual(C.fitnessStatus({symptoms:[]},'2026-12-18').status,'fit');
+  assert.strictEqual(C.fitnessStatus({symptoms:['vomiting'],returnDate:'2026-12-20'},'2026-12-18').status,'unfit');
+  assert.strictEqual(C.fitnessStatus({symptoms:['vomiting']},'2026-12-18').status,'unfit');
+  assert.strictEqual(C.fitnessStatus({symptoms:['fever'],returnDate:'2026-12-18'},'2026-12-18').status,'returned');
+  const sum=C.fitnessSummary([{date:'2026-12-18',staff:'RJ',symptoms:[]},
+    {date:'2026-12-18',staff:'AM',symptoms:['diarrhea'],returnDate:'2026-12-20'},
+    {date:'2026-12-17',staff:'ZZ',symptoms:['fever'],returnDate:'2026-12-18'}],'2026-12-18');
+  assert.strictEqual(sum.checkedToday,2);assert.strictEqual(sum.fitToday,1);
+  assert.strictEqual(sum.activeUnfit.length,1);assert.strictEqual(sum.activeUnfit[0].staff,'AM');});
+t('cooking CCP evaluate + stats + dashboard/points',()=>{
+  assert.strictEqual(C.COOK_TARGET,75);
+  assert.strictEqual(C.evaluateCooking(75).ok,true);
+  assert.strictEqual(C.evaluateCooking(74.9).status,'below');
+  assert.strictEqual(C.evaluateCooking('x').status,'invalid');
+  const logs=[{date:'2026-12-18',dish:'Soup',value:84},{date:'2026-12-18',dish:'Rice',value:71,status:'open'},
+    {date:'2026-12-17',dish:'Stew',value:70,status:'resolved'}];
+  const st=C.cookingStats(logs);assert.strictEqual(st.total,3);assert.strictEqual(st.ok,1);
+  assert.strictEqual(st.below,2);assert.strictEqual(st.open,1);assert.strictEqual(st.compliance,33);
+  const state2={equipment:[],temps:[],checks:{},dishes:[],cooking:logs,
+    fitness:[{date:'2026-12-18',staff:'AM',symptoms:['fever'],returnDate:'2026-12-20'}]};
+  const d=C.dashboard(state2,'2026-12-18');
+  assert.strictEqual(d.cookingToday,2);assert.strictEqual(d.cookingOpen.length,1);
+  assert.strictEqual(d.fitnessToday,1);assert.strictEqual(d.unfitActive.length,1);
+  assert.strictEqual(C.points(state2).cookingOk,1);});
+t('v13 badges guest/fit/cooking',()=>{
+  const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],fitness:[{date:'2026-12-18',symptoms:[]}],
+    cooking:[{value:80},{value:76},{value:90}],game:{points:0,wins:{},guestChecks:1}},'2026-12-18');
+  assert.strictEqual(b.length,15);
+  assert.ok(b.find(x=>x.id==='guest-guardian').earned);
+  assert.ok(b.find(x=>x.id==='fit-team').earned);
+  assert.ok(b.find(x=>x.id==='cooking-pro').earned);});
+console.log('v13 core additions passed');

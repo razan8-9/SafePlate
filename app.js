@@ -160,7 +160,13 @@ function sample(){
     {id:uid(),type:'delivery',title:'Dairy delivery — checked temps OK',date:today,everyDays:0,note:''},
     {id:uid(),type:'pest',title:'Pest control visit',date:C.addDays(today,-20),everyDays:30,note:''},
     {id:uid(),type:'training',title:'Allergen training — all staff',date:C.addDays(today,-60),everyDays:180,note:''}],
-  game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
+  fitness:[
+    {id:uid(),date:today,time:'07:55',staff:'RJ',symptoms:[],action:'',returnDate:'',note:''},
+    {id:uid(),date:yest,time:'07:50',staff:'AM',symptoms:['sore-throat'],action:'Non-food duties only',returnDate:today,note:''}],
+  cooking:[
+    {id:uid(),date:today,time:'11:40',dish:'Chicken soup',kind:'cooking',value:84,staff:'RJ',action:'',note:'',status:'ok'},
+    {id:uid(),date:today,time:'12:15',dish:'Rice tray',kind:'reheating',value:71,staff:'AM',action:'Reheated again to ≥75°C',note:'Re-probed 79°C',status:'resolved'}],
+  game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0,guestChecks:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function blank(lang){
   return {version:2,mode:'business',lang:lang||'en',
@@ -168,7 +174,7 @@ function blank(lang){
   equipment:[
     {id:uid(),name:'Main fridge',type:'fridge',min:0,max:5,location:'',active:true},
     {id:uid(),name:'Freezer',type:'freezer',min:-30,max:-18,location:'',active:true}],
-  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
+  staff:[],temps:[],checks:{},dishes:[],expiry:[],logbook:[],fitness:[],cooking:[],game:{points:0,plays:0,wins:{},challengeDone:{},dangerSessions:0,guestChecks:0},settings:{backupEveryDays:7,lastBackup:null,dark:false,tourSeen:false,sound:false}};
 }
 function migrate(old){
   if(!old||typeof old!=='object')return sample();
@@ -246,6 +252,17 @@ function normalize(s){
   ['allergen','quiz','hazard','inspector'].forEach(function(k){s.game.wins[k]=isFinite(s.game.wins[k])?Number(s.game.wins[k]):0;});
   if(!s.game.challengeDone||typeof s.game.challengeDone!=='object')s.game.challengeDone={};
   s.game.dangerSessions=isFinite(s.game.dangerSessions)?Number(s.game.dangerSessions):0;
+  s.game.guestChecks=isFinite(s.game.guestChecks)?Number(s.game.guestChecks):0;
+  if(!Array.isArray(s.fitness))s.fitness=[];
+  s.fitness=s.fitness.filter(function(x){return x&&typeof x==='object'&&x.date;}).map(function(x){
+    return{id:x.id||uid(),date:String(x.date),time:String(x.time||''),staff:String(x.staff||''),
+      symptoms:C.validSymptoms(x.symptoms),action:String(x.action||''),
+      returnDate:typeof x.returnDate==='string'?x.returnDate:'',note:String(x.note||'')};});
+  if(!Array.isArray(s.cooking))s.cooking=[];
+  s.cooking=s.cooking.filter(function(x){return x&&typeof x==='object'&&x.date;}).map(function(x){
+    return{id:x.id||uid(),date:String(x.date),time:String(x.time||''),dish:String(x.dish||''),
+      kind:x.kind==='reheating'?'reheating':'cooking',value:Number(x.value),staff:String(x.staff||''),
+      action:String(x.action||''),note:String(x.note||''),status:x.status==='resolved'?'resolved':(C.evaluateCooking(x.value).ok?'ok':'open')};});
   if(!s.settings.a11y||typeof s.settings.a11y!=='object')s.settings.a11y={};
   ['contrast','motion','dyslexia','targets','focus'].forEach(function(k){s.settings.a11y[k]=!!s.settings.a11y[k];});
   s.settings.a11y.text=[0,1,2].indexOf(s.settings.a11y.text)>=0?s.settings.a11y.text:0;
@@ -266,6 +283,7 @@ try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}
 var tab='home', avoid=[], newAllergens=[], draftDish={name:'',price:'',desc:'',ingredients:''}, currentStaff='', setupMode=false;
 var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
 var finderQuery='', pendingAnchor=null, pendingEq='', focusFinder=false, lastCatalog=[];
+var guestAllergens=[], guestDishIdx=0, fitSymptoms=[], guestCounted=false;
 var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–5°C'};
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
@@ -601,12 +619,90 @@ function postersSection(){
   '<div class="poster"><div style="font-size:64px">⚠️🍽️</div><h2>'+esc(t().posterAllergen)+'</h2><p class="muted">'+esc(displayName())+' · SafePlate</p></div>'+
   '<p class="no-print"><button class="btn secondary" onclick="window.print()">🖨️ '+t().printPosters+'</button></p></section>';
 }
+
+// ---- v13 sections: guest checker / fitness / cooking ----
+function guestCheckerHtml(dishes){
+  dishes=dishes||[];
+  if(guestDishIdx>=dishes.length)guestDishIdx=0;
+  var dish=dishes[guestDishIdx];
+  var r=C.guestAllergenCheck(dish,guestAllergens);
+  var result='';
+  if(r.status==='conflict')result='<div class="guest-result conflict" role="alert"><div class="guest-big">'+t().guestConflict+'</div><div>'+pills(r.conflicts)+'</div><p><b>'+esc(dish.name)+'</b> · '+t().contains+':</p><div>'+pills(r.dishAllergens)+'</div></div>';
+  else if(r.status==='clear')result='<div class="guest-result clear" role="status"><div class="guest-big">'+t().guestClear+'</div><div>'+pills(r.guest)+'</div><p><b>'+esc(dish.name)+'</b> — '+t().guestClearSub+'</p></div>';
+  else result='<div class="guest-result unknown"><div class="guest-big">'+t().guestUnknown+'</div><p class="muted">'+t().guestPick+'</p></div>';
+  var alt='';
+  if(guestAllergens.length&&dishes.length){
+    var safe=C.safeDishesForGuest(dishes,guestAllergens).safe;
+    alt='<h3>✅ '+t().safeAlt+'</h3>'+(safe.length?'<div class="row" style="gap:6px;flex-wrap:wrap">'+safe.map(function(d){
+      return '<button type="button" class="pill" data-guest-dish-pick="'+dishes.indexOf(d)+'">🍽️ '+esc(d.name)+'</button>';}).join('')+'</div>'
+      :'<p class="bad">'+t().noSafeAlt+'</p>');
+  }
+  return '<section class="card guest-card" id="sec-guest-checker"><h2>🚨 '+t().guestCheck+'</h2><p class="muted">'+t().guestSub+'</p>'+
+  '<label>'+t().guestAllergy+'</label><div>'+C.ALLERGENS.map(function(a){
+    return '<button type="button" class="pill '+(guestAllergens.indexOf(a.id)>=0?'on':'')+'" data-guest-allergen="'+a.id+'" aria-pressed="'+(guestAllergens.indexOf(a.id)>=0)+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+'</div>'+
+  '<label>'+t().guestDish+'</label><select id="guest-dish">'+dishes.map(function(d,i){
+    return '<option value="'+i+'"'+(i===guestDishIdx?' selected':'')+'>'+esc(d.name)+(d.price?' · '+esc(d.price):'')+'</option>';}).join('')+'</select>'+
+  '<div id="guest-result" aria-live="polite">'+result+'</div>'+alt+
+  '<p class="disclaimer">⚠️ '+t().guestNote+'</p></section>';
+}
+function symptomLabel(id){var x=C.SYMPTOMS.filter(function(y){return y.id===id;})[0];return x?x.icon+' '+(x[state.lang]||x.en):id;}
+function fitnessSection(){
+  var sum=C.fitnessSummary(state.fitness,todayStr());
+  var rows=state.fitness.slice().reverse().slice(0,30).map(function(en){
+    var st=C.fitnessStatus(en,todayStr());
+    var badge=st.status==='fit'?'<span class="badge ok">✓ '+t().fit+'</span>'
+      :st.status==='returned'?'<span class="badge warn">↩️ '+t().returned+'</span>'
+      :'<span class="badge bad">⛔ '+t().unfit+'</span>';
+    return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0"><div><b>'+esc(en.staff||'—')+'</b> '+badge+
+    '<br><span class="muted">'+esc(en.date)+' '+esc(en.time||'')+(en.symptoms.length?' · '+en.symptoms.map(symptomLabel).map(esc).join(', '):'')+
+    (en.action?'<br>'+esc(en.action):'')+(en.returnDate?'<br>'+t().returnDate+': '+esc(en.returnDate):'')+(en.note?'<br>'+esc(en.note):'')+'</span></div>'+
+    '<button class="btn secondary small" data-fit-del="'+en.id+'" aria-label="'+t().delete+'">🗑️</button></div>';}).join('');
+  return '<section class="card" id="sec-fitness"><h2>🤒 '+t().fitness+'</h2><p class="muted">'+t().fitnessSub+'</p>'+
+  '<p><span class="badge '+(sum.checkedToday?'ok':'warn')+'">'+(sum.checkedToday?'✓':'⏳')+' '+t().fitnessToday+': '+sum.checkedToday+'</span> '+
+  (sum.activeUnfit.length?'<span class="badge bad">⛔ '+t().unfitStaff+': '+sum.activeUnfit.map(function(e){return esc(e.staff||'—');}).join(', ')+'</span>':'<span class="badge ok">✓ '+t().fit+'</span>')+'</p>'+
+  '<p><button class="btn" id="fit-quick">✓ '+t().fitToday+'</button></p>'+
+  '<div class="grid2"><div><label>'+t().staff+'</label><select id="fit-staff">'+staffOptions(currentStaff)+'</select></div>'+
+  '<div><label>'+t().date+'</label><input id="fit-date" type="date" value="'+todayStr()+'"></div></div>'+
+  '<label>'+t().fitSymptoms+'</label><div>'+C.SYMPTOMS.map(function(x){
+    return '<button type="button" class="pill '+(fitSymptoms.indexOf(x.id)>=0?'on':'')+'" data-fit-symptom="'+x.id+'" aria-pressed="'+(fitSymptoms.indexOf(x.id)>=0)+'">'+x.icon+' '+esc(x[state.lang]||x.en)+'</button>';}).join('')+'</div>'+
+  '<div class="grid2"><div><label>'+t().fitAction+'</label><select id="fit-action"><option value="">—</option>'+t().fitActions.map(function(a){return '<option>'+esc(a)+'</option>';}).join('')+'</select></div>'+
+  '<div><label>'+t().returnDate+'</label><input id="fit-return" type="date" value="'+C.addDays(todayStr(),2)+'"></div></div>'+
+  '<label>'+t().note+'</label><input id="fit-note" placeholder="…">'+
+  '<p class="muted">ℹ️ '+t().fitHint+'</p>'+
+  '<p><button class="btn" id="add-fitness">➕ '+t().addFitness+'</button></p>'+
+  (state.fitness.length?rows:'<p class="muted">'+t().noFitness+'</p>')+'</section>';
+}
+function cookingSection(){
+  var st=C.cookingStats(state.cooking);
+  var rows=state.cooking.slice().reverse().slice(0,40).map(function(l){
+    var e=C.evaluateCooking(l.value);
+    return '<tr><td>'+esc(l.date)+'<br><span class="muted">'+esc(l.time||'')+'</span></td><td><b>'+esc(l.dish)+'</b><br><span class="muted">'+esc(t().cookKinds[l.kind]||l.kind)+'</span></td>'+
+    '<td><b>'+esc(l.value)+'°C</b><br><span class="badge '+(e.ok?'ok':'bad')+'">'+(e.ok?'✓ ≥75°C':'⛔ <75°C')+'</span></td>'+
+    '<td>'+esc(l.staff||'')+'</td><td>'+(l.action?esc(l.action):'')+(l.note?'<br><span class="muted">'+esc(l.note)+'</span>':'')+
+    (!e.ok?(l.status==='resolved'?'<br><span class="badge ok">'+t().resolved+'</span>':'<br><button class="btn secondary small" data-resolve-cooking="'+l.id+'">✓ '+t().resolve+'</button>'):'')+
+    '</td><td><button class="btn secondary small" data-del-cooking="'+l.id+'" aria-label="'+t().delete+'">🗑️</button></td></tr>';}).join('');
+  return '<section class="card" id="sec-cooking"><h2>🍳 '+t().cooking+'</h2><p class="muted">'+t().cookingSub+'</p>'+
+  '<p class="muted">'+st.total+' '+t().logs+' · '+st.compliance+'% ≥75°C · '+st.below+' <75°C'+(st.open?' · <span class="badge bad">⚠️ '+st.open+' '+t().open+'</span>':'')+'</p>'+
+  '<div class="grid2"><div><label>'+t().cookDish+'</label><input id="c-dish" list="dish-names" placeholder="🍗 …"><datalist id="dish-names">'+state.dishes.map(function(d){return '<option value="'+esc(d.name)+'">';}).join('')+'</datalist></div>'+
+  '<div><label>'+t().cookKind+'</label><select id="c-kind"><option value="cooking">🍳 '+t().cookKinds.cooking+'</option><option value="reheating">♨️ '+t().cookKinds.reheating+'</option></select></div>'+
+  '<div><label>'+t().coreTemp+'</label><div class="stepper"><button type="button" class="btn secondary" data-cook-step="-1" aria-label="-1">−</button><input id="c-value" type="number" step="0.5" inputmode="decimal" value="75"><button type="button" class="btn secondary" data-cook-step="1" aria-label="+1">+</button></div>'+
+  '<div class="row" style="gap:4px;margin-top:6px">'+[60,65,70,74,75,80,90].map(function(v){return '<button type="button" class="pill" data-cook-preset="'+v+'">'+v+'°</button>';}).join('')+'</div></div>'+
+  '<div><label>'+t().staff+'</label><select id="c-staff">'+staffOptions(currentStaff)+'</select></div></div>'+
+  '<label>'+t().note+'</label><input id="c-note" placeholder="…">'+
+  '<div id="cook-feedback" aria-live="polite"></div><div id="cook-action-box"></div>'+
+  '<p><button class="btn" id="add-cooking">➕ '+t().addCooking+'</button></p>'+
+  '<h3>'+t().cookHistory+'</h3>'+(state.cooking.length?'<div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().cookDish+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div>':'<p class="muted">'+t().noCooking+'</p>')+'</section>';
+}
+
 function viewHome(){
   var d=C.dashboard(state,todayStr());
   var checksLeft=d.checks.overall.total-d.checks.overall.done;
   var overdue=[];
   d.missingEquipment.forEach(function(e){overdue.push('🌡️ <b>'+esc(e.name)+'</b> — '+t().missingTemp);});
   if(checksLeft>0)overdue.push('✅ '+checksLeft+' '+t().checksLeft+' ('+d.checks.overall.percent+'%)');
+  if(!d.fitnessToday)overdue.push('🤒 <b>'+t().fitness+'</b> — '+t().noFitness);
+  if(d.unfitActive&&d.unfitActive.length)overdue.push('⛔ <b>'+t().unfitStaff+':</b> '+d.unfitActive.map(function(e){return esc(e.staff||'—');}).join(', '));
+  if(d.cookingOpen&&d.cookingOpen.length)overdue.push('🍳 <b>'+t().cooking+':</b> '+d.cookingOpen.length+' <75°C '+t().open);
   var html='';
   if(state.mode==='demo')html+='<div class="banner demo"><span class="grow">🧪 '+t().demoBanner+'</span><button class="btn small" id="start-mine">'+t().startMine+'</button></div>';
   if(C.backupDue(state.settings.lastBackup,todayStr(),state.settings.backupEveryDays)&&state.mode!=='demo')
@@ -614,7 +710,7 @@ function viewHome(){
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
   html+='<section class="card hero" id="sec-home"><h1>'+t().hello+' '+esc(displayName()||'SafePlate')+'</h1>'+saffyHtml(mood,saffyMsg)+'<p class="muted">'+t().sub+'</p>'+
-    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button><button class="btn secondary" data-goto="guide">❓ '+g().help+'</button></p>'+
+    '<p class="row"><button class="btn" data-goto="temps">🌡️ '+t().quickLog+'</button><button class="btn secondary" data-goto="checks">✅ '+t().quickChecks+'</button><button class="btn secondary" data-play="allergen">🎮 '+t().play+'</button><button class="btn secondary" data-goto="guide">❓ '+g().help+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button></p>'+
     '<p class="muted swipe-hint">👆 '+t().swipeHint+'</p></section>';
   html+='<div class="kpis">'+
     '<div class="kpi '+(d.missingEquipment.length?'warn':'good')+'"><div class="n">'+d.equipmentLogged+'/'+d.equipmentTotal+'</div><div class="l">'+t().kpiTemps+'</div></div>'+
@@ -673,7 +769,7 @@ function viewTemps(){
   '<div class="grid2"><div><label>'+t().staff+'</label><select id="t-staff">'+staffOptions(currentStaff)+'</select></div>'+
   '<div><label>'+t().note+'</label><input id="t-note" placeholder="…"></div></div>'+
   '<div id="action-box"></div><p><button class="btn" id="add-temp">➕ '+t().add+'</button></p><div id="temp-feedback"></div></section>'+
-  stickersSection()+
+  cookingSection()+stickersSection()+
   '<section class="card" id="sec-history"><h2>'+t().history+'</h2><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().actionTaken+'</th><th></th></tr>'+rows+'</table></div></section>';
 }
 function checkSection(key,title){
@@ -689,7 +785,7 @@ function checkSection(key,title){
 }
 function viewChecks(){
   return '<section class="card" id="sec-checks"><h1>✅ '+t().checks+'</h1><label>'+t().who+'</label><select id="check-staff">'+staffOptions(currentStaff)+'</select></section>'+
-  checkSection('opening','🌅 '+t().opening)+checkSection('cleaning','🧼 '+t().cleaning)+checkSection('closing','🌙 '+t().closing)+
+  fitnessSection()+checkSection('opening','🌅 '+t().opening)+checkSection('cleaning','🧼 '+t().cleaning)+checkSection('closing','🌙 '+t().closing)+
   '<p class="disclaimer">'+t().disclaimer+'</p>';
 }
 function matrixTable(){
@@ -711,7 +807,7 @@ function viewDishes(){
     '<div>'+pills(dish.allergens)+'</div><p><small>'+t().prepared+': '+esc(labelCfg.prep)+' · <b>'+t().useBy+': '+C.useByDate(labelCfg.prep,labelCfg.days)+'</b><br>'+esc(labelCfg.storage)+'</small></p></div>';
     for(var i=0;i<Math.min(24,Math.max(1,Number(labelCfg.copies)||1));i++)labels+=one;
   }
-  return '<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
+  return guestCheckerHtml(state.dishes)+'<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
   '<div><label>'+t().price+'</label><input id="d-price" value="'+esc(draftDish.price)+'" placeholder="₪38"></div></div>'+
   '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'">'+
   '<label>🥜 '+t().ingredients+'</label><input id="d-ingredients" value="'+esc(draftDish.ingredients||'')+'" placeholder="tahini, طحينة, טחינה…"><p class="muted">'+t().ingredientsHint+'</p><div id="allergen-suggest">'+suggestionHtml(draftDish.ingredients)+'</div>'+
@@ -746,7 +842,7 @@ function viewMenu(){
   '<p class="row" style="justify-content:center"><button class="btn" id="copy-link">🔗 '+t().copy+'</button>'+
   (navigator.share?'<button class="btn secondary" id="share-link">📤 '+t().share+'</button>':'')+
   '<button class="btn secondary" onclick="window.print()">🖨️ '+t().print+'</button></p></div></section>'+
-  '<section class="card" id="sec-menu"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
+  guestCheckerHtml(state.dishes)+'<section class="card" id="sec-menu"><h2>'+t().customerMenu+'</h2><p>'+t().avoid+'</p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p><button class="pill '+(favOnly?'on':'')+'" data-favonly="1" aria-pressed="'+favOnly+'">'+t().favOnly+'</button></p>'+
   '<p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
@@ -756,6 +852,7 @@ function viewCustomer(menu){
   var biz=isDemoName(menu.business)?(DEMO_NAMES[state.lang]||DEMO_NAMES.en):menu.business;
   var addr=isDemoName(menu.business)?(DEMO_ADDRESSES[state.lang]||DEMO_ADDRESSES.en):menu.address;
   return '<section class="card hero"><h1>🍽️ '+esc(biz||t().customerMenu)+'</h1>'+(addr?'<p class="muted">'+esc(addr)+'</p>':'')+saffyHtml('happy',t().saffyMenu)+'<h2>'+t().customerMenu+'</h2></section>'+
+  guestCheckerHtml(menu.dishes)+
   '<section class="card"><p><b>'+t().avoid+'</b></p><div>'+
   C.ALLERGENS.map(function(a){return '<button class="pill '+(avoid.indexOf(a.id)>=0?'on':'')+'" data-avoid="'+a.id+'">'+a.icon+' '+esc(a[state.lang]||a.en)+'</button>';}).join('')+
   '</div><p class="muted">🍽️ '+t().showing+' '+shown.length+' '+t().dishesWord+(avoid.length?' · <button class="pill" id="clear-avoid">✕ '+t().clearFilter+'</button>':'')+'</p>'+dishListHtml(shown)+'<p class="disclaimer">'+t().disclaimer+'</p><p><a href="'+location.pathname+'">'+t().back+'</a></p></section>';
@@ -809,6 +906,10 @@ function viewMore(){
   '<h3>'+t().matrix+'</h3>'+matrixTable()+
   '<h3>'+t().history+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().equipment+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().status+'</th></tr>'+
   state.temps.slice().reverse().slice(0,80).map(function(l){var ok=C.logOk(l,eqById());return '<tr><td>'+esc(l.date)+' '+esc(l.time||'')+'</td><td>'+esc(l.unit)+'</td><td>'+esc(l.value)+'°C</td><td>'+esc(l.staff||'')+'</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'✓':(l.status==='resolved'?t().resolved:t().open))+'</td></tr>';}).join('')+'</table></div>'+
+  '<h3>🍳 '+t().cooking+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().cookDish+'</th><th>°C</th><th>'+t().staff+'</th><th>'+t().status+'</th></tr>'+
+  state.cooking.slice().reverse().slice(0,80).map(function(l){var e=C.evaluateCooking(l.value);return '<tr><td>'+esc(l.date)+' '+esc(l.time||'')+'</td><td>'+esc(l.dish)+' ('+esc(t().cookKinds[l.kind]||l.kind)+')</td><td>'+esc(l.value)+'°C</td><td>'+esc(l.staff||'')+'</td><td class="'+(e.ok?'ok':'bad')+'">'+(e.ok?'✓ ≥75°C':(l.status==='resolved'?t().resolved:'⛔ <75°C'))+(l.action?'<br>'+esc(l.action):'')+'</td></tr>';}).join('')+'</table></div>'+
+  '<h3>🤒 '+t().fitness+'</h3><div class="scroll"><table><tr><th>'+t().date+'</th><th>'+t().staff+'</th><th>'+t().status+'</th><th>'+t().fitSymptoms+'</th><th>'+t().returnDate+'</th></tr>'+
+  state.fitness.slice().reverse().slice(0,80).map(function(en){var st=C.fitnessStatus(en,day);return '<tr><td>'+esc(en.date)+' '+esc(en.time||'')+'</td><td>'+esc(en.staff||'')+'</td><td class="'+(st.fit?'ok':'bad')+'">'+(st.fit?'✓ '+t().fit:'⛔ '+t().unfit)+'</td><td>'+en.symptoms.map(symptomLabel).map(esc).join(', ')+(en.action?'<br>'+esc(en.action):'')+'</td><td>'+esc(en.returnDate||'')+'</td></tr>';}).join('')+'</table></div>'+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>'+
   handoverSection()+dangerHtml()+playCardHtml()+badgesHtml()+expirySection()+logbookSection()+stickersSection()+postersSection();
 }
@@ -833,6 +934,9 @@ function viewSettings(){
   '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
   '<p class="row"><button class="btn" id="download">⬇️ '+t().download+'</button><button class="btn secondary" data-goto="more">🖨️ '+t().printPack+'</button></p>'+
   '<label>'+t().import+'</label><input type="file" id="import" accept="application/json"></section>'+
+  '<section class="card no-print" id="sec-safety-targets"><h2>🎯 '+t().safetyTargets+'</h2><p class="muted">'+t().safetyTargetsSub+'</p>'+
+  '<p>🍳 <b>'+t().cookTarget+': ≥75°C</b></p><p>🤒 '+t().fitHint+'</p><p>🚨 '+t().guestNote+'</p>'+
+  '<p class="row"><button class="btn secondary" data-goto="temps">🍳 '+t().cooking+'</button><button class="btn secondary" data-goto="checks">🤒 '+t().fitness+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button></p></section>'+
   '<section class="card no-print" id="sec-mode"><h2>🧪 '+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h2>'+
   '<p class="row"><button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
   '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
@@ -846,6 +950,20 @@ en:{stickers:'Scan-to-Log QR stickers',stickersSub:'Print, stick one on every fr
 ar:{stickers:'ملصقات QR للتسجيل بالمسح',stickersSub:'اطبع والصق واحدًا على كل ثلاجة. الطاقم يمسح → يفتح التسجيل السريع لهذا الجهاز. بدون كتابة وبدون ثلاجة خاطئة.',printStickers:'طباعة ورقة الملصقات',scanToLog:'امسح لتسجيل الحرارة',handover:'تسليم وردية واتساب',handoverSub:'ضغطة واحدة ترسل ملخص اليوم للمالك على واتساب — سجلات وفحوصات وتنبيهات ومواد تنتهي.',handoverTitle:'تسليم وردية',ownerPhone:'رقم واتساب المالك',ownerPhoneHint:'مثل 050-1234567 — أو اتركه فارغًا واختر جهة الاتصال في واتساب',sendHandover:'إرسال التسليم على واتساب',sendAlert:'إرسال تنبيه على واتساب',noAlerts:'لا تنبيهات مفتوحة 🎉',ingredients:'المكونات (لكشف الحساسية التلقائي)',ingredientsHint:'اكتب المكونات بالعربية أو العبرية أو الإنجليزية — مثل طحينة، tahini، טחינה. صافي يقترح وأنت تؤكد.',suggested:'صافي يقترح — اضغط للتأكيد:',suggestedFrom:'من',danger:'ساعة بكتيريا منطقة الخطر',dangerSub:'طعام خارج الثلاجة بين ٥–٦٠°C؟ شغّل الساعة. البكتيريا تتضاعف تقريبًا كل ٢٠ دقيقة — أعده للثلاجة خلال ساعتين.',dangerFood:'أي طعام خارج؟ (مثل أرز مطبوخ)',dangerStart:'ابدأ الساعة',dangerStop:'رجع للثلاجة / قُدّم — إيقاف',dangerOut:'خارج منذ',dangerBacteria:'بكتيريا كرتونية (تقدير تعليمي)',dangerOk:'✓ ما زال ضمن الوقت الآمن',dangerWarn:'⚠️ أكثر من ساعة خارجًا — برّد أو قدّم الآن',dangerBad:'⛔ أكثر من ساعتين خارجًا — تخلص من الطعام القابل للتلف',dangerDisclaimer:'صورة تعليمية فقط — النمو الحقيقي يعتمد على الطعام والحرارة. عند الشك، ارمِه.',dangerDone:'حُفظت الجلسة في السجل +٥ ⭐',inspector:'بروفة المفتش',inspectorSub:'صافي المفتش: ٥ أسئلة من سجلاتك الحقيقية، ٦٠ ثانية. اعثر على الإجابات مثل يوم التفتيش!',inspectorQ:{lastTemp:'ما آخر حرارة مسجلة لـ {unit}؟',openAlerts:'كم تنبيهًا مفتوحًا عندك الآن؟',dishAllergen:'أي مسبب حساسية في {dish}؟',checksPercent:'كم نسبة فحوصات اليوم المنجزة؟',expiryItem:'أي مادة تنتهي أولًا؟',dangerZone:'ما منطقة حرارة الخطر؟',handwash:'كم ثانية يجب أن يستغرق غسل اليدين؟',reheat:'أعد تسخين البقايا إلى على الأقل…؟',fridgeMax:'يجب أن تبقى الثلاجة عند أو تحت…؟',outLimit:'كم ساعة كحد أقصى يبقى الطعام القابل للتلف خارجًا؟'},timeLeft:'ثانية متبقية',timesUp:'انتهى الوقت! ⏰',deepLog:'استُلم المسح — سجّل هذا الجهاز 🌡️'},
 he:{stickers:'מדבקות QR לרישום בסריקה',stickersSub:'הדפיסו והדביקו אחת על כל מקרר. הצוות סורק → הרישום המהיר נפתח עם המכשיר הזה. בלי הקלדה ובלי מקרר שגוי.',printStickers:'הדפסת גיליון מדבקות',scanToLog:'סרקו לרישום טמפרטורה',handover:'מסירת משמרת בוואטסאפ',handoverSub:'לחיצה אחת שולחת לבעלים סיכום יומי בוואטסאפ — רישומים, בדיקות, חריגות ופריטים שפגים.',handoverTitle:'מסירת משמרת',ownerPhone:'מספר וואטסאפ של הבעלים',ownerPhoneHint:'למשל 050-1234567 — או השאירו ריק ובחרו איש קשר בוואטסאפ',sendHandover:'שליחת מסירה בוואטסאפ',sendAlert:'שליחת התראה בוואטסאפ',noAlerts:'אין חריגות פתוחות 🎉',ingredients:'מרכיבים (לזיהוי אלרגנים אוטומטי)',ingredientsHint:'כתבו מרכיבים בעברית, ערבית או אנגלית — למשל טחינה, طحينة, tahini. סאפי מציע, אתם מאשרים.',suggested:'סאפי מציע — לחצו לאישור:',suggestedFrom:'מתוך',danger:'שעון חיידקי אזור הסכנה',dangerSub:'מזון בחוץ בין 5–60°C? הפעילו את השעון. חיידקים מוכפלים בערך כל 20 דקות — חזרה למקרר תוך שעתיים.',dangerFood:'איזה מזון בחוץ? (למשל אורז מבושל)',dangerStart:'הפעלת שעון',dangerStop:'חזר למקרר / הוגש — עצירה',dangerOut:'בחוץ כבר',dangerBacteria:'חיידקים מצוירים (הערכה חינוכית)',dangerOk:'✓ עדיין בחלון הבטוח',dangerWarn:'⚠️ מעל שעה בחוץ — לקרר או להגיש עכשיו',dangerBad:'⛔ מעל שעתיים בחוץ — לזרוק מזון מתכלה',dangerDisclaimer:'המחשה חינוכית בלבד — הגידול האמיתי תלוי במזון ובטמפרטורה. בספק, זורקים.',dangerDone:'המפגש נשמר ביומן +5 ⭐',inspector:'ביקורת מדומה',inspectorSub:'סאפי המבקר: 5 שאלות מהרשומות האמיתיות, 60 שניות. מצאו תשובות כמו ביום ביקורת!',inspectorQ:{lastTemp:'מה הטמפרטורה האחרונה שנרשמה ל{unit}?',openAlerts:'כמה חריגות פתוחות יש עכשיו?',dishAllergen:'איזה אלרגן יש ב{dish}?',checksPercent:'כמה % מבדיקות היום הושלמו?',expiryItem:'איזה פריט פג ראשון?',dangerZone:'מהו אזור הסכנה בטמפרטורה?',handwash:'כמה שניות צריכה שטיפת ידיים?',reheat:'מחממים שאריות לפחות ל…?',fridgeMax:'מקרר חייב להישאר עד…?',outLimit:'מזון מתכלה יכול להיות בחוץ לכל היותר כמה שעות?'},timeLeft:'שניות נותרו',timesUp:'נגמר הזמן! ⏰',deepLog:'הסריקה התקבלה — רשמו את המכשיר הזה 🌡️'}};
 ['en','ar','he'].forEach(function(l){Object.keys(B5[l]).forEach(function(k){I[l][k]=B5[l][k];});});
+
+// ---- v13: guest checker, staff fitness, cooking CCP ----
+var V13={
+en:{guestCheck:'Guest allergen checker',guestSub:'Guest tells you their allergy → pick the dish → instant red/green answer. Based on the allergens listed for each dish.',guestAllergy:'Guest is allergic to (tap):',guestDish:'Dish they want:',guestPick:'Tap the guest allergy and dish — answer appears instantly.',guestConflict:'⛔ STOP — this dish contains',guestClear:'✅ No listed conflict for',guestClearSub:'No guest allergen is listed in this dish. Still confirm ingredients and cross-contact with the kitchen before serving.',guestUnknown:'ℹ️ Pick at least one guest allergy to check.',safeAlt:'Safe alternatives (no listed conflict):',noSafeAlt:'No dish is clear of this allergy — ask the kitchen about a special plate.',guestNote:'Allergy can be life-threatening. When in doubt, ask the kitchen — never guess. Cross-contact is not shown here.',
+fitness:'Staff fitness-to-work',fitnessSub:'Opening sick check: who is fit to handle food today? Sick staff must not handle food — manager decides return, follow local rules.',fitToday:'I’m fit today ✓',fitSymptoms:'Symptoms (tap any — none = fit):',fitAction:'Action taken',fitActions:['Sent home','Non-food duties only','Manager review','Medical clearance needed'],returnDate:'Earliest return date',addFitness:'Add fitness check',fit:'FIT',unfit:'UNFIT — no food handling',returned:'Return date reached — manager confirms',noFitness:'No fitness checks yet — do the opening sick check 🤒',fitHint:'Vomiting/diarrhea: common guidance is 48 hours symptom-free before handling food. Follow your local Ministry of Health rules.',fitnessToday:'Fitness checks today',unfitStaff:'Staff unfit / away',
+cooking:'Cooking & reheating CCP',cookingSub:'Probe the thickest part: cook and reheat to a core temperature of at least 75°C. Below target? Keep cooking / reheat again and log the action.',cookDish:'Food / dish',cookKind:'Type',cookKinds:{cooking:'Cooking',reheating:'Reheating'},coreTemp:'Core temperature °C',addCooking:'Add cooking log',cookSafe:'✅ Safe — at/above 75°C',cookBelow:'⛔ Below 75°C — do not serve yet',cookActionPrompt:'Below target! What did you do?',cookActions:['Kept cooking until ≥75°C','Reheated again to ≥75°C','Discarded the food','Manager decision (see note)'],cookHistory:'Cooking history',noCooking:'No cooking logs yet — probe your first dish 🍳',cookingToday:'Cooking logs today',cookTarget:'Cooking / reheating target',safetyTargets:'Food-safety targets',safetyTargetsSub:'Fixed SafePlate targets used in alerts and records. Always follow your local rules if they are stricter.'},
+ar:{guestCheck:'فاحص حساسية الزبون',guestSub:'الزبون يقول حساسيته ← اختر الطبق ← جواب فوري أحمر/أخضر. حسب مسببات الحساسية المسجلة لكل طبق.',guestAllergy:'الزبون عنده حساسية من (اضغط):',guestDish:'الطبق الذي يريده:',guestPick:'اضغط حساسية الزبون والطبق — الجواب يظهر فورًا.',guestConflict:'⛔ توقف — هذا الطبق يحتوي على',guestClear:'✅ لا تعارض مسجل لـ',guestClearSub:'لا مسبب حساسية للزبون مسجل في هذا الطبق. تأكد مع المطبخ من المكونات والتلوث المتبادل قبل التقديم.',guestUnknown:'ℹ️ اختر مسبب حساسية واحدًا على الأقل للفحص.',safeAlt:'بدائل آمنة (بدون تعارض مسجل):',noSafeAlt:'لا طبق خالٍ من هذه الحساسية — اسأل المطبخ عن طبق خاص.',guestNote:'الحساسية قد تهدد الحياة. عند الشك اسأل المطبخ — لا تخمن أبدًا. التلوث المتبادل لا يظهر هنا.',
+fitness:'لياقة الطاقم للعمل',fitnessSub:'فحص مرض الافتتاح: من سليم ليلمس الطعام اليوم؟ الطاقم المريض يجب ألا يلمس الطعام — المدير يقرر العودة، اتبع القواعد المحلية.',fitToday:'أنا سليم اليوم ✓',fitSymptoms:'الأعراض (اضغط أيًا — لا شيء = سليم):',fitAction:'الإجراء المتخذ',fitActions:['أُرسل إلى البيت','مهام بدون طعام فقط','مراجعة المدير','يلزم تصريح طبي'],returnDate:'أقرب تاريخ عودة',addFitness:'إضافة فحص لياقة',fit:'سليم',unfit:'غير سليم — ممنوع لمس الطعام',returned:'وصل تاريخ العودة — المدير يؤكد',noFitness:'لا فحوصات لياقة بعد — اعمل فحص مرض الافتتاح 🤒',fitHint:'قيء/إسهال: الإرشاد الشائع ٤٨ ساعة بدون أعراض قبل لمس الطعام. اتبع قواعد وزارة الصحة المحلية.',fitnessToday:'فحوصات اللياقة اليوم',unfitStaff:'طاقم غير سليم / غائب',
+cooking:'طبخ وإعادة تسخين CCP',cookingSub:'اقس أسمك جزء: اطبخ وأعد التسخين لحرارة قلب ٧٥°C على الأقل. تحت الهدف؟ أكمل الطبخ / أعد التسخين وسجل الإجراء.',cookDish:'الطعام / الطبق',cookKind:'النوع',cookKinds:{cooking:'طبخ',reheating:'إعادة تسخين'},coreTemp:'حرارة القلب °C',addCooking:'إضافة سجل طبخ',cookSafe:'✅ آمن — عند/فوق ٧٥°C',cookBelow:'⛔ تحت ٧٥°C — لا تقدّم بعد',cookActionPrompt:'تحت الهدف! ماذا فعلت؟',cookActions:['أكملت الطبخ حتى ≥٧٥°C','أعدت التسخين حتى ≥٧٥°C','تخلصت من الطعام','قرار المدير (انظر الملاحظة)'],cookHistory:'سجل الطبخ',noCooking:'لا سجلات طبخ بعد — اقس أول طبق 🍳',cookingToday:'سجلات الطبخ اليوم',cookTarget:'هدف الطبخ / إعادة التسخين',safetyTargets:'أهداف سلامة الغذاء',safetyTargetsSub:'أهداف SafePlate الثابتة المستخدمة في التنبيهات والسجلات. اتبع دائمًا قواعدك المحلية إن كانت أشد.'},
+he:{guestCheck:'בודק אלרגיית אורח',guestSub:'האורח אומר את האלרגיה ← בחרו מנה ← תשובה מיידית אדום/ירוק. לפי האלרגנים הרשומים לכל מנה.',guestAllergy:'האורח אלרגי ל (לחצו):',guestDish:'המנה שהוא רוצה:',guestPick:'לחצו על אלרגיית האורח והמנה — התשובה מופיעה מיד.',guestConflict:'⛔ עצור — המנה מכילה',guestClear:'✅ אין התנגשות רשומה עבור',guestClearSub:'אין אלרגן של האורח רשום במנה זו. עדיין אשרו מרכיבים ומגע צולב עם המטבח לפני ההגשה.',guestUnknown:'ℹ️ בחרו לפחות אלרגיית אורח אחת לבדיקה.',safeAlt:'חלופות בטוחות (ללא התנגשות רשומה):',noSafeAlt:'אין מנה נקייה מהאלרגיה הזו — שאלו את המטבח על מנה מיוחדת.',guestNote:'אלרגיה עלולה לסכן חיים. בספק שאלו את המטבח — לעולם לא לנחש. מגע צולב לא מוצג כאן.',
+fitness:'כשירות צוות לעבודה',fitnessSub:'בדיקת מחלה בפתיחה: מי כשיר לגעת במזון היום? צוות חולה לא נוגע במזון — המנהל מחליט על חזרה, פעלו לפי הכללים המקומיים.',fitToday:'אני כשיר היום ✓',fitSymptoms:'תסמינים (לחצו — אין = כשיר):',fitAction:'פעולה שבוצעה',fitActions:['נשלח הביתה','משימות ללא מזון בלבד','בדיקת מנהל','נדרש אישור רפואי'],returnDate:'תאריך חזרה מוקדם ביותר',addFitness:'הוספת בדיקת כשירות',fit:'כשיר',unfit:'לא כשיר — בלי מגע במזון',returned:'הגיע תאריך החזרה — המנהל מאשר',noFitness:'אין בדיקות כשירות עדיין — עשו בדיקת מחלה בפתיחה 🤒',fitHint:'הקאות/שלשול: ההנחיה המקובלת היא 48 שעות ללא תסמינים לפני מגע במזון. פעלו לפי כללי משרד הבריאות המקומיים.',fitnessToday:'בדיקות כשירות היום',unfitStaff:'צוות לא כשיר / נעדר',
+cooking:'בישול וחימום חוזר CCP',cookingSub:'מדדו בחלק העבה ביותר: בשלו וחממו מחדש לטמפרטורת ליבה של לפחות 75°C. מתחת ליעד? המשיכו לבשל / חממו שוב ורשמו פעולה.',cookDish:'מזון / מנה',cookKind:'סוג',cookKinds:{cooking:'בישול',reheating:'חימום חוזר'},coreTemp:'טמפרטורת ליבה °C',addCooking:'הוספת רישום בישול',cookSafe:'✅ בטוח — ב/מעל 75°C',cookBelow:'⛔ מתחת ל-75°C — לא להגיש עדיין',cookActionPrompt:'מתחת ליעד! מה עשיתם?',cookActions:['המשכתי לבשל עד ≥75°C','חיממתי שוב עד ≥75°C','זרקתי את המזון','החלטת מנהל (ראו הערה)'],cookHistory:'היסטוריית בישול',noCooking:'אין רישומי בישול עדיין — מדדו מנה ראשונה 🍳',cookingToday:'רישומי בישול היום',cookTarget:'יעד בישול / חימום חוזר',safetyTargets:'יעדי בטיחות מזון',safetyTargetsSub:'יעדי SafePlate קבועים להתראות ורשומות. פעלו תמיד לפי הכללים המקומיים אם הם מחמירים יותר.'}};
+['en','ar','he'].forEach(function(l){Object.keys(V13[l]).forEach(function(k){I[l][k]=V13[l][k];});});
+
 function appBase(){return location.origin+location.pathname;}
 function stickersSection(){
   var eqs=state.equipment.filter(function(e){return e.active!==false;});
@@ -954,52 +1072,52 @@ en:{help:'Help & guide',helpBtn:'Open help and guide',title:'How SafePlate works
 whoTitle:'Who is it for?',who:'Small cafés, bakeries, home caterers and food stalls that need tidy food-safety records without paper or expensive software. Start in Demo to explore, then tap “Start my business” and enter your real fridges, dishes and staff initials.',
 routineTitle:'Your daily routine',routineSub:'Tick each step here, or tap “Open” to jump straight to it.',open:'Open',routineDone:'Routine complete — great shift! 🎉',
 routine:[['🌅 Morning temperatures','temps','log-form','Log every fridge, freezer and hot unit. Scan its QR sticker if you printed one. Out of range? Choose the corrective action you took.'],
-['✅ Opening checks','checks','sec-checks-opening','Hands washed, surfaces clean, food stored correctly, dates checked. Tick with your initials.'],
+['✅ Opening checks + fitness','checks','sec-fitness','Sick check first: fit staff only handle food. Then hands washed, surfaces clean, dates checked. Tick with your initials.'],
 ['🥛 Expiry check','more','sec-expiry','Use or discard anything expired or “use today”. Add newly opened ingredients.'],
-['🍽️ Dishes & allergens','dishes','sec-dishes','Keep dishes and ingredients updated. Saffy suggests allergens — you always confirm.'],
+['🍽️ Dishes, allergens & guests','dishes','sec-guest-checker','Guest allergy? Use the red/green checker before serving. Keep dishes updated; Saffy suggests allergens — you confirm.'],
 ['📱 Customer QR menu','menu','sec-qr','Print the table tent or share the link. Customers filter dishes by allergen themselves.'],
 ['🌙 Closing + handover','home','sec-handover','Finish closing checks, resolve alerts, then send the WhatsApp handover to the owner.']],
-tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps','Log temperatures, see gauges/history, print scan-to-log QR stickers.'],['✅ Checks','Opening, cleaning and closing HACCP checklists with staff initials and time.'],['🍽️ Dishes','Allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Business profile, equipment, language, accessibility, backup and demo/reset.']],
+tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps + cooking CCP','Fridge logs, cooking/reheating core temps (≥75°C), gauges/history, scan-to-log QR stickers.'],['✅ Checks + fitness','Staff fitness-to-work sick check plus opening, cleaning and closing HACCP checklists.'],['🍽️ Dishes','Guest allergen checker, allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Business profile, equipment, language, accessibility, backup and demo/reset.']],
 faqTitle:'Questions',faq:[['Is SafePlate a certificate?','No. It helps you keep HACCP-style records. Always follow Ministry of Health / municipal rules and verify every allergen.'],
 ['Where is my data?','On this phone only (localStorage). Export a JSON backup regularly from Settings so a lost phone does not lose records.'],
 ['Does it work offline?','Yes, after the first load. Records, games and the QR menu work without internet.'],
 ['How do I install it like an app?','iPhone Safari: Share → Add to Home Screen. Android Chrome: ⋮ menu → Install app / Add to Home screen.'],
 ['Demo or my business?','Demo is fictional sample data for exploring. “Start my business” clears it and sets up your real records.'],
-['A temperature is out of range — now what?','Act first (move food, adjust, call technician or discard), choose that corrective action in SafePlate, then mark the alert resolved when safe.']],
+['A temperature is out of range — now what?','Act first (move food, adjust, call technician or discard), choose that corrective action in SafePlate, then mark the alert resolved when safe.'],['A guest has an allergy — what do I do?','Open the Guest allergen checker (Dishes or QR Menu), tap their allergy and the dish. Red = do not serve it; green = no listed conflict, still confirm with the kitchen.'],['A staff member is sick / food is below 75°C?','Sick staff: log it in Checks → Staff fitness, no food handling, manager sets return date. Cooking below 75°C: keep cooking or reheat again, log the action, do not serve until safe.']],
 installTitle:'Install on your phone',install:'iPhone: open in Safari → Share → Add to Home Screen. Android: Chrome ⋮ → Install app. The SafePlate icon then opens full-screen, like a real app.'},
 ar:{help:'مساعدة ودليل',helpBtn:'فتح المساعدة والدليل',title:'كيف يعمل SafePlate',sub:'SafePlate دفتر HACCP على هاتفك: حرارة، فحوصات يومية، حساسية، ملصقات وقائمة QR للزبائن — دون إنترنت، بدون حساب، بالعربية والعبرية والإنجليزية.',
 whoTitle:'لمن هذا التطبيق؟',who:'للكافيهات والمخابز الصغيرة وطبّاخي البيت وأكشاك الطعام الذين يحتاجون سجلات سلامة غذاء مرتبة بدون ورق أو برامج غالية. ابدأ بالوضع التجريبي للاستكشاف، ثم اضغط «ابدأ عملي» وأدخل ثلاجاتك وأطباقك وأحرف طاقمك الحقيقية.',
 routineTitle:'روتينك اليومي',routineSub:'علّم كل خطوة هنا، أو اضغط «افتح» للانتقال إليها مباشرة.',open:'افتح',routineDone:'اكتمل الروتين — وردية رائعة! 🎉',
 routine:[['🌅 حرارة الصباح','temps','log-form','سجّل كل ثلاجة ومجمد ووحدة ساخنة. امسح ملصق QR إن طبعته. خارج النطاق؟ اختر الإجراء التصحيحي الذي اتخذته.'],
-['✅ فحوصات الافتتاح','checks','sec-checks-opening','غسل اليدين، أسطح نظيفة، تخزين صحيح وتواريخ مفحوصة. علّم بأحرفك.'],
+['✅ فحوصات الافتتاح واللياقة','checks','sec-fitness','فحص المرض أولًا: الطاقم السليم فقط يلمس الطعام. ثم غسل اليدين وأسطح نظيفة وتواريخ مفحوصة.'],
 ['🥛 فحص الانتهاء','more','sec-expiry','استخدم أو تخلص من المنتهي أو «استخدم اليوم». أضف المكونات المفتوحة حديثًا.'],
-['🍽️ الأطباق والحساسية','dishes','sec-dishes','حدّث الأطباق والمكونات. صافي يقترح مسببات الحساسية — وأنت تؤكد دائمًا.'],
+['🍽️ الأطباق والحساسية والزبائن','dishes','sec-guest-checker','حساسية زبون؟ استخدم فاحص الأحمر/الأخضر قبل التقديم. حدّث الأطباق؛ صافي يقترح وأنت تؤكد.'],
 ['📱 قائمة QR للزبائن','menu','sec-qr','اطبع بطاقة الطاولة أو شارك الرابط. الزبائن يفلترون الأطباق حسب الحساسية بأنفسهم.'],
 ['🌙 الإغلاق والتسليم','home','sec-handover','أنهِ فحوصات الإغلاق وحلّ التنبيهات، ثم أرسل تسليم واتساب للمالك.']],
-tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة','تسجيل الحرارة، مقاييس وسجل، وطباعة ملصقات QR للتسجيل بالمسح.'],['✅ الفحوصات','قوائم HACCP للافتتاح والتنظيف والإغلاق مع أحرف الموظف والوقت.'],['🍽️ الأطباق','جدول الحساسية، كشف تلقائي من المكونات وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','ملف المحل، المعدات، اللغة، إمكانية الوصول، النسخ الاحتياطي والتجريبي.']],
+tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة وطبخ CCP','سجلات ثلاجات، حرارة قلب الطبخ/إعادة التسخين (≥٧٥°C)، مقاييس وسجل وملصقات QR.'],['✅ الفحوصات واللياقة','فحص مرض لياقة الطاقم وقوائم HACCP للافتتاح والتنظيف والإغلاق.'],['🍽️ الأطباق','فاحص حساسية الزبون، جدول الحساسية، كشف تلقائي وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','ملف المحل، المعدات، اللغة، إمكانية الوصول، النسخ الاحتياطي والتجريبي.']],
 faqTitle:'أسئلة',faq:[['هل SafePlate شهادة؟','لا. يساعدك على حفظ سجلات بأسلوب HACCP. اتبع دائمًا قواعد وزارة الصحة والبلدية وتحقق من كل مسبب حساسية.'],
 ['أين بياناتي؟','على هذا الهاتف فقط. صدّر نسخة JSON احتياطية بانتظام من الإعدادات حتى لا تضيع السجلات مع الهاتف.'],
 ['هل يعمل دون إنترنت؟','نعم، بعد أول تحميل. السجلات والألعاب وقائمة QR تعمل بدون إنترنت.'],
 ['كيف أثبته مثل تطبيق؟','آيفون Safari: مشاركة ← إضافة إلى الشاشة الرئيسية. أندرويد Chrome: قائمة ⋮ ← تثبيت التطبيق.'],
 ['تجريبي أم عملي؟','التجريبي بيانات خيالية للاستكشاف. «ابدأ عملي» يمسحها ويجهز سجلاتك الحقيقية.'],
-['الحرارة خارج النطاق — ماذا الآن؟','تصرّف أولًا (انقل الطعام، اضبط، اتصل بالفني أو تخلص)، اختر ذلك الإجراء في SafePlate، ثم حدّد التنبيه كمحلول عند الأمان.']],
+['الحرارة خارج النطاق — ماذا الآن؟','تصرّف أولًا (انقل الطعام، اضبط، اتصل بالفني أو تخلص)، اختر ذلك الإجراء في SafePlate، ثم حدّد التنبيه كمحلول عند الأمان.'],['زبون عنده حساسية — ماذا أفعل؟','افتح فاحص حساسية الزبون (الأطباق أو قائمة QR)، اضغط حساسيته والطبق. أحمر = لا تقدّمه؛ أخضر = لا تعارض مسجل، تأكد مع المطبخ.'],['موظف مريض / طعام تحت ٧٥°C؟','الموظف المريض: سجّله في الفحوصات ← لياقة الطاقم، ممنوع لمس الطعام، المدير يحدد العودة. طبخ تحت ٧٥°C: أكمل الطبخ أو أعد التسخين وسجل الإجراء ولا تقدّم حتى يأمن.']],
 installTitle:'التثبيت على هاتفك',install:'آيفون: افتح في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية. أندرويد: Chrome ⋮ ← تثبيت التطبيق. أيقونة SafePlate تفتح بعدها بملء الشاشة مثل تطبيق حقيقي.'},
 he:{help:'עזרה ומדריך',helpBtn:'פתיחת עזרה ומדריך',title:'איך SafePlate עובד',sub:'SafePlate הוא מחברת ה-HACCP בטלפון: טמפרטורות, בדיקות יומיות, אלרגנים, תוויות ותפריט QR ללקוחות — אופליין, בלי חשבון, בערבית, עברית ואנגלית.',
 whoTitle:'למי זה מתאים?',who:'לבתי קפה ומאפיות קטנים, מבשלים ביתיים ודוכני מזון שצריכים רשומות בטיחות מזון מסודרות בלי נייר או תוכנה יקרה. התחילו בדמו כדי לחקור, ואז לחצו «התחלת העסק שלי» והזינו מקררים, מנות וראשי תיבות אמיתיים.',
 routineTitle:'השגרה היומית',routineSub:'סמנו כל שלב כאן, או לחצו «פתיחה» כדי לקפוץ ישר אליו.',open:'פתיחה',routineDone:'השגרה הושלמה — משמרת מעולה! 🎉',
 routine:[['🌅 טמפרטורות בוקר','temps','log-form','רשמו כל מקרר, מקפיא ויחידה חמה. סרקו מדבקת QR אם הדפסתם. מחוץ לתחום? בחרו את הפעולה המתקנת שבוצעה.'],
-['✅ בדיקות פתיחה','checks','sec-checks-opening','ידיים שטופות, משטחים נקיים, אחסון נכון ותאריכים בדוקים. סמנו בראשי התיבות.'],
+['✅ בדיקות פתיחה וכשירות','checks','sec-fitness','בדיקת מחלה קודם: רק צוות כשיר נוגע במזון. ואז ידיים שטופות, משטחים נקיים ותאריכים בדוקים.'],
 ['🥛 בדיקת תפוגה','more','sec-expiry','השתמשו או זרקו כל מה שפג או «לשימוש היום». הוסיפו מרכיבים שנפתחו.'],
-['🍽️ מנות ואלרגנים','dishes','sec-dishes','עדכנו מנות ומרכיבים. סאפי מציע אלרגנים — אתם תמיד מאשרים.'],
+['🍽️ מנות, אלרגנים ואורחים','dishes','sec-guest-checker','אלרגיית אורח? השתמשו בבודק האדום/ירוק לפני ההגשה. עדכנו מנות; סאפי מציע ואתם מאשרים.'],
 ['📱 תפריט QR ללקוחות','menu','sec-qr','הדפיסו מעמד שולחן או שתפו קישור. הלקוחות מסננים מנות לפי אלרגיה בעצמם.'],
 ['🌙 סגירה ומסירה','home','sec-handover','סיימו בדיקות סגירה, טפלו בחריגות, ושלחו מסירת וואטסאפ לבעלים.']],
-tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות','רישום טמפרטורות, מדדים והיסטוריה, הדפסת מדבקות QR לסריקה.'],['✅ בדיקות','רשימות HACCP לפתיחה, ניקיון וסגירה עם ראשי תיבות ושעה.'],['🍽️ מנות','מטריצת אלרגנים, זיהוי אוטומטי ממרכיבים ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','פרופיל עסק, ציוד, שפה, נגישות, גיבוי ודמו/איפוס.']],
+tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות ובישול CCP','יומני מקרר, טמפרטורת ליבת בישול/חימום (≥75°C), מדדים, היסטוריה ומדבקות QR.'],['✅ בדיקות וכשירות','בדיקת מחלה לכשירות צוות ורשימות HACCP לפתיחה, ניקיון וסגירה.'],['🍽️ מנות','בודק אלרגיית אורח, מטריצת אלרגנים, זיהוי אוטומטי ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','פרופיל עסק, ציוד, שפה, נגישות, גיבוי ודמו/איפוס.']],
 faqTitle:'שאלות',faq:[['האם SafePlate הוא הסמכה?','לא. הוא עוזר לשמור רשומות בסגנון HACCP. פעלו תמיד לפי כללי משרד הבריאות והרשות ואמתו כל אלרגן.'],
 ['איפה הנתונים שלי?','בטלפון זה בלבד. ייצאו גיבוי JSON באופן קבוע מההגדרות כדי שטלפון אבוד לא ימחק רשומות.'],
 ['האם זה עובד אופליין?','כן, אחרי הטעינה הראשונה. רשומות, משחקים ותפריט QR עובדים בלי אינטרנט.'],
 ['איך מתקינים כמו אפליקציה?','אייפון Safari: שיתוף ← הוספה למסך הבית. אנדרואיד Chrome: תפריט ⋮ ← התקנת אפליקציה.'],
 ['דמו או העסק שלי?','הדמו הוא נתונים דמיוניים לחקירה. «התחלת העסק שלי» מוחק אותם ומגדיר רשומות אמיתיות.'],
-['טמפרטורה מחוץ לתחום — מה עכשיו?','פעלו קודם (העבירו מזון, כווננו, קראו לטכנאי או זרקו), בחרו את הפעולה ב-SafePlate, וסמנו חריגה כטופלה כשבטוח.']],
+['טמפרטורה מחוץ לתחום — מה עכשיו?','פעלו קודם (העבירו מזון, כווננו, קראו לטכנאי או זרקו), בחרו את הפעולה ב-SafePlate, וסמנו חריגה כטופלה כשבטוח.'],['לאורח יש אלרגיה — מה לעשות?','פתחו את בודק אלרגיית האורח (מנות או תפריט QR), לחצו על האלרגיה והמנה. אדום = לא להגיש; ירוק = אין התנגשות רשומה, עדיין אשרו עם המטבח.'],['איש צוות חולה / מזון מתחת ל-75°C?','צוות חולה: רשמו בבדיקות ← כשירות צוות, בלי מגע במזון, המנהל קובע חזרה. בישול מתחת ל-75°C: המשיכו לבשל או חממו שוב, רשמו פעולה ואל תגישו עד שבטוח.']],
 installTitle:'התקנה בטלפון',install:'אייפון: פתחו ב-Safari ← שיתוף ← הוספה למסך הבית. אנדרואיד: Chrome ⋮ ← התקנת אפליקציה. סמל SafePlate ייפתח במסך מלא, כמו אפליקציה אמיתית.'}};
 function g(){return GUIDE[state.lang]||GUIDE.en;}
 var guideDone={};
@@ -1069,6 +1187,10 @@ function catalog(){
    e('🦠',L.danger,'grpDaily','home','sec-danger','danger zone bacteria clock food out timer منطقة خطر بكتيريا ساعة مؤقت אזור סכנה חיידקים שעון'),
    e('🕵️',L.inspector,'grpFun','play',null,'mock inspector rehearsal quiz records مفتش بروفة اختبار سجلات מבקר ביקורת מדומה חידון',{game:'inspector'}),
    e('🥜',L.ingredients,'grpFood','dishes','sec-dishes','ingredients allergen auto detect tahini مكونات كشف حساسية طحينة מרכיבים זיהוי אלרגנים טחינה'),
+   e('🚨',L.guestCheck,'grpFood','dishes','sec-guest-checker','guest allergy conflict checker safe dish red green زبون حساسية تعارض آمن أحمر أخضر אורח אלרגיה התנגשות בטוח אדום ירוק'),
+   e('🤒',L.fitness,'grpDaily','checks','sec-fitness','staff fitness sick illness return to work symptoms طاقم لياقة مرض أعراض عودة צוות כשירות מחלה תסמינים חזרה'),
+   e('🍳',L.cooking,'grpDaily','temps','sec-cooking','cooking reheating ccp core temperature 75 طبخ إعادة تسخين حرارة قلب בישול חימום חוזר טמפרטורת ליבה'),
+   e('🎯',L.safetyTargets,'grpSettings','settings','sec-safety-targets','targets 75 cooking fitness guest أهداف سلامة יעדי בטיחות'),
    e('❓',g().help,'grpSettings','guide','sec-guide','help guide how to use instructions routine faq install مساعدة دليل كيف أستخدم روتين أسئلة تثبيت עזרה מדריך איך משתמשים שגרה שאלות התקנה'),
    e('🔍',L.allFeatures,'grpSettings','finder',null,'all features search find everything كل الميزات بحث كل شيء כל התכונות חיפוש הכול')
   ];
@@ -1459,6 +1581,80 @@ function bind(){
       if(left<=0){clearInterval(bind._inspTimer);g.feedback=t().timesUp;finishGame();render();toast(t().timesUp);}
     },500);
   }
+
+  // --- v13 interactions ---
+  function countGuestCheck(){
+    if(guestAllergens.length&&!guestCounted){guestCounted=true;
+      state.game.guestChecks=(state.game.guestChecks||0)+1;save(true);}
+  }
+  document.querySelectorAll('[data-guest-allergen]').forEach(function(b){b.onclick=function(){
+    var id=b.dataset.guestAllergen,i=guestAllergens.indexOf(id);
+    if(i>=0)guestAllergens.splice(i,1);else guestAllergens.push(id);
+    countGuestCheck();render();
+    var el=document.getElementById('sec-guest-checker');try{if(el)el.scrollIntoView();}catch(e){}
+  };});
+  var gd=document.getElementById('guest-dish');
+  if(gd)gd.onchange=function(){guestDishIdx=Number(gd.value)||0;countGuestCheck();render();
+    var el=document.getElementById('sec-guest-checker');try{if(el)el.scrollIntoView();}catch(e){}};
+  document.querySelectorAll('[data-guest-dish-pick]').forEach(function(b){b.onclick=function(){
+    guestDishIdx=Number(b.dataset.guestDishPick)||0;countGuestCheck();render();
+    var el=document.getElementById('sec-guest-checker');try{if(el)el.scrollIntoView();}catch(e){}};});
+  document.querySelectorAll('[data-fit-symptom]').forEach(function(b){b.onclick=function(){
+    var id=b.dataset.fitSymptom,i=fitSymptoms.indexOf(id);
+    if(i>=0)fitSymptoms.splice(i,1);else fitSymptoms.push(id);render();
+    var el=document.getElementById('sec-fitness');try{if(el)el.scrollIntoView();}catch(e){}};});
+  var fitQuick=document.getElementById('fit-quick');
+  if(fitQuick)fitQuick.onclick=function(){
+    var staffEl=document.getElementById('fit-staff');
+    state.fitness.push({id:uid(),date:todayStr(),time:nowTime(),staff:staffEl?staffEl.value:currentStaff,
+      symptoms:[],action:'',returnDate:'',note:''});
+    currentStaff=staffEl?staffEl.value:currentStaff;fitSymptoms=[];
+    save();render();confetti(false);toast('✓ '+t().fit);};
+  var addFit=document.getElementById('add-fitness');
+  if(addFit)addFit.onclick=function(){
+    var staff=document.getElementById('fit-staff').value;
+    var symptoms=fitSymptoms.slice();
+    state.fitness.push({id:uid(),date:document.getElementById('fit-date').value||todayStr(),time:nowTime(),
+      staff:staff,symptoms:symptoms,
+      action:symptoms.length?document.getElementById('fit-action').value:'',
+      returnDate:symptoms.length?document.getElementById('fit-return').value:'',
+      note:document.getElementById('fit-note').value});
+    currentStaff=staff;fitSymptoms=[];save();render();
+    if(symptoms.length){beep([220,196]);toast('⛔ '+t().unfit);}else{confetti(false);toast('✓ '+t().fit);}};
+  document.querySelectorAll('[data-fit-del]').forEach(function(b){b.onclick=function(){
+    state.fitness=state.fitness.filter(function(x){return x.id!==b.dataset.fitDel;});save();render();};});
+  var cookVal=document.getElementById('c-value');
+  function cookFeedback(){
+    var fb=document.getElementById('cook-feedback'),box=document.getElementById('cook-action-box');
+    if(!cookVal||!fb)return;
+    var e=C.evaluateCooking(Number(cookVal.value));
+    fb.innerHTML='<p class="'+(e.ok?'ok':'bad')+'" style="font-size:1.05rem">'+(e.ok?t().cookSafe:t().cookBelow)+' ('+esc(cookVal.value)+'°C)</p>';
+    if(box)box.innerHTML=e.ok?'':'<div class="banner alert" style="margin-top:10px"><span class="grow">⚠️ '+t().cookActionPrompt+'</span></div><label>'+t().actionTaken+'</label><select id="c-action">'+t().cookActions.map(function(a){return '<option>'+esc(a)+'</option>';}).join('')+'</select>';
+  }
+  if(cookVal){cookVal.oninput=cookFeedback;cookFeedback();}
+  document.querySelectorAll('[data-cook-step]').forEach(function(b){b.onclick=function(){
+    if(!cookVal)return;cookVal.value=(Math.round(((Number(cookVal.value)||0)+Number(b.dataset.cookStep))*10)/10);
+    cookFeedback();};});
+  document.querySelectorAll('[data-cook-preset]').forEach(function(b){b.onclick=function(){
+    if(!cookVal)return;cookVal.value=b.dataset.cookPreset;cookFeedback();};});
+  var addCook=document.getElementById('add-cooking');
+  if(addCook)addCook.onclick=function(){
+    var dish=document.getElementById('c-dish').value.trim();
+    if(!dish){toast(t().cookDish+'?');document.getElementById('c-dish').focus();return;}
+    var value=Number(cookVal.value),e=C.evaluateCooking(value);
+    var act=document.getElementById('c-action');
+    state.cooking.push({id:uid(),date:todayStr(),time:nowTime(),dish:dish,
+      kind:document.getElementById('c-kind').value,value:value,
+      staff:document.getElementById('c-staff').value,
+      action:e.ok?'':(act?act.value:''),note:document.getElementById('c-note').value,
+      status:e.ok?'ok':'open'});
+    currentStaff=document.getElementById('c-staff').value;
+    save();render();if(e.ok){confetti(false);toast(t().cookSafe);}else{beep([220,196]);toast(t().cookBelow);}};
+  document.querySelectorAll('[data-del-cooking]').forEach(function(b){b.onclick=function(){
+    state.cooking=state.cooking.filter(function(x){return x.id!==b.dataset.delCooking;});save();render();};});
+  document.querySelectorAll('[data-resolve-cooking]').forEach(function(b){b.onclick=function(){
+    state.cooking.forEach(function(x){if(x.id===b.dataset.resolveCooking)x.status='resolved';});
+    save();render();confetti(false);};});
   var fin=document.getElementById('finish-setup');
   if(fin)fin.onclick=function(){readProfile('s');readEquipment();state.mode='business';setupMode=false;save();tab='home';render();window.scrollTo(0,0);};
   var can=document.getElementById('cancel-setup');
@@ -1523,7 +1719,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=12').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=13').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';
