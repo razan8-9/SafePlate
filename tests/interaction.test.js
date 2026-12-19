@@ -483,5 +483,12 @@ check('v24 guide HE names restaurants', app().includes('למסעדות, בתי �
 d.querySelector('#topbar [data-lang="en"]').click();
 clickTab('home');
 
+// v25 contrast audit: hero dark bg wins over card cream, white text only on dark
+const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+check('v25 card.hero contrast override present + last', css.includes('.card.hero,body.dark .card.hero{') && css.lastIndexOf('.card.hero')>css.indexOf('/* cards: warm glass'));
+check('v25 promo light ends darkened + dark banner text', css.includes('.p-amber{background:linear-gradient(140deg,#7c2d12') && css.includes('body.dark .banner{color:#12241d}'));
+d.querySelector('#topbar [data-goto="guide"]').click();
+check('v25 guide hero card present (hebrew-safe structure)', !!d.querySelector('.card.hero h1'));
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

@@ -710,3 +710,60 @@ body.a11y-motion .tool-card,body.a11y-motion .cat-card,body.a11y-motion .promo,b
   .wolt-hero::before,.wolt-hero::after,.promo::after{display:none!important}
   .card,.kpi{box-shadow:none;background:#fff}
 }
+
+/* ---- v24 contrast audit: white text only on dark teal, dark text on cream ---- */
+/* Bug: .card cream background (later rule) overrode .hero gradient, leaving
+   white hero title/body on cream (invisible Hebrew Help card). Hero wins now. */
+.card.hero,body.dark .card.hero{
+  background:radial-gradient(420px 260px at 92% -12%,rgba(242,193,78,.42),transparent 60%),
+    radial-gradient(380px 300px at -8% 108%,rgba(45,212,191,.34),transparent 62%),
+    linear-gradient(150deg,#052a22,#0b6b5c 62%,#0a5c4f);
+  color:#f2faf6;border:1px solid rgba(242,193,78,.45);
+}
+.card.hero h1,.card.hero h2,.card.hero h3,.wolt-hero h1{color:#ffffff}
+.card.hero .muted,.hero .muted{color:#d7ece1}
+.hero .swipe-hint{color:#c4e3d4}
+.card.hero a{color:#f2c14e}
+.card:not(.hero){color:var(--ink)}
+.card:not(.hero) h1,.card:not(.hero) h2,.card:not(.hero) h3{color:var(--ink)}
+.guide-tab,.guide-faq,.guide-step{color:var(--ink)}
+.guide-step.done{opacity:.88}
+.bubble{color:#12241d}
+/* hero gradient light end darkened so white chips/text pass on every corner */
+.wolt-hero{background:radial-gradient(420px 260px at 92% -12%,rgba(242,193,78,.42),transparent 60%),
+  radial-gradient(380px 300px at -8% 108%,rgba(45,212,191,.34),transparent 62%),
+  linear-gradient(150deg,#052a22,#0b6b5c 62%,#0a5c4f);color:#ffffff}
+.wolt-greet{color:#ffd97a;opacity:1}
+.wolt-sub{color:#eaf6f0;opacity:1}
+.cat-chip{background:rgba(3,32,26,.30);color:#ffffff}
+.cat-chip.active{background:linear-gradient(180deg,#fffef9,#fdf3d8);color:#07332a}
+.cat-results-head{color:#ffffff}.cat-results-head span{opacity:1;color:#eaf6f0}
+.cat-tool{color:#07332a}
+/* promos/buttons/nav: no white text on light gold/green/purple/teal ends */
+.promo{color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.promo small{opacity:1;color:#ffffff}
+.p-amber{background:linear-gradient(140deg,#7c2d12,#92400e 55%,#b45309)}
+.p-teal{background:linear-gradient(140deg,#052a22,#0b6b5c 62%,#0a5c4f)}
+.p-green{background:linear-gradient(140deg,#14532d,#166534 58%,#15803d)}
+.p-purple{background:linear-gradient(140deg,#4c1d95,#6d28d9 58%,#7c3aed)}
+.btn{background:linear-gradient(140deg,#0b7a68,#0b6b5c 62%,#07332a);color:#ffffff}
+.btn.secondary{background:linear-gradient(180deg,#fffef9,#f7f1e2);color:#07332a}
+.tabs button.active{background:linear-gradient(150deg,#0b7a68,#07332a 82%);color:#ffffff}
+#switch-fab{background:linear-gradient(140deg,#0b7a68,#07332a 80%);color:#ffffff}
+.pill.on,.langs button.active{color:#ffffff}
+/* banners: dark text on light tints in BOTH modes */
+.banner{color:#12241d}
+.banner.demo{background:#fef3c7}.banner.alert{background:#fee2e2}.banner.info{background:#e0f2fe}
+body.dark .banner{color:#12241d}
+/* light surfaces that inherited pale dark-mode ink */
+.home-search-results,.ask-bubble,.guest-result.unknown,.foodlabel{color:#12241d}
+body.dark .home-search-results,body.dark .ask-bubble,body.dark .guest-result.unknown,body.dark .foodlabel{background:#162c22;color:#eef5ef}
+body.dark .guest-result.conflict,body.dark .guest-result.clear{color:#12241d}
+.wolt-search input{background:transparent;color:#12241d;box-shadow:none}
+.wolt-search input::placeholder{color:#52665b;opacity:1}
+body.dark .wolt-search input{background:transparent;color:#12241d}
+.badge-cell.locked{opacity:.72}
+/* a11y contrast mode still wins */
+body.a11y-contrast .card.hero,body.a11y-contrast .wolt-hero{background:#003d2e;color:#ffffff}
+body.a11y-contrast.dark .card:not(.hero){color:#ffffff}
+body.a11y-contrast.dark .card:not(.hero) h1,body.a11y-contrast.dark .card:not(.hero) h2,body.a11y-contrast.dark .card:not(.hero) h3{color:#ffffff}
