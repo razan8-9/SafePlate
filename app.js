@@ -82,9 +82,9 @@ ar:{saffy:'صافي',saffyHi:'مرحبًا! أنا صافي، رفيقك في س
 he:{saffy:'סאפי',saffyHi:'שלום! אני סאפי, חבר בטיחות המזון שלכם 🍽️ לחצו עלי לטיפ!',saffyAlert:'זהירות! חריגה פתוחה דורשת פעולה ⚠️',saffyTodo:'נותרו כמה דברים היום — אתם יכולים!',saffyDone:'הכול הושלם היום. עבודת כוכבים! 🎉',saffyMenu:'בדקו אלרגנים לפני הזמנה — שאלו אותנו הכול!',play:'משחק והדרכה',playSub:'משחקי הדרכה של 60 שניות לכל הצוות. צברו נקודות ותגים!',gameAllergen:'התאמת אלרגנים',gameAllergenSub:'איזה אלרגן יש במנה הזו?',gameQuiz:'חידון טמפרטורה',gameQuizSub:'בתחום או סכנה?',gameHazard:'צייד הסכנות',gameHazardSub:'מצאו 5 סכנות במטבח',round:'סיבוב',score:'ניקוד',correct:'נכון! 🎉',wrong:'לא בדיוק —',nextRound:'הבא',finishGame:'לתוצאה',playAgain:'שחקו שוב',backHome:'חזרה לבית',youWon:'ניצחתם! 🏆',goodTry:'הדרכה טובה! 💪',pointsEarned:'נקודות נצברו',inRangeQ:'✓ בתחום',outQ:'⚠️ מחוץ לתחום',hazardFound:'סכנות נמצאו',hazardTap:'לחצו על כל סכנה במטבח הזה:',safeItem:'זה בטוח ✓',badges:'מדף התגים',badgesSub:'אספו את כולם — לחצו על תג נעול למשימה',locked:'נעול',mission:'משימה',challenge:'אתגר יומי',challengeDone:'האתגר הושלם! +15 ⭐',doChallenge:'בוצע +15 ⭐',levelUp:'עליתם רמה!',newBadge:'תג חדש!',sound:'אפקטי קול',shareCard:'שיתוף כרטיס כוכב בטיחות המזון',cardTitle:'כוכב בטיחות מזון',swipeHint:'החליקו ← → להחלפת לשוניות',showing:'מוצגות',dishesWord:'מנות',clearFilter:'ניקוי מסננים',toNext:'לרמה הבאה',maxLevel:'רמה מרבית — אגדה! 🏆',tapSaffy:'לחצו על סאפי לטיפ'}};
 ['en','ar','he'].forEach(function(l){Object.keys(F[l]).forEach(function(k){I[l][k]=F[l][k];});});
 var N={
-en:{finder:'Find anything',finderSub:'Everything in SafePlate in one place — search in English, Arabic or Hebrew, tap, and you are there. No hunting through tabs.',searchAll:'Search features, dishes, fridges… e.g. labels, ثلاجة, גיבוי',allFeatures:'All features',noResults:'Nothing matches — try another word 🔍',results:'results',language:'Language',appearance:'Appearance & sound',grpDaily:'Every day',grpFood:'Food & customers',grpFun:'Fun & training',grpReports:'Reports & records',grpSettings:'Settings',alertsTitle:'Open alerts',trendTitle:'14-day trend',staffTitle:'Staff initials',openA11y:'Accessibility options',finderBtn:'Search SafePlate',settingsBtn:'Open settings'},
-ar:{finder:'ابحث عن أي شيء',finderSub:'كل شيء في SafePlate في مكان واحد — ابحث بالعربية أو العبرية أو الإنجليزية، اضغط، وتصل فورًا. بدون تدوير بين التبويبات.',searchAll:'ابحث عن ميزة أو طبق أو ثلاجة… مثل: ملصقات، labels, גיבוי',allFeatures:'كل الميزات',noResults:'لا نتائج — جرّب كلمة أخرى 🔍',results:'نتيجة',language:'اللغة',appearance:'المظهر والصوت',grpDaily:'كل يوم',grpFood:'الطعام والزبائن',grpFun:'لعب وتدريب',grpReports:'تقارير وسجلات',grpSettings:'الإعدادات',alertsTitle:'تنبيهات مفتوحة',trendTitle:'اتجاه ١٤ يومًا',staffTitle:'أحرف الموظفين',openA11y:'خيارات إمكانية الوصول',finderBtn:'ابحث في SafePlate',settingsBtn:'فتح الإعدادات'},
-he:{finder:'חיפוש הכול',finderSub:'כל SafePlate במקום אחד — חפשו בעברית, ערבית או אנגלית, לחצו, והגעתם. בלי לחפש בין לשוניות.',searchAll:'חיפוש תכונה, מנה או מקרר… למשל: תוויות, labels, ثلاجة',allFeatures:'כל התכונות',noResults:'אין תוצאות — נסו מילה אחרת 🔍',results:'תוצאות',language:'שפה',appearance:'מראה וצליל',grpDaily:'כל יום',grpFood:'מזון ולקוחות',grpFun:'משחק והדרכה',grpReports:'דוחות ורשומות',grpSettings:'הגדרות',alertsTitle:'חריגות פתוחות',trendTitle:'מגמת 14 ימים',staffTitle:'ראשי תיבות צוות',openA11y:'אפשרויות נגישות',finderBtn:'חיפוש ב-SafePlate',settingsBtn:'פתיחת הגדרות'}};
+en:{finder:'Find anything',finderSub:'Everything in SafePlate in one place — search in English, Arabic or Hebrew, tap, and you are there. No hunting through tabs.',searchAll:'Search features, dishes, fridges… e.g. labels, ثلاجة, גיבוי',allFeatures:'All features',noResults:'Nothing matches — try another word 🔍',results:'results',language:'Language',appearance:'Appearance & sound',grpDaily:'Every day',grpFood:'Food & customers',grpFun:'Fun & training',grpReports:'Reports & records',grpSettings:'Settings',alertsTitle:'Open alerts',trendTitle:'14-day trend',staffTitle:'Staff initials',openA11y:'Accessibility options',finderBtn:'Search SafePlate',settingsBtn:'Open settings',settingsBtnClose:'Close settings'},
+ar:{finder:'ابحث عن أي شيء',finderSub:'كل شيء في SafePlate في مكان واحد — ابحث بالعربية أو العبرية أو الإنجليزية، اضغط، وتصل فورًا. بدون تدوير بين التبويبات.',searchAll:'ابحث عن ميزة أو طبق أو ثلاجة… مثل: ملصقات، labels, גיבוי',allFeatures:'كل الميزات',noResults:'لا نتائج — جرّب كلمة أخرى 🔍',results:'نتيجة',language:'اللغة',appearance:'المظهر والصوت',grpDaily:'كل يوم',grpFood:'الطعام والزبائن',grpFun:'لعب وتدريب',grpReports:'تقارير وسجلات',grpSettings:'الإعدادات',alertsTitle:'تنبيهات مفتوحة',trendTitle:'اتجاه ١٤ يومًا',staffTitle:'أحرف الموظفين',openA11y:'خيارات إمكانية الوصول',finderBtn:'ابحث في SafePlate',settingsBtn:'فتح الإعدادات',settingsBtnClose:'إغلاق الإعدادات'},
+he:{finder:'חיפוש הכול',finderSub:'כל SafePlate במקום אחד — חפשו בעברית, ערבית או אנגלית, לחצו, והגעתם. בלי לחפש בין לשוניות.',searchAll:'חיפוש תכונה, מנה או מקרר… למשל: תוויות, labels, ثلاجة',allFeatures:'כל התכונות',noResults:'אין תוצאות — נסו מילה אחרת 🔍',results:'תוצאות',language:'שפה',appearance:'מראה וצליל',grpDaily:'כל יום',grpFood:'מזון ולקוחות',grpFun:'משחק והדרכה',grpReports:'דוחות ורשומות',grpSettings:'הגדרות',alertsTitle:'חריגות פתוחות',trendTitle:'מגמת 14 ימים',staffTitle:'ראשי תיבות צוות',openA11y:'אפשרויות נגישות',finderBtn:'חיפוש ב-SafePlate',settingsBtn:'פתיחת הגדרות',settingsBtnClose:'סגירת הגדרות'}};
 ['en','ar','he'].forEach(function(l){Object.keys(N[l]).forEach(function(k){I[l][k]=N[l][k];});});
 var Q={
 en:{switchTool:'Switch tool',switchSub:'Tap any tool — no need to go Home first. Recent and pinned tools are at the top.',switchBtn:'Switch tool: open any tool without going Home',switchShort:'Tools'},
@@ -323,13 +323,30 @@ function normalize(s){
 var state;
 try{state=normalize(migrate(JSON.parse(localStorage.getItem('safeplate-v2')||localStorage.getItem('safeplate-v1'))));}catch(e){state=sample();}
 try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}
-var tab='home', avoid=[], newAllergens=[], newDiets=[], newFlags=[], dietFilter=[], avoidFlags=[], certifiedOnly=false, draftDish={name:'',price:'',desc:'',ingredients:'',kosherType:'',certStatus:'none',certifier:'',certExpiry:''}, currentStaff='', setupMode=false;
+var tab='home', settingsReturn='home', settingsReturnScroll=0, settingsReturnSetup=false, avoid=[], newAllergens=[], newDiets=[], newFlags=[], dietFilter=[], avoidFlags=[], certifiedOnly=false, draftDish={name:'',price:'',desc:'',ingredients:'',kosherType:'',certStatus:'none',certifier:'',certExpiry:''}, currentStaff='', setupMode=false;
 var dishQuery='', favOnly=false, tourStep=0, pendingPhoto='';
 var finderQuery='', pendingAnchor=null, pendingEq='', focusFinder=false, lastCatalog=[];
 var guestAllergens=[], guestDishIdx=0, fitSymptoms=[], guestCounted=false;
 var editingDishId='', rescueAllergens=[], askMsgs=[], askDraft='', emStartedAt=0;
 var favs=[]; try{favs=JSON.parse(localStorage.getItem('safeplate-favs')||'[]');if(!Array.isArray(favs))favs=[];}catch(e){favs=[];}
 var labelCfg={dishId:'',prep:todayStr(),days:3,copies:6,storage:'Keep refrigerated 0–4°C'};
+// v30: ⚙️ Settings toggles — press to open, press again to close and
+// return to the tab/page (and scroll spot) you came from.
+function rememberSettingsOrigin(){
+  if(tab==='settings')return;
+  settingsReturn=tab||'home'; settingsReturnSetup=!!setupMode;
+  try{settingsReturnScroll=window.scrollY||0;}catch(e){settingsReturnScroll=0;}
+}
+function toggleSettings(){
+  if(tab==='settings'&&!setupMode){
+    tab=(settingsReturn&&settingsReturn!=='settings')?settingsReturn:'home';
+    setupMode=!!settingsReturnSetup;
+    render(); window.scrollTo(0,settingsReturnScroll||0);
+  }else{
+    rememberSettingsOrigin(); setupMode=false; tab='settings';
+    render(); window.scrollTo(0,0);
+  }
+}
 function save(silent){try{localStorage.setItem('safeplate-v2',JSON.stringify(state));}catch(e){}if(!silent)toast(t().saved);}
 function t(){return I[state.lang]||I.en;}
 function displayName(){
@@ -366,9 +383,10 @@ function creditHtml(){return '<p class="credit">🍽️ '+esc(t().credit)+'</p>'
 function renderChrome(customer){
   // v29 organized chrome: logo + one ⚙️ Settings button. Language, dark
   // mode, Ask Saffy, Help, Finder and accessibility all live in Settings.
-  var settingsBtn=customer?'':'<button class="settings-btn'+(tab==='settings'?' active':'')+'" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'">⚙️ <span>'+esc(t().settings)+'</span></button>';
+  var settingsOpen=tab==='settings'&&!setupMode;
+  var settingsBtn=customer?'':'<button class="settings-btn'+(settingsOpen?' active':'')+'" data-settings-toggle aria-pressed="'+settingsOpen+'" aria-label="'+esc(settingsOpen?t().settingsBtnClose:t().settingsBtn)+'">⚙️ <span>'+esc(t().settings)+'</span></button>';
   document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+
-    (customer?'':'<button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
+    (customer?'':'<button data-settings-toggle aria-pressed="'+settingsOpen+'" aria-label="'+esc(settingsOpen?t().settingsBtnClose:t().settingsBtn)+'" class="'+(settingsOpen?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
     '</nav><div class="side-foot"><p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
   document.getElementById('topbar').innerHTML=brandHtml()+settingsBtn;
   var tabs=document.getElementById('tabs');
@@ -810,6 +828,7 @@ function recordRecent(id){if(!toolById(id))return;uiPrefs().recent=C.pushRecent(
 function openTool(id){
   var tool=toolById(id);if(!tool)return;recordRecent(id);sheetState=null;setupMode=false;
   if(id==='finder')focusFinder=true;
+  if(tool.tab==='settings')rememberSettingsOrigin();
   tab=tool.tab;pendingAnchor=tool.anchor||null;render();if(!pendingAnchor)window.scrollTo(0,0);
 }
 function greeting(){var h=new Date().getHours();return h<5?t().greetNight:h<12?t().greetMorning:h<18?t().greetDay:h<23?t().greetEvening:t().greetNight;}
@@ -1196,7 +1215,7 @@ function viewMore(){
 
 function hubCardsHtml(){
   return '<div class="hub-grid no-print">'+
-  '<button class="hub-card hub-wide" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+esc(t().hubSub)+'</small></button></div>';
+  '<button class="hub-card hub-wide" data-settings-toggle aria-pressed="'+(tab==='settings')+'"><span>⚙️</span><b>'+t().settings+'</b><small>'+esc(t().hubSub)+'</small></button></div>';
 }
 function viewSettings(){
   var jump=[['sec-language','🌐 '+t().langAppearance],['sec-saffy','🦉 '+t().saffyHelp],['sec-profile','🏪 '+t().profile],['sec-equipment','🧊 '+t().equipment],['sec-backup','💾 '+t().exportTitle],['sec-about','🍽️ '+t().about]];
@@ -1706,6 +1725,7 @@ function goToItem(it){
   if(it.eq)pendingEq=it.eq;
   if(it.a11y)a11yOpen=true;
   if(it.switchTool){sheetState={type:'switch'};render();return;}
+  if(it.tab==='settings')rememberSettingsOrigin();
   tab=it.tab||'home';
   pendingAnchor=it.anchor||null;
   render();
@@ -1772,8 +1792,9 @@ function bind(){
   if(ao)ao.onclick=function(){a11yOpen=true;render();};
   document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){state.lang=b.dataset.lang;save(true);render();};});
   document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;setupMode=false;render();window.scrollTo(0,0);};});
-  document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){tab=b.dataset.goto;setupMode=false;if(tab==='finder')focusFinder=true;render();window.scrollTo(0,0);};});
-  document.querySelectorAll('[data-guide-go]').forEach(function(b){b.onclick=function(){var p=b.dataset.guideGo.split(':');tab=p[0];setupMode=false;pendingAnchor=p[1]||null;render();};});
+  document.querySelectorAll('[data-settings-toggle]').forEach(function(b){b.onclick=function(){toggleSettings();};});
+  document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){if(b.dataset.goto==='settings')rememberSettingsOrigin();tab=b.dataset.goto;setupMode=false;if(tab==='finder')focusFinder=true;render();window.scrollTo(0,0);};});
+  document.querySelectorAll('[data-guide-go]').forEach(function(b){b.onclick=function(){var p=b.dataset.guideGo.split(':');if(p[0]==='settings')rememberSettingsOrigin();tab=p[0];setupMode=false;pendingAnchor=p[1]||null;render();};});
   document.querySelectorAll('[data-guide-step]').forEach(function(cb){cb.onchange=function(){guideDone[cb.dataset.guideStep]=cb.checked;render();var el=document.getElementById('sec-guide-routine');try{if(el)el.scrollIntoView();}catch(e){}};});
   document.querySelectorAll('.js-start-mine,#start-mine').forEach(function(sm){sm.onclick=function(){var lang=state.lang;state=blank(lang);setupMode=true;save(true);render();window.scrollTo(0,0);};});
   document.querySelectorAll('[data-resolve]').forEach(function(b){b.onclick=function(){
@@ -1917,7 +1938,7 @@ function bind(){
   document.querySelectorAll('[data-ask-chip]').forEach(function(b){b.onclick=function(){doAsk(b.dataset.askChip);};});
   document.querySelectorAll('[data-ask-go]').forEach(function(b){b.onclick=function(){
     if(b.dataset.askGame){startGame(b.dataset.askGame);return;}
-    var parts=b.dataset.askGo.split(':');tab=parts[0]||'home';setupMode=false;
+    var parts=b.dataset.askGo.split(':');if(parts[0]==='settings')rememberSettingsOrigin();tab=parts[0]||'home';setupMode=false;
     pendingAnchor=parts[1]||null;render();if(!pendingAnchor)window.scrollTo(0,0);};});
   var pm=document.getElementById('print-matrix');
   if(pm)pm.onclick=function(){window.print();};
@@ -2329,7 +2350,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=29').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=30').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

@@ -12,7 +12,7 @@ w.eval(fs.readFileSync(path.join(root,'core.js'),'utf8'));
 w.eval(fs.readFileSync(path.join(root,'app.js'),'utf8'));
 const d=w.document, app=()=>d.getElementById('app').innerHTML;
 const clickTab=t=>{d.querySelector(`#tabs [data-tab="${t}"]`).click();};
-const gotoSettings=()=>d.querySelector('#topbar [data-goto="settings"]').click();
+const gotoSettings=()=>{if(!d.getElementById('sec-settings'))d.querySelector('#topbar [data-settings-toggle]').click();};
 const setLang=l=>{gotoSettings();d.querySelector(`#sec-language [data-lang="${l}"]`).click();};
 const gotoViaSettings=t=>{gotoSettings();d.querySelector(`#sec-saffy [data-goto="${t}"]`).click();};
 check('boots + tour shows first run', w.__spBooted===true && app().includes('tour-card'));
@@ -50,8 +50,8 @@ d.getElementById('x-name').value='Opened yogurt'; d.getElementById('add-expiry')
 check('expiry item added', app().includes('Opened yogurt'));
 d.getElementById('lb-title').value='Fridge deep clean'; d.getElementById('add-log').click();
 check('logbook entry added', app().includes('Fridge deep clean'));
-check('v29 more hub is one settings card', d.querySelectorAll('.hub-card').length===1 && !!d.querySelector('.hub-card[data-goto="settings"]'));
-d.querySelector('#topbar [data-goto="settings"]').click();
+check('v29 more hub is one settings card', d.querySelectorAll('.hub-card').length===1 && !!d.querySelector('.hub-card[data-settings-toggle]'));
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('settings page: profile+equipment+language+backup+about', app().includes('Business profile') && !!d.getElementById('sec-equipment') && !!d.getElementById('sec-language') && !!d.getElementById('download') && app().includes('Developed by Razan Jaber'));
 d.getElementById('dark-toggle').click(); check('dark mode class', d.body.classList.contains('dark'));
 // Arabic RTL + a11y labels
@@ -96,7 +96,7 @@ d.querySelector('[data-answer]').click(); check('quiz feedback + next', !!d.getE
 clickTab('temps');
 check('thermometer gauge rendered', app().includes('gauge') && app().includes('gauge-band'));
 // Sound toggle in Settings
-d.querySelector('#topbar [data-goto="settings"]').click();
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('sound toggle present (off default)', !!d.getElementById('sound-toggle'));
 d.getElementById('sound-toggle').click();
 check('sound on persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.sound===true);
@@ -158,7 +158,7 @@ d.querySelector('[data-guide-go="temps:log-form"]').click();
 check('v12 guide jump opens temps log form', !!d.getElementById('log-form'));
 gotoViaSettings('finder'); fsearch('مساعدة');
 check('v12 finder finds help guide', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('❓')));
-d.querySelector('#topbar [data-goto="settings"]').click();
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('v12 settings has help button', !!d.querySelector('[data-goto="guide"]'));
 setLang('he');
 gotoViaSettings('guide');
@@ -209,7 +209,7 @@ fsearch('fitness sick');
 check('v13 finder finds fitness log', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🤒')));
 fsearch('cooking 75');
 check('v13 finder finds cooking CCP', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🍳')));
-d.querySelector('#topbar [data-goto="settings"]').click();
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('v13 settings safety targets card', !!d.getElementById('sec-safety-targets') && app().includes('≥75°C'));
 
 
@@ -280,7 +280,7 @@ check('v14 finder finds change guard', [...d.querySelectorAll('[data-find]')].so
 // --- v16 always-visible Start / Business setup card ---
 clickTab('home');
 check('v16 demo home shows prominent start card', !!d.getElementById('sec-start-business') && !!d.getElementById('start-mine'));
-d.querySelector('#topbar [data-goto="settings"]').click();
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('v16 demo settings shows start card + mode start button', !!d.getElementById('sec-start-business') && d.querySelectorAll('.js-start-mine').length>=2);
 gotoViaSettings('finder'); fsearch('setup');
 check('v16 finder finds start/setup', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚀')||b.textContent.includes('🏪')));
@@ -289,7 +289,7 @@ d.getElementById('start-mine').click();
 check('v16 start opens setup form', !!d.getElementById('finish-setup'));
 d.getElementById('finish-setup').click();
 check('v16 business home still shows setup card (edit+reset, no start)', !!d.getElementById('sec-start-business') && !d.getElementById('start-mine') && !!d.querySelector('.js-reset-demo') && !!d.querySelector('[data-guide-go="settings:sec-profile"]') && JSON.parse(w.localStorage.getItem('safeplate-v2')).mode==='business');
-d.querySelector('#topbar [data-goto="settings"]').click();
+d.querySelector('#topbar [data-settings-toggle]').click();
 check('v16 business settings shows setup card', !!d.getElementById('sec-start-business') && !!d.querySelector('.js-reset-demo'));
 clickTab('home');
 w.confirm=()=>true;
@@ -524,5 +524,21 @@ check('v29 settings jump nav + saffy/help/finder cards', d.querySelectorAll('.se
 clickTab('home');
 check('v29 home: max one attention banner, no promos', d.querySelectorAll('.banner.attention').length<=1 && d.querySelectorAll('.promo').length===0 && !d.getElementById('a11y-fab'));
 check('v29 sidebar has no language buttons', !d.querySelector('#sidebar [data-lang]'));
+
+// v30 settings toggle: press ⚙️ opens, press again closes back to origin
+clickTab('temps');
+d.querySelector('#topbar [data-settings-toggle]').click();
+check('v30 settings opens from temps + active state', !!d.getElementById('sec-settings') && d.querySelector('#topbar .settings-btn').classList.contains('active') && d.querySelector('#topbar [data-settings-toggle]').getAttribute('aria-pressed')==='true' && d.querySelector('#topbar [data-settings-toggle]').getAttribute('aria-label')==='Close settings' && d.querySelector('#sidebar [data-settings-toggle]').classList.contains('active'));
+d.querySelector('#topbar [data-settings-toggle]').click();
+check('v30 settings closes back to temps (origin remembered)', !d.getElementById('sec-settings') && !!d.getElementById('log-form') && d.querySelector('#topbar [data-settings-toggle]').getAttribute('aria-pressed')==='false' && !d.querySelector('#topbar .settings-btn').classList.contains('active'));
+clickTab('more');
+d.querySelector('.hub-card[data-settings-toggle]').click();
+check('v30 more card opens settings', !!d.getElementById('sec-settings'));
+d.querySelector('#sidebar [data-settings-toggle]').click();
+check('v30 sidebar toggle closes back to more', !d.getElementById('sec-settings') && d.querySelectorAll('.hub-card').length===1);
+clickTab('dishes');
+gotoSettings();
+d.querySelector('#topbar [data-settings-toggle]').click();
+check('v30 origin updates each open (dishes)', !d.getElementById('sec-settings') && !!d.getElementById('dish-search'));
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
