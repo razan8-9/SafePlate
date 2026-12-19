@@ -540,5 +540,12 @@ clickTab('dishes');
 gotoSettings();
 d.querySelector('#topbar [data-settings-toggle]').click();
 check('v30 origin updates each open (dishes)', !d.getElementById('sec-settings') && !!d.getElementById('dish-search'));
+
+// v31 floating Tools button clears the bottom nav (safe-area aware)
+const cssSrc=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+check('v31 switch fab offset includes safe-area inset', cssSrc.includes('#switch-fab{\n  bottom:calc(112px + env(safe-area-inset-bottom,0px))'));
+check('v31 nav labels never wrap (predictable nav height)', cssSrc.includes('.tabs button{white-space:nowrap;min-width:0}'));
+check('v31 fab smaller + toast/panel/main clear of nav', cssSrc.includes('min-height:50px') && cssSrc.includes('#toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}') && cssSrc.includes('main{padding-bottom:calc(192px + env(safe-area-inset-bottom,0px))}'));
+check('v31 desktop fab back to corner', /@media\(min-width:900px\)\{\n  #switch-fab,#a11y-fab\{bottom:24px\}/.test(cssSrc));
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

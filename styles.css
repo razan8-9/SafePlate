@@ -860,3 +860,30 @@ body.a11y-contrast.dark .settings-btn.active{background:#000;color:#fff;border-c
 body.a11y-motion .settings-btn{transition:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.settings-btn{transition:none}}
 @media print{.settings-btn,.settings-jump{display:none!important}}
+
+/* ---- v31 floating Tools button clear of the bottom nav (Razan screenshot) ----
+   Bug: #switch-fab used a fixed bottom:112px with no safe-area, while the
+   floating pill nav sits at bottom:10px+safe-area (~34px on iPhone) and
+   grows taller when a label wraps ("QR Menu") — so the button overlapped
+   the Home/Temps icons. Fix: nav labels never wrap (predictable nav
+   height), and every floating element is offset by the same safe-area
+   inset as the nav, leaving a clear gap above it on all pages.
+   inset-inline-start keeps it on the correct side in RTL and LTR. */
+.tabs button{white-space:nowrap;min-width:0}
+#switch-fab{
+  bottom:calc(112px + env(safe-area-inset-bottom,0px));
+  min-height:50px;padding-block:6px;padding-inline-start:7px;padding-inline-end:16px;
+  gap:7px;font-size:.95rem;
+}
+.switch-fab-ic{width:32px;height:32px;font-size:1.15rem}
+#a11y-fab{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.a11y-panel{bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+main{padding-bottom:calc(192px + env(safe-area-inset-bottom,0px))}
+body.a11y-targets #switch-fab{min-height:56px}
+@media(min-width:900px){
+  #switch-fab,#a11y-fab{bottom:24px}
+  .a11y-panel{bottom:90px}
+  #toast{bottom:28px}
+  main{padding-bottom:48px}
+}
