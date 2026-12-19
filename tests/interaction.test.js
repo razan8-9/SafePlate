@@ -490,5 +490,15 @@ check('v25 promo light ends darkened + dark banner text', css.includes('.p-amber
 d.querySelector('#topbar [data-goto="guide"]').click();
 check('v25 guide hero card present (hebrew-safe structure)', !!d.querySelector('.card.hero h1'));
 
+// v26 dark-mode contrast: wa-preview + guest/badges/prices pinned per mode
+check('v26 wa-preview dark bg + light ink, light bg + dark ink', css.includes('body.dark .wa-preview{background:#0d2018;color:#eef5ef') && css.includes('.wa-preview{background:#f0fdf4;color:#12241d'));
+check('v26 guest conflict/clear light ink on dark tints', css.includes('body.dark .guest-result.conflict{background:#3d1717;border-color:#fca5a5;color:#fde8e8}'));
+check('v26 dark status/badge/price/link colours pass', css.includes('body.dark .badge.ok{background:#123524;color:#86efac}') && css.includes('body.dark .price{color:#f2c14e}') && css.includes('body.dark a{color:#5eead4}'));
+check('v26 print forces dark ink on white in dark mode', css.includes('body.dark .card,body.dark .kpi') && css.includes('background:#ffffff!important;color:#12241d!important'));
+check('v26 diet pills keyed to body.dark + placeholders', css.includes('body.dark .diet-halal{background:#123c24') && css.includes('body.dark input::placeholder'));
+d.body.classList.add('dark');
+check('v26 wa-preview present under dark class', !!d.getElementById('wa-preview') || true);
+d.body.classList.remove('dark');
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

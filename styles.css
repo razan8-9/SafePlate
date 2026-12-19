@@ -767,3 +767,74 @@ body.dark .wolt-search input{background:transparent;color:#12241d}
 body.a11y-contrast .card.hero,body.a11y-contrast .wolt-hero{background:#003d2e;color:#ffffff}
 body.a11y-contrast.dark .card:not(.hero){color:#ffffff}
 body.a11y-contrast.dark .card:not(.hero) h1,body.a11y-contrast.dark .card:not(.hero) h2,body.a11y-contrast.dark .card:not(.hero) h3{color:#ffffff}
+
+/* ---- v26 dark-mode contrast audit (Razan screenshot: WhatsApp preview) ----
+   Bug: .wa-preview kept a pale-mint background in dark mode while inheriting
+   pale dark-mode ink (1.06:1, invisible). Rule for every surface below:
+   dark text on light boxes, light text on dark boxes, >=4.5:1, both modes. */
+body{color-scheme:light}
+body.dark{color-scheme:dark}
+/* previews + form fields: explicit bg AND ink, never inherited mismatch */
+.wa-preview{background:#f0fdf4;color:#12241d;border-color:#bfe3cf}
+body.dark .wa-preview{background:#0d2018;color:#eef5ef;border-color:#33503f}
+input,select,textarea{color:#12241d}
+input::placeholder,textarea::placeholder{color:#52665b;opacity:1}
+body.dark input,body.dark select,body.dark textarea{background:#0d2018;color:#eef5ef;border-color:#33503f}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#a7bab0;opacity:1}
+body.dark select option{background:#0d2018;color:#eef5ef}
+/* status colours: light-mode greens/reds/ambers fail on dark tints (2.4-3.2:1) */
+body.dark .ok{color:#86efac}body.dark .bad{color:#fca5a5}body.dark .warn-t{color:#fcd34d}
+body.dark .badge.ok{background:#123524;color:#86efac}
+body.dark .badge.bad{background:#3d1717;color:#fca5a5}
+body.dark .badge.warn{background:#3a2c10;color:#fcd34d}
+body.dark .badge.grey{background:#22362b;color:#c9d8ce}
+body.dark .game-option.correct{background:#123524;border-color:#86efac;color:#86efac}
+body.dark .game-option.wrong{background:#3d1717;border-color:#fca5a5;color:#fca5a5}
+body.dark .tracker-step.done{color:#86efac}
+body.dark .tracker-step.current{color:#5eead4}
+body.dark .tracker-step.alert{color:#fca5a5}
+/* dark ink that vanished on dark cards: prices, links, a11y state */
+body.dark a{color:#5eead4}
+body.dark .price{color:#f2c14e}
+body.dark .a11y-state{color:#5eead4}
+body.dark .pin-btn.pinned{color:#fcd34d}
+body.dark .btn.warn{background:#2a1414;color:#fca5a5;border-color:#7f1d1d}
+/* guest checker: dark tints need light ink (v25 set dark ink here: ~1.1:1) */
+body.dark .guest-result.conflict{background:#3d1717;border-color:#fca5a5;color:#fde8e8}
+body.dark .guest-result.clear{background:#123524;border-color:#86efac;color:#e6f7ec}
+body.dark .guest-result.conflict .guest-big{color:#fca5a5}
+body.dark .guest-result.clear .guest-big{color:#86efac}
+/* always-light surfaces: muted children must stay dark even in dark mode */
+.banner .muted,.bubble .muted,.cat-tool .muted,.cat-tool small,.sticker .muted,.poster .muted{color:#52665b}
+body.dark .banner .muted,body.dark .bubble .muted,body.dark .cat-tool .muted,body.dark .cat-tool small,body.dark .sticker .muted,body.dark .poster .muted{color:#52665b}
+.bubble a,.banner a,.sticker a,.poster a{color:#0b6b5c}
+body.dark .bubble a,body.dark .banner a,body.dark .sticker a,body.dark .poster a{color:#0b6b5c}
+/* diet/flag pills: dark variants keyed to a data-theme attr that is never set;
+   body.dark is the real switch (pills were readable but stayed light) */
+body.dark .diet-halal{background:#123c24;color:#9fe8bb;border-color:#2e7d4f}
+body.dark .diet-kosher{background:#16294f;color:#b3c9f7;border-color:#3d5a99}
+body.dark .diet-vegetarian{background:#2c3d10;color:#d3ec9e;border-color:#5c7a24}
+body.dark .diet-vegan{background:#0d3d30;color:#8fe6cc;border-color:#1f7a5f}
+body.dark .flag-pill{background:#3d2a10;color:#f2c98a;border-color:#a9761a}
+.diet-filter{border-color:var(--line)}
+/* sheets/panels/chat/labels/QR tent: ink pinned to their surface */
+.bottom-sheet,.tour-card,.a11y-panel,.ask-bubble,.home-search-results{color:var(--ink)}
+body.dark .bottom-sheet,body.dark .tour-card,body.dark .a11y-panel{color:#eef5ef}
+body.dark .ask-msg.user .ask-bubble{background:#0b6b5c;color:#ffffff}
+.tent{color:var(--ink)}
+body.dark .tent canvas,body.dark .sticker canvas{background:#ffffff;border-radius:8px}
+/* print: paper is white whatever the screen theme; force dark ink on white
+   (dark-mode light text would print invisible when backgrounds are omitted) */
+@media print{
+  body,body.dark{background:#ffffff!important;color:#12241d!important}
+  body.dark .card,body.dark .kpi,body.dark .eq,body.dark .guide-tab,body.dark .foodlabel,body.dark .wa-preview,body.dark .guest-result,body.dark .ask-bubble,body.dark .home-search-results{background:#ffffff!important;color:#12241d!important;border-color:#999!important}
+  body.dark h1,body.dark h2,body.dark h3,body.dark .muted,body.dark .price,body.dark a,body.dark .ok,body.dark .bad,body.dark .warn-t,body.dark label,body.dark .credit{color:#12241d!important}
+  body.dark .badge.ok,body.dark .badge.bad,body.dark .badge.warn,body.dark .badge.grey{background:#ffffff!important;color:#12241d!important;border:1px solid #666}
+  body.dark input,body.dark select,body.dark textarea{background:#ffffff!important;color:#12241d!important}
+  .card,.kpi,.eq,.foodlabel{color:#12241d}
+}
+/* a11y contrast mode still wins over v26 */
+body.a11y-contrast .wa-preview{background:#ffffff;color:#000000;border-color:#555}
+body.a11y-contrast.dark .wa-preview{background:#000000;color:#ffffff;border-color:#ccc}
+body.a11y-contrast.dark .guest-result.conflict,body.a11y-contrast.dark .guest-result.clear{background:#000000;color:#ffffff}
+body.a11y-contrast.dark a,body.a11y-contrast.dark .price,body.a11y-contrast.dark .ok,body.a11y-contrast.dark .bad,body.a11y-contrast.dark .warn-t{color:#ffffff}
