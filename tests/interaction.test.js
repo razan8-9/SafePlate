@@ -473,5 +473,15 @@ const ds23=d.getElementById('dish-search'); ds23.value='zzzz-none'; ds23.dispatc
 check('v23 empty state styled hook', !!d.querySelector('.empty-state'));
 clickTab('home');
 
+// v24 restaurants + catering in who-is-it-for (EN/AR/HE)
+d.querySelector('#topbar [data-goto="guide"]').click();
+check('v24 guide EN names restaurants + caterers', app().includes('Restaurants, cafés') && app().includes('caterers'));
+d.querySelector('#topbar [data-lang="ar"]').click();
+check('v24 guide AR names restaurants', app().includes('للمطاعم والكافيهات والمخابز'));
+d.querySelector('#topbar [data-lang="he"]').click();
+check('v24 guide HE names restaurants', app().includes('למסעדות, בתי קפה ומאפיות'));
+d.querySelector('#topbar [data-lang="en"]').click();
+clickTab('home');
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

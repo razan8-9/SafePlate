@@ -1,8 +1,8 @@
-# SafePlate — HACCP + Allergen Kit for Small Food Sellers
+# SafePlate — HACCP + Allergen Kit for Restaurants, Cafés & Small Food Businesses
 
 **Live:** https://razan8-9.github.io/SafePlate/
 
-A mobile-first, offline-friendly web app that replaces the paper pile in small cafés, bakeries and market stalls: a status dashboard, temperature logs with a corrective-action workflow, daily HACCP checklists, a dish → allergen matrix, a label designer, a weekly compliance report, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
+A mobile-first, offline-friendly web app that replaces the paper pile in restaurants, cafés, small bakeries, catering kitchens, home cooks' businesses and market stalls: a status dashboard, temperature logs with a corrective-action workflow, daily HACCP checklists, a dish → allergen matrix, a label designer, a weekly compliance report, and a customer QR allergen menu — in **Arabic, Hebrew and English** with full RTL.
 
 Built by Razan Jaber, a software developer and microbiologist who spent 2021–2025 doing food-safety / HACCP work in a bio lab. This is the tool she wished the small places she inspected had.
 
@@ -36,6 +36,7 @@ Built by Razan Jaber, a software developer and microbiologist who spent 2021–2
 - 🕵️ **Mock Inspector (v11)** — Saffy quizzes staff with 5 questions built from the business's real records in 60 seconds, scored into points/badges like the other training games.
 - 🤲 **Halal · Kosher · Dietary (v19)** — tag every dish halal / kosher / vegetarian / vegan, with meat/dairy/pareve type and ingredient flags (pork, alcohol, gelatin, meat, dairy — auto-suggested from ingredients in AR/HE/EN, owner confirms). Certification status is explicit: **self-declared** (owner's word) vs **certified** with certifier name + expiry date, expiring/expired certificate alerts on Home and in Dishes, and a Welcome Table overview (coverage counts, untagged dishes). Customers filter the QR menu by halal/kosher/vegetarian/vegan, hide pork/alcohol/gelatin/meat/dairy, or show **certified only**. Staff checklists add label/certificate checks and meat–dairy / halal separation checks. **SafePlate does not certify halal or kosher and gives no religious rulings** — tags are the business's own records; customers should check the certificate and ask the business.
 - 👆 **Category chips that visibly work (v20)** — tapping a Home category chip (All / Daily safety / Food & allergens / …) now shows that category's tools immediately under the chips, marks the chip ✓ active, and keeps the chip row scrolled where you left it. A swipe-then-tap is never eaten by the ghost-click guard.
+- 🍽️ **For restaurants too (v24)** — audience wording now names restaurants and caterers alongside cafés, bakeries, home cooks and food stalls, in Arabic (للمطاعم والكافيهات والمخابز…), Hebrew (למסעדות, בתי קפה ומאפיות…) and English, across the Help guide, page title/meta, Finder search and this README.
 - ✨ **Premium look (v23)** — deep-teal + gold + cream design system: gradient-mesh hero with gold rings, glass top bar and floating pill bottom navigation, warm glass cards with layered depth, gold-accent KPIs, Saffy in a gold halo, richer promo banners, polished empty states and a matching app icon. Circular category capsules and the ⇆ quick switcher kept; dark mode, RTL, accessibility (contrast mode flattens decoration) and offline use unchanged.
 - 📈 **Weekly compliance report + inspection pack** — 7-day logs/alerts/checklist completion, printable inspector summary, JSON backup export/import with a backup reminder.
 
