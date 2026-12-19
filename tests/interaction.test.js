@@ -466,5 +466,12 @@ check('v19 Ask Saffy halal answer', /Self-declared|إعلان ذاتي|הצהר�
 check('v19 no ramadan/shabbat modes', !/ramadan|shabbat|iftar/i.test(app()));
 clickTab('home');
 
+// v23 fancy marketable redesign hooks
+check('v23 home hero + circular chips + switcher intact', !!d.querySelector('.wolt-hero') && !!d.querySelector('.cat-chip-ic') && !!d.getElementById('switch-fab'));
+clickTab('dishes');
+const ds23=d.getElementById('dish-search'); ds23.value='zzzz-none'; ds23.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v23 empty state styled hook', !!d.querySelector('.empty-state'));
+clickTab('home');
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);

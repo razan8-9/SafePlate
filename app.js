@@ -624,7 +624,7 @@ function expirySection(){
     '<span class="row" style="gap:6px">'+(it.used?'':'<button class="btn secondary small" data-expiry-used="'+it.id+'">✓ '+t().markUsed+'</button>')+
     '<button class="btn secondary small" data-expiry-del="'+it.id+'" aria-label="'+t().delete+'">🗑️</button></span></div>';}).join('');
   return '<section class="card" id="sec-expiry"><h2>🥛 '+t().expiry+'</h2><p class="muted">'+t().expirySub+'</p>'+
-  (items.length?rows:'<p class="muted">'+t().noExpiry+'</p>')+
+  (items.length?rows:'<p class="empty-state">'+t().noExpiry+'</p>')+
   '<div class="grid2"><div><label>'+t().itemName+'</label><input id="x-name" placeholder="Milk / חלב / حليب"></div>'+
   '<div><label>'+t().opened+'</label><input id="x-opened" type="date" value="'+todayStr()+'"></div>'+
   '<div><label>'+t().useWithin+'</label><input id="x-days" type="number" min="0" max="90" value="3"></div></div>'+
@@ -637,7 +637,7 @@ function logbookSection(){
     (nd?'<br>'+(nd.overdue?'<span class="badge bad">⏰ '+t().nextDue+': '+nd.due+' ('+t().overdueBy+' '+Math.abs(nd.daysLeft)+'d)</span>':'<span class="badge ok">✓ '+t().nextDue+': '+nd.due+'</span>'):'')+
     '</div><button class="btn secondary small" data-log-del="'+en.id+'" aria-label="'+t().delete+'">🗑️</button></div>';}).join('');
   return '<section class="card" id="sec-logbook"><h2>📒 '+t().logbook+'</h2><p class="muted">'+t().logbookSub+'</p>'+
-  (state.logbook.length?rows:'<p class="muted">'+t().noLog+'</p>')+
+  (state.logbook.length?rows:'<p class="empty-state">'+t().noLog+'</p>')+
   '<div class="grid2"><div><label>'+t().entryType+'</label><select id="lb-type">'+Object.keys(icons).map(function(k){return '<option value="'+k+'">'+icons[k]+' '+t()[k]+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().title+'</label><input id="lb-title" placeholder="…"></div>'+
   '<div><label>'+t().date+'</label><input id="lb-date" type="date" value="'+todayStr()+'"></div>'+
@@ -1065,7 +1065,7 @@ function viewDishes(){
      '<div>'+pills(dish.allergens)+'</div>'+dietPills(dish)+'<p><small>'+t().prepared+': '+esc(labelCfg.prep)+' · <b>'+t().useBy+': '+C.useByDate(labelCfg.prep,labelCfg.days)+'</b><br>'+esc(labelCfg.storage)+'</small></p></div>';
     for(var i=0;i<Math.min(24,Math.max(1,Number(labelCfg.copies)||1));i++)labels+=one;
   }
-  return dietSectionHtml()+changeGuardHtml()+guestCheckerHtml(state.dishes)+'<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="muted">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
+  return dietSectionHtml()+changeGuardHtml()+guestCheckerHtml(state.dishes)+'<section class="card no-print" id="sec-dishes"><h1>🍽️ '+t().dishes+'</h1><label>🔍 '+t().searchDishes+'</label><input id="dish-search" value="'+esc(dishQuery)+'" placeholder="'+esc(t().searchDishes)+'">'+(state.dishes.length?'':'<p class="empty-state">'+t().emptyDishes+'</p>')+'<div class="grid2"><div><label>'+t().dishName+'</label><input id="d-name" value="'+esc(draftDish.name)+'" placeholder="e.g. Lentil soup"></div>'+
   '<div><label>'+t().price+'</label><input id="d-price" value="'+esc(draftDish.price)+'" placeholder="₪38"></div></div>'+
   '<label>'+t().desc+'</label><input id="d-desc" value="'+esc(draftDish.desc)+'">'+
   '<label>🥜 '+t().ingredients+'</label><input id="d-ingredients" value="'+esc(draftDish.ingredients||'')+'" placeholder="tahini, طحينة, טחינה…"><p class="muted">'+t().ingredientsHint+'</p><div id="allergen-suggest">'+suggestionHtml(draftDish.ingredients)+'</div>'+
@@ -1085,7 +1085,7 @@ function viewDishes(){
   '</div><p class="row"><button class="btn" id="add-dish">'+(editingDishId?'💾 '+t().saveDishChanges:'➕ '+t().addDish)+'</button>'+
   (editingDishId?'<button class="btn secondary" id="cancel-edit-dish">'+t().cancelEdit+'</button><span class="badge warn">✏️ '+t().editing+'</span>':'')+'</p></section>'+
   '<section class="card" id="sec-matrix"><div class="row no-print" style="justify-content:space-between"><h2>'+t().matrix+'</h2><button class="btn secondary small" id="print-matrix">🖨️ '+t().printMatrix+'</button></div>'+
-  '<div class="print-only"><h2>'+esc(displayName())+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="muted">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
+  '<div class="print-only"><h2>'+esc(displayName())+' — '+t().matrix+' · '+todayStr()+'</h2></div>'+(state.dishes.length&&!C.searchDishes(state.dishes,dishQuery).length?'<p class="empty-state">'+t().noDishes+'</p>':matrixTable())+'<p class="muted">● = '+t().contains+'</p></section>'+
   '<section class="card" id="sec-labels"><h2>🏷️ '+t().labels+'</h2><div class="grid2 no-print"><div><label>'+t().labelDish+'</label><select id="label-dish">'+
   state.dishes.map(function(d){return '<option value="'+d.id+'"'+(dish&&d.id===dish.id?' selected':'')+'>'+esc(d.name)+'</option>';}).join('')+'</select></div>'+
   '<div><label>'+t().prepDate+'</label><input id="label-prep" type="date" value="'+esc(labelCfg.prep)+'"></div>'+
