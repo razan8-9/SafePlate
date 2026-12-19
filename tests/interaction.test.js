@@ -32,7 +32,7 @@ d.querySelector('[data-preset="8"]').click(); check('preset sets value', d.getEl
 check('out-of-range action box appears', !!d.getElementById('t-action'));
 d.querySelector('[data-step="-0.5"]').click(); check('stepper decrements', d.getElementById('t-value').value==='7.5');
 d.getElementById('add-temp').click(); check('temp logged + alert in history', app().includes('7.5'));
-clickTab('checks'); check('checks render', app().includes('Opening')||app().includes('opening')||d.querySelectorAll('[data-check]').length===15);
+clickTab('checks'); check('checks render', app().includes('Opening')||app().includes('opening')||d.querySelectorAll('[data-check]').length===18);
 d.querySelectorAll('[data-check]').forEach(cb=>{ if(!cb.checked){cb.checked=true;cb.dispatchEvent(new w.Event('change'));} });
 clickTab('home'); check('streak after full checks', app().includes('🔥 1'));
 clickTab('dishes');
@@ -62,7 +62,7 @@ check('v7 home: saffy mascot + bubble', !!d.getElementById('saffy-btn') && !!d.g
 const bubbleBefore=d.getElementById('saffy-bubble').innerHTML;
 d.getElementById('saffy-btn').click();
 check('saffy tap gives tip', d.getElementById('saffy-bubble').innerHTML!==bubbleBefore);
-check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===18);
+check('v7 home: challenge + play card + badge shelf', !!d.getElementById('challenge-done') && d.querySelectorAll('[data-play]').length>=3 && d.querySelectorAll('[data-badge]').length===19);
 const ptsBefore=JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points;
 d.getElementById('challenge-done').click();
 check('daily challenge +15 persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.points===ptsBefore+15 && !d.getElementById('challenge-done'));
@@ -129,7 +129,7 @@ check('v11 danger stop logs + points + badge state', stAfterDanger.danger===null
 clickTab('temps');
 check('v11 sticker sheet canvases per equipment', !!d.getElementById('sec-stickers') && d.querySelectorAll('[data-sticker-qr]').length>=2);
 clickTab('dishes');
-const ing=d.getElementById('d-ingredients'); ing.value='طحينة وخبز'; ing.dispatchEvent(new w.Event('input',{bubbles:true}));
+const ing19=d.getElementById('d-ingredients'); ing19.value='طحينة وخبز'; ing19.dispatchEvent(new w.Event('input',{bubbles:true}));
 check('v11 allergen suggestions from Arabic ingredients', d.querySelectorAll('[data-suggest]').length>=2);
 d.querySelector('[data-suggest="sesame"]').click();
 check('v11 suggestion tap confirms allergen pill on', !!d.querySelector('[data-new-allergen="sesame"].on'));
@@ -297,9 +297,9 @@ check('v16 reset to demo restores start card', !!d.getElementById('start-mine') 
 // --- v17 Wolt-style home ---
 clickTab('home');
 check('v17 wolt hero search chips promos tracker repeat', !!d.querySelector('.wolt-hero') && !!d.getElementById('home-search') &&
-  d.querySelectorAll('[data-home-cat]').length===7 && d.querySelectorAll('.promo').length===4 &&
+  d.querySelectorAll('[data-home-cat]').length===8 && d.querySelectorAll('.promo').length===4 &&
   !!d.getElementById('sec-tracker') && d.querySelectorAll('[data-tracker]').length>=7 && !!d.getElementById('sec-repeat'));
-check('v17 smart pinned recent category sections', app().includes('For you') && app().includes('Pinned favourites') && d.querySelectorAll('.cat-card').length===6);
+check('v17 smart pinned recent category sections', app().includes('For you') && app().includes('Pinned favourites') && d.querySelectorAll('.cat-card').length===7);
 const hs=d.getElementById('home-search');hs.value='labels';hs.dispatchEvent(new w.Event('input',{bubbles:true}));
 check('v17 home search finds labels inline', !!d.getElementById('home-search-results') && d.getElementById('home-search-results').textContent.toLowerCase().includes('label'));
 const hs2=d.getElementById('home-search');hs2.value='';hs2.dispatchEvent(new w.Event('input',{bubbles:true}));
@@ -344,12 +344,12 @@ touch(dailyChip(),'touchend',180,205); // dx=-120: would have swiped Home -> Tem
 check('v18 horizontal touch on chip does not change tab', !!d.querySelector('.wolt-hero') && !d.getElementById('log-form'));
 // Ghost click right after that drag is swallowed (chip not activated by release)
 dailyChip().dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:180,clientY:205}));
-check('v18 ghost click after chip drag suppressed', d.querySelectorAll('.cat-card').length===6);
+check('v18 ghost click after chip drag suppressed', d.querySelectorAll('.cat-card').length===7);
 // Plain tap on chip filters in place, stays on Home
 dailyChip().click();
 check('v18 chip tap filters in place on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===1);
 d.querySelector('[data-home-cat="all"]').click();
-check('v18 All chip restores categories on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===6);
+check('v18 All chip restores categories on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===7);
 // Horizontal drag on a promo/tool row button also cannot swipe
 const promo=d.querySelector('.promo');
 touch(promo,'touchstart',320,300); touch(promo,'touchend',190,305);
@@ -358,6 +358,44 @@ check('v18 horizontal touch on promo row does not change tab', !!d.querySelector
 const hero=d.querySelector('.wolt-hero');
 touch(hero,'touchstart',320,400); touch(hero,'touchend',200,405);
 check('v18 plain-area swipe no longer switches tab', !!d.querySelector('.wolt-hero') && !d.getElementById('log-form'));
+clickTab('home');
+
+
+// ---- v19 halal/kosher ----
+clickTab('home');
+check('v19 inclusive category + diet tool on home', !!d.querySelector('[data-home-cat="inclusive"]') && app().includes('Halal'));
+clickTab('dishes');
+check('v19 diet section counts + disclaimer', !!d.getElementById('sec-diet') && app().includes('does not certify'));
+check('v19 sample diet pills + cert badge', app().includes('diet-halal') && app().includes('Demo certifier'));
+check('v19 dish form diet/flag/cert fields', !!d.querySelector('[data-new-diet="halal"]') && !!d.querySelector('[data-new-flag="pork"]') && !!d.getElementById('d-cert-status') && !!d.getElementById('d-cert-expiry'));
+const ingV19=d.getElementById('d-ingredients'); ingV19.value='pork and wine'; ingV19.dispatchEvent(new w.Event('input',{bubbles:true}));
+check('v19 ingredient flag suggestion appears', !!d.querySelector('[data-suggest-flag="pork"]'));
+d.querySelector('[data-suggest-flag="pork"]').click();
+check('v19 suggested flag confirmed by owner', d.querySelector('[data-new-flag="pork"]').classList.contains('on'));
+d.getElementById('d-name').value='Test kebab';
+d.querySelector('[data-new-diet="halal"]').click();
+d.getElementById('d-cert-status').value='certified';
+d.getElementById('d-certifier').value='Test Cert';
+d.getElementById('d-cert-expiry').value='2027-06-01';
+d.getElementById('add-dish').click();
+const saved=JSON.parse(w.localStorage.getItem('safeplate-v2'));
+const kebab=saved.dishes.find(x=>x.name==='Test kebab');
+check('v19 added dish persists diet/cert', !!kebab && kebab.diets.includes('halal') && kebab.flags.includes('pork') && kebab.certStatus==='certified' && kebab.certifier==='Test Cert');
+clickTab('menu');
+check('v19 QR menu diet filters', !!d.querySelector('[data-diet-filter="kosher"]') && !!d.querySelector('[data-certified-only]'));
+d.querySelector('[data-diet-filter="vegan"]').click();
+check('v19 vegan filter shows hummus not kebab', d.getElementById('sec-menu').textContent.includes('Hummus') && !d.getElementById('sec-menu').textContent.includes('Test kebab'));
+d.querySelector('[data-diet-filter="vegan"]').click();
+d.querySelector('[data-diet-filter="kosher"]').click();
+d.querySelector('[data-certified-only]').click();
+check('v19 certified-only shows certified fish', d.getElementById('sec-menu').textContent.includes('Grilled fish') && !d.getElementById('sec-menu').textContent.includes('Hummus'));
+clickTab('checks');
+check('v19 separation + cert checklist items', d.querySelectorAll('[data-check]').length===18);
+d.querySelector('#topbar [data-goto="ask"]').click();
+d.getElementById('ask-input').value='which dishes are halal?';
+d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+check('v19 Ask Saffy halal answer', /Self-declared|إعلان ذاتي|הצהרה עצמית/.test(app()));
+check('v19 no ramadan/shabbat modes', !/ramadan|shabbat|iftar/i.test(app()));
 clickTab('home');
 
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');

@@ -24,27 +24,105 @@
     coldDisplay: {min:0, max:4, label:'Cold display 0–4°C'},
     custom: {min:0, max:4, label:'Custom range'}
   };
+  // ---- v19 halal / kosher / dietary (self-declared vs certified; the app
+  // never certifies and never gives a religious ruling) ----
+  var DIETS=[
+    {id:'halal',icon:'☪️',en:'Halal',ar:'حلال',he:'חלאל'},
+    {id:'kosher',icon:'✡️',en:'Kosher',ar:'كوشير',he:'כשר'},
+    {id:'vegetarian',icon:'🥦',en:'Vegetarian',ar:'نباتي',he:'צמחוני'},
+    {id:'vegan',icon:'🌱',en:'Vegan',ar:'نباتي صرف',he:'טבעוני'}
+  ];
+  var DIET_FLAGS=[
+    {id:'pork',icon:'🐖',en:'Contains pork',ar:'يحتوي خنزير',he:'מכיל חזיר'},
+    {id:'alcohol',icon:'🍺',en:'Contains alcohol',ar:'يحتوي كحول',he:'מכיל אלכוהול'},
+    {id:'gelatin',icon:'🍮',en:'Contains gelatin',ar:'يحتوي جيلاتين',he:'מכיל ג׳לטין'},
+    {id:'meat',icon:'🥩',en:'Meat',ar:'لحم',he:'בשרי'},
+    {id:'dairy',icon:'🧀',en:'Dairy',ar:'حليب/أجبان',he:'חלבי'}
+  ];
+  var CERT_STATUSES=['none','self','certified'];
+  var KOSHER_TYPES=['','meat','dairy','pareve'];
+  function validFrom(list,defs){var ids={};defs.forEach(function(x){ids[x.id]=1;});var seen={};return (Array.isArray(list)?list:[]).filter(function(x){if(!ids[x]||seen[x])return false;seen[x]=1;return true;});}
+  function validDiets(list){return validFrom(list,DIETS);}
+  function validDietFlags(list){return validFrom(list,DIET_FLAGS);}
+  function dishDiet(dish){
+    dish=dish||{};
+    return {diets:validDiets(dish.diets),flags:validDietFlags(dish.flags),
+      kosherType:KOSHER_TYPES.indexOf(dish.kosherType)>=0?dish.kosherType:'',
+      certStatus:CERT_STATUSES.indexOf(dish.certStatus)>=0?dish.certStatus:'none',
+      certifier:String(dish.certifier||'').trim().slice(0,80),certExpiry:typeof dish.certExpiry==='string'?dish.certExpiry:''};
+  }
+  // Certificate state for one dish: none/self/certified-ok/expiring/expired.
+  // "self" = owner-declared, never presented as certified.
+  function certState(dish,today){
+    var d=dishDiet(dish);
+    if(d.certStatus==='none')return {status:'none',daysLeft:null};
+    if(d.certStatus==='self')return {status:'self',daysLeft:null};
+    if(!d.certExpiry)return {status:'certified',daysLeft:null};
+    var left=daysBetween(today||'',d.certExpiry);
+    if(!isFinite(left))return {status:'certified',daysLeft:null};
+    return {status:left<0?'expired':left<=30?'expiring':'certified',daysLeft:left,expiry:d.certExpiry,certifier:d.certifier};
+  }
+  function certAlerts(dishes,today){
+    return (dishes||[]).map(function(d){var c=certState(d,today);c.dish=d;return c;})
+      .filter(function(c){return c.status==='expired'||c.status==='expiring';})
+      .sort(function(a,b){return a.daysLeft-b.daysLeft;});
+  }
+  // Customer filter: dish must carry every chosen diet tag and none of the
+  // avoided ingredient flags. A halal/kosher tag with an expired certificate
+  // is hidden only when certifiedOnly is requested.
+  function filterDiet(dishes,opts,today){
+    opts=opts||{};var diets=validDiets(opts.diets),avoid=validDietFlags(opts.avoidFlags);
+    return (dishes||[]).filter(function(d){
+      var dd=dishDiet(d);
+      if(!diets.every(function(x){return dd.diets.indexOf(x)>=0;}))return false;
+      if(avoid.some(function(x){return dd.flags.indexOf(x)>=0;}))return false;
+      if(opts.certifiedOnly&&(diets.indexOf('halal')>=0||diets.indexOf('kosher')>=0)){
+        var c=certState(d,today);if(c.status!=='certified'&&c.status!=='expiring')return false;
+      }
+      return true;
+    });
+  }
+  var FLAG_WORDS=[
+    {flag:'pork',words:['pork','ham','bacon','prosciutto','pepperoni','خنزير','لحم خنزير','بيكون','חזיר','בייקון','שינקן']},
+    {flag:'alcohol',words:['wine','beer','vodka','whisky','whiskey','arak','rum','alcohol','نبيذ','بيرة','عرق','كحول','יין','בירה','ערק','אלכוהול','וודקה']},
+    {flag:'gelatin',words:['gelatin','gelatine','جيلاتين','גלטין','ג׳לטין']},
+    {flag:'meat',words:['chicken','beef','lamb','meat','shawarma','kebab','دجاج','لحم','خروف','شاورما','كباب','עוף','בשר','כבש','שווארמה','קבב']},
+    {flag:'dairy',words:['cheese','milk','yogurt','yoghurt','labneh','cream','butter','جبن','حليب','لبن','لبنة','قشطة','زبدة','גבינה','חלב','יוגורט','לבנה','שמנת','חמאה']}
+  ];
+  // Ingredient-text flag suggestions (owner confirms; never auto-tagged).
+  function detectDietFlags(text){
+    var tokens=normalizeSearch(text||'').split(/[\s,;\/()\-–—+]+/).filter(Boolean);
+    var out=[];
+    FLAG_WORDS.forEach(function(fw){
+      var hit=fw.words.some(function(w){return ingredientHit(tokens,w);});
+      if(hit)out.push(fw.flag);
+    });
+    return out;
+  }
   var CHECKS = {
     opening: [
       {id:'hands', en:'Wash hands, clean uniform / apron', ar:'غسل اليدين، زي نظيف / مريول', he:'שטיפת ידיים, מדים נקיים / סינר'},
       {id:'temps', en:'Check fridge & freezer temperatures', ar:'فحص حرارة الثلاجات والمجمدات', he:'בדיקת טמפרטורת מקררים ומקפיאים'},
       {id:'dates', en:'Check use-by dates, discard expired food', ar:'فحص تواريخ الانتهاء والتخلص من المنتهي', he:'בדיקת תאריכי תפוגה וסילוק פג תוקף'},
       {id:'surfaces', en:'Sanitize work surfaces', ar:'تعقيم أسطح العمل', he:'חיטוי משטחי עבודה'},
-      {id:'pests', en:'Check pest signs, doors & windows closed', ar:'فحص علامات الآفات وإغلاق الأبواب والنوافذ', he:'בדיקת סימני מזיקים, דלתות וחלונות סגורים'}
+      {id:'pests', en:'Check pest signs, doors & windows closed', ar:'فحص علامات الآفات وإغلاق الأبواب والنوافذ', he:'בדיקת סימני מזיקים, דלתות וחלונות סגורים'},
+      {id:'diet-labels', en:'Check halal/kosher labels & certificate expiry dates', ar:'فحص ملصقات الحلال/الكوشير وتواريخ انتهاء الشهادات', he:'בדיקת תוויות חלאל/כשרות ותאריכי תפוגת תעודות'}
     ],
     cleaning: [
       {id:'boards', en:'Boards & knives washed and sanitized', ar:'غسل وتعقيم الألواح والسكاكين', he:'שטיפה וחיטוי קרשים וסכינים'},
       {id:'fridge-shelves', en:'Fridge shelves wiped, spills cleaned', ar:'مسح رفوف الثلاجة وتنظيف الانسكابات', he:'ניגוב מדפי מקרר וניקוי נזילות'},
       {id:'floor', en:'Floor swept and mopped', ar:'كنس ومسح الأرضية', he:'טאטוא ושטיפת רצפה'},
       {id:'toilets', en:'Toilets cleaned and stocked', ar:'تنظيف المراحيض وتجهيزها', he:'ניקיון שירותים וחידוש מלאי'},
-      {id:'hood', en:'Grease / hood area wiped', ar:'مسح منطقة الدهون والشفاط', he:'ניגוב אזור שומן וקולט אדים'}
+      {id:'hood', en:'Grease / hood area wiped', ar:'مسح منطقة الدهون والشفاط', he:'ניגוב אזור שומן וקולט אדים'},
+      {id:'separation', en:'Meat/dairy & halal separation: boards, knives, storage apart', ar:'فصل اللحم/الحليب والحلال: ألواح وسكاكين وتخزين منفصلة', he:'הפרדת בשר/חלב וחלאל: קרשים, סכינים ואחסון בנפרד'}
     ],
     closing: [
       {id:'leftovers', en:'Leftovers cooled, labeled and dated', ar:'تبريد البقايا ووضع ملصق وتاريخ', he:'קירור שאריות, תיוג ותאריך'},
       {id:'sanitize', en:'Clean & sanitize surfaces and boards', ar:'تنظيف وتعقيم الأسطح والألواح', he:'ניקוי וחיטוי משטחים וקרשים'},
       {id:'bins', en:'Bins emptied, liners replaced', ar:'تفريغ السلال وتبديل الأكياس', he:'ריקון פחים והחלפת שקיות'},
       {id:'final-temps', en:'Final fridge & freezer temperature check', ar:'فحص أخير لحرارة الثلاجات والمجمدات', he:'בדיקת טמפרטורה אחרונה למקררים ומקפיאים'},
-      {id:'lockup', en:'Lights / gas / water off, doors locked', ar:'إطفاء الأضواء والغاز والماء وقفل الأبواب', he:'כיבוי אורות / גז / מים ונעילת דלתות'}
+      {id:'lockup', en:'Lights / gas / water off, doors locked', ar:'إطفاء الأضواء والغاز والماء وقفل الأبواب', he:'כיבוי אורות / גז / מים ונעילת דלתות'},
+      {id:'cert-note', en:'Note any expiring halal/kosher certificate for renewal', ar:'دوّن أي شهادة حلال/كوشير قربت تنتهي للتجديد', he:'רשמו תעודת חלאל/כשרות שפגה בקרוב לחידוש'}
     ]
   };
   function evaluateRange(min, max, value) {
@@ -125,7 +203,7 @@
       if (!obj || !Array.isArray(obj.dishes)) return null;
       obj.business = String(obj.business || '');
       obj.address = String(obj.address || '');
-      obj.dishes = obj.dishes.map(function(d){return {name:String(d.name||''), price:d.price||'', desc:String(d.desc||''), allergens:validAllergens(d.allergens)};});
+      obj.dishes = obj.dishes.map(function(d){var dd=dishDiet(d);return {name:String(d.name||''), price:d.price||'', desc:String(d.desc||''), allergens:validAllergens(d.allergens), diets:dd.diets, flags:dd.flags, kosherType:dd.kosherType, certStatus:dd.certStatus, certifier:dd.certifier, certExpiry:dd.certExpiry};});
       return obj;
     } catch(e){ return null; }
   }
@@ -257,10 +335,13 @@
     return {due:due,daysLeft:daysBetween(today,due),overdue:daysBetween(today,due)<0};
   }
   function searchDishes(dishes,query){
-    var q=String(query||'').trim().toLowerCase();
+    var q=normalizeSearch(query||'');
     if(!q)return (dishes||[]).slice();
     return (dishes||[]).filter(function(d){
-      return (d.name+' '+(d.desc||'')+' '+(d.price||'')).toLowerCase().indexOf(q)>=0;
+      var dd=dishDiet(d);
+      var hay=normalizeSearch(d.name+' '+(d.desc||'')+' '+(d.price||'')+' '+(d.ingredients||'')+' '+dd.diets.join(' ')+' '+dd.flags.join(' ')+' '+dd.kosherType+' '+dd.certifier+' '+
+        DIETS.filter(function(x){return dd.diets.indexOf(x.id)>=0;}).map(function(x){return x.en+' '+x.ar+' '+x.he;}).join(' '));
+      return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
     });
   }
   var TIPS=[
@@ -298,6 +379,7 @@
     {id:'change-guard',icon:'🔄',en:'Change Guard',ar:'حارس التغيير',he:'שומר השינוי',hint:{en:'Read & sign an allergen change',ar:'اقرأ ووقّع تغيير حساسية',he:'קראו וחתמו על שינוי אלרגנים'}},
     {id:'rescue-hero',icon:'🛍️',en:'Rescue Hero',ar:'بطل الإنقاذ',he:'גיבור ההצלה',hint:{en:'Create a surplus rescue bag',ar:'أنشئ كيس إنقاذ فائض',he:'צרו שקית הצלת עודפים'}},
     {id:'ask-saffy',icon:'🦉',en:'Ask Saffy',ar:'اسأل صافي',he:'שאלו את סאפי',hint:{en:'Ask Saffy a question',ar:'اسأل صافي سؤالًا',he:'שאלו את סאפי שאלה'}},
+    {id:'welcome-table',icon:'🤲',en:'Welcome Table',ar:'طاولة مرحبة',he:'שולחן מזמין',hint:{en:'Tag a dish halal/kosher/vegan with cert info',ar:'وسم طبق حلال/كوشير/نباتي مع معلومات الشهادة',he:'סמנו מנה חלאל/כשר/טבעוני עם פרטי תעודה'}},
     {id:'safety-star',icon:'🏆',en:'Food-Safety Star',ar:'نجم سلامة الغذاء',he:'כוכב בטיחות מזון',hint:{en:'Reach level 5',ar:'اصل للمستوى ٥',he:'הגיעו לרמה 5'}}
   ];
   function earnedBadges(state,today){
@@ -310,7 +392,7 @@
     var streak=today?checkStreak(state.checks||{},today):0;
     var has={'first-log':logs>=1,'temp-pro':okLogs>=10,'checklist-hero':fullDay,'streak-3':streak>=3,
       'allergen-ace':(wins.allergen||0)>=1,'hazard-hunter':(wins.hazard||0)>=1,'quiz-whiz':(wins.quiz||0)>=1,
-      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'inspector-pro':(wins.inspector||0)>=1,'bacteria-buster':(g.dangerSessions||0)>=1,'guest-guardian':(g.guestChecks||0)>=1,'fit-team':(state.fitness||[]).length>=1,'cooking-pro':pts.cookingOk>=3,'change-guard':(g.changeReads||0)>=1||(state.allergenChanges||[]).some(function(c){return (c.readBy||[]).length;}),'rescue-hero':(state.rescueBags||[]).length>=1,'ask-saffy':(g.asks||0)>=1,'safety-star':pts.level>=5};
+      'star-100':pts.points>=100,'menu-maker':(state.dishes||[]).length>=5,'inspector-pro':(wins.inspector||0)>=1,'bacteria-buster':(g.dangerSessions||0)>=1,'guest-guardian':(g.guestChecks||0)>=1,'fit-team':(state.fitness||[]).length>=1,'cooking-pro':pts.cookingOk>=3,'change-guard':(g.changeReads||0)>=1||(state.allergenChanges||[]).some(function(c){return (c.readBy||[]).length;}),'rescue-hero':(state.rescueBags||[]).length>=1,'ask-saffy':(g.asks||0)>=1,'welcome-table':(state.dishes||[]).some(function(d){var dd=dishDiet(d);return dd.diets.length&&(dd.certStatus!=='none'||dd.diets.indexOf('vegan')>=0||dd.diets.indexOf('vegetarian')>=0);}),'safety-star':pts.level>=5};
     return BADGES.map(function(b){var c={};Object.keys(b).forEach(function(k){c[k]=b[k];});c.earned=!!has[b.id];return c;});
   }
   var CHALLENGES=[
@@ -663,7 +745,7 @@
     {id:'change', kw:['changed','change guard','supplier','تغيير','مورّد','مورد','שינוי','ספק']},
     {id:'install', kw:['install','home screen','تثبيت','الشاشة الرئيسية','התקנה','מסך הבית']},
     {id:'backup', kw:['backup','نسخة احتياطية','גיבוי']},
-    {id:'hello', kw:['hello','hi saffy','مرحبا','هلا','שלום','היי']}
+    {id:'diet', kw:['halal','kosher','vegan','vegetarian','certificate','certified','حلال','كوشير','نباتي','شهادة','חלאל','כשר','טבעוני','צמחוני','תעודה','כשרות']},    {id:'hello', kw:['hello','hi saffy','مرحبا','هلا','שלום','היי']}
   ];
   function askIntent(query) {
     var q = normalizeSearch(query);
@@ -719,6 +801,7 @@
     if(d.checks.opening.percent<100)add('opening',80,'opening-left');
     if((state.allergenChanges||[]).length&&pendingChanges(state.allergenChanges,state.staff).length)add('change-guard',75,'change-pending');
     if(d.cookingOpen&&d.cookingOpen.length)add('cooking',72,'cooking-open');
+    if(certAlerts(state.dishes,today).length)add('diet',78,'cert-expiry');
     if(hour>=17&&d.checks.closing.percent<100)add('closing',70,'closing-time');
     if(hour>=18)add('rescue',65,'rescue-evening');
     if(d.checks.cleaning.percent<100)add('cleaning',60,'cleaning-left');
@@ -729,7 +812,7 @@
   }
   function togglePin(pins,id){var a=(pins||[]).slice(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.unshift(id);return a.slice(0,12);}
   function pushRecent(recent,id){return [id].concat((recent||[]).filter(function(x){return x!==id;})).slice(0,10);}
-  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions,guestAllergenCheck:guestAllergenCheck,safeDishesForGuest:safeDishesForGuest,SYMPTOMS:SYMPTOMS,validSymptoms:validSymptoms,fitnessStatus:fitnessStatus,fitnessSummary:fitnessSummary,COOK_TARGET:COOK_TARGET,evaluateCooking:evaluateCooking,cookingStats:cookingStats,allergenDiff:allergenDiff,changePending:changePending,pendingChanges:pendingChanges,CO2_PER_MEAL:CO2_PER_MEAL,rescueStats:rescueStats,rescueText:rescueText,askIntent:askIntent,routineTracker:routineTracker,repeatPlan:repeatPlan,smartSuggestions:smartSuggestions,togglePin:togglePin,pushRecent:pushRecent};
+  var api={ALLERGENS:ALLERGENS,TEMP_RULES:TEMP_RULES,CHECKS:CHECKS,evaluateTemp:evaluateTemp,evaluateRange:evaluateRange,logOk:logOk,validAllergens:validAllergens,dishSummary:dishSummary,filterDishes:filterDishes,checklistProgress:checklistProgress,dayChecks:dayChecks,encodeMenu:encodeMenu,decodeMenu:decodeMenu,tempStats:tempStats,addDays:addDays,lastNDates:lastNDates,equipmentById:equipmentById,dashboard:dashboard,weeklyReport:weeklyReport,useByDate:useByDate,backupDue:backupDue,daysBetween:daysBetween,complianceTrend:complianceTrend,sparkline:sparkline,checkStreak:checkStreak,points:points,expiryStatus:expiryStatus,expiryAlerts:expiryAlerts,nextDue:nextDue,searchDishes:searchDishes,TIPS:TIPS,tipOfDay:tipOfDay,BADGES:BADGES,earnedBadges:earnedBadges,CHALLENGES:CHALLENGES,dailyChallenge:dailyChallenge,shuffled:shuffled,GAME_DISHES:GAME_DISHES,allergenRound:allergenRound,TEMP_QUIZ:TEMP_QUIZ,tempQuizRound:tempQuizRound,HAZARDS:HAZARDS,gaugePercent:gaugePercent,normalizeSearch:normalizeSearch,searchCatalog:searchCatalog,logLink:logLink,waPhone:waPhone,waLink:waLink,handoverText:handoverText,INGREDIENTS:INGREDIENTS,detectAllergens:detectAllergens,dangerZone:dangerZone,inspectorQuestions:inspectorQuestions,guestAllergenCheck:guestAllergenCheck,safeDishesForGuest:safeDishesForGuest,SYMPTOMS:SYMPTOMS,validSymptoms:validSymptoms,fitnessStatus:fitnessStatus,fitnessSummary:fitnessSummary,COOK_TARGET:COOK_TARGET,evaluateCooking:evaluateCooking,cookingStats:cookingStats,allergenDiff:allergenDiff,changePending:changePending,pendingChanges:pendingChanges,CO2_PER_MEAL:CO2_PER_MEAL,rescueStats:rescueStats,rescueText:rescueText,askIntent:askIntent,routineTracker:routineTracker,repeatPlan:repeatPlan,smartSuggestions:smartSuggestions,togglePin:togglePin,pushRecent:pushRecent,DIETS:DIETS,DIET_FLAGS:DIET_FLAGS,CERT_STATUSES:CERT_STATUSES,KOSHER_TYPES:KOSHER_TYPES,validDiets:validDiets,validDietFlags:validDietFlags,dishDiet:dishDiet,certState:certState,certAlerts:certAlerts,filterDiet:filterDiet,detectDietFlags:detectDietFlags};
   if (typeof module!=='undefined'&&module.exports) module.exports=api;
   root.SafePlateCore=api;
 })(typeof window!=='undefined'?window:globalThis);

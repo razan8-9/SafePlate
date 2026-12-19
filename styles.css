@@ -407,3 +407,34 @@ body.a11y-contrast .tool-card,body.a11y-contrast .cat-card,body.a11y-contrast .t
 }
 @media(min-width:900px){.cat-grid{grid-template-columns:repeat(3,1fr)}.bottom-sheet{border-radius:28px;margin-bottom:24px}.sheet-backdrop{align-items:center}}
 @media print{.wolt-hero,.tracker-card,.promo-row,.wolt-section,.repeat-card,.sheet-backdrop{display:none!important}}
+
+/* ---- v19 polish + halal/kosher ---- */
+:root{--radius:18px}
+.card{border-radius:var(--radius);box-shadow:0 2px 14px rgba(20,40,60,.06)}
+.hero{background-image:radial-gradient(circle at 85% 15%,rgba(255,255,255,.28) 0 42px,transparent 43px),radial-gradient(circle at 70% 90%,rgba(255,255,255,.16) 0 30px,transparent 31px)}
+.cat-card,.tool-card,.promo-card{transition:transform .15s ease,box-shadow .15s ease}
+@media (hover:hover){.cat-card:hover,.tool-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,40,60,.12)}}
+.diet-card{background:linear-gradient(150deg,var(--card),rgba(46,160,90,.08))}
+[data-theme="dark"] .diet-card{background:linear-gradient(150deg,var(--card),rgba(46,160,90,.14))}
+.diet-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.diet-pill{border:1.5px solid transparent;font-weight:650}
+.diet-halal{background:#e3f5e9;color:#0d5c2e;border-color:#8fd3a8}
+.diet-kosher{background:#e4ecfd;color:#1c3f8f;border-color:#9db8f0}
+.diet-vegetarian{background:#eef7dc;color:#47650f;border-color:#bcd98a}
+.diet-vegan{background:#dcf5ec;color:#0a5c46;border-color:#7fd4ba}
+[data-theme="dark"] .diet-halal{background:#123c24;color:#9fe8bb}
+[data-theme="dark"] .diet-kosher{background:#16294f;color:#b3c9f7}
+[data-theme="dark"] .diet-vegetarian{background:#2c3d10;color:#d3ec9e}
+[data-theme="dark"] .diet-vegan{background:#0d3d30;color:#8fe6cc}
+.diet-pill.on{outline:2.5px solid currentColor;outline-offset:1px}
+.flag-pill{background:#fdf0e0;color:#8a4b08;border:1.5px dashed #e0a85c}
+[data-theme="dark"] .flag-pill{background:#3d2a10;color:#f2c98a}
+.flag-pill.on{outline:2.5px solid #d98a1f;outline-offset:1px}
+.pill.suggest{border:1.5px dashed var(--accent);background:transparent}
+.diet-filter{border:1.5px dashed var(--border);border-radius:14px;padding:10px 12px;margin:10px 0}
+.diet-kpis{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.warn-t{color:#9a5b00}[data-theme="dark"] .warn-t{color:#f2c98a}
+.dish-card{transition:transform .15s ease}
+@media (prefers-reduced-motion:reduce){.cat-card,.tool-card,.promo-card,.dish-card{transition:none}}
+html.a11y-motion .cat-card,html.a11y-motion .tool-card,html.a11y-motion .promo-card,html.a11y-motion .dish-card{transition:none!important;transform:none!important}
+@media print{.diet-filter{display:none!important}}

@@ -35,7 +35,7 @@ console.log(n+' tests passed');
 // --- v7 fun layer ---
 t('badges trilingual + earned logic',()=>{C.BADGES.forEach(b=>assert.ok(b.en&&b.ar&&b.he&&b.hint.en&&b.hint.ar&&b.hint.he,b.id));
   const st={equipment:[],temps:[{type:'fridge',value:3}],checks:{},dishes:[1,2,3,4,5].map(i=>({name:'d'+i})),game:{points:0,wins:{quiz:1}}};
-  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,18);
+  const e=C.earnedBadges(st,'2026-12-18');assert.strictEqual(e.length,19);
   assert.ok(e.find(b=>b.id==='first-log').earned&&e.find(b=>b.id==='quiz-whiz').earned&&e.find(b=>b.id==='menu-maker').earned);
   assert.ok(!e.find(b=>b.id==='temp-pro').earned)});
 t('daily challenge deterministic trilingual',()=>{const a=C.dailyChallenge('2026-12-18');assert.strictEqual(a.id,C.dailyChallenge('2026-12-18').id);C.CHALLENGES.forEach(c=>assert.ok(c.en&&c.ar&&c.he))});
@@ -77,7 +77,7 @@ t('inspector questions from records, correct in options, unique options',()=>{
     qs.forEach(q=>{assert.ok(q.options.includes(q.correct),q.kind);assert.strictEqual(new Set(q.options).size,q.options.length,q.kind+' dup '+q.options)});}
   const empty=C.inspectorQuestions({},'2026-12-18',3);assert.strictEqual(empty.length,5)});
 t('new badges inspector + bacteria',()=>{const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],game:{points:0,wins:{inspector:1},dangerSessions:1}},'2026-12-18');
-  assert.strictEqual(b.length,18);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
+  assert.strictEqual(b.length,19);assert.ok(b.find(x=>x.id==='inspector-pro').earned);assert.ok(b.find(x=>x.id==='bacteria-buster').earned)});
 console.log('v11 core additions passed');
 
 // --- v13 guest checker / fitness / cooking ---
@@ -122,7 +122,7 @@ t('cooking CCP evaluate + stats + dashboard/points',()=>{
 t('v13 badges guest/fit/cooking',()=>{
   const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],fitness:[{date:'2026-12-18',symptoms:[]}],
     cooking:[{value:80},{value:76},{value:90}],game:{points:0,wins:{},guestChecks:1}},'2026-12-18');
-  assert.strictEqual(b.length,18);
+  assert.strictEqual(b.length,19);
   assert.ok(b.find(x=>x.id==='guest-guardian').earned);
   assert.ok(b.find(x=>x.id==='fit-team').earned);
   assert.ok(b.find(x=>x.id==='cooking-pro').earned);});
@@ -155,7 +155,7 @@ t('v14 ask saffy intent trilingual',()=>{
 t('v14 badges change/rescue/ask',()=>{
   const b=C.earnedBadges({checks:{},temps:[],equipment:[],dishes:[],
     allergenChanges:[{readBy:['RJ']}],rescueBags:[{meals:1}],game:{points:0,wins:{},asks:2}},'2026-12-18');
-  assert.strictEqual(b.length,18);
+  assert.strictEqual(b.length,19);
   assert.ok(b.find(x=>x.id==='change-guard').earned);
   assert.ok(b.find(x=>x.id==='rescue-hero').earned);
   assert.ok(b.find(x=>x.id==='ask-saffy').earned);});
@@ -182,3 +182,49 @@ t('v17 smart suggestions prioritized + pins/recent',()=>{
   assert.deepStrictEqual(C.togglePin(['a'],'b'),['b','a']);assert.deepStrictEqual(C.togglePin(['b','a'],'b'),['a']);
   assert.deepStrictEqual(C.pushRecent(['a','b'],'b'),['b','a']);});
 console.log('v17 core additions passed');
+// ---- v19 halal/kosher ----
+t('v19 diet sanitize + cert states',()=>{
+  assert.deepStrictEqual(C.validDiets(['halal','bogus','kosher','halal']),['halal','kosher']);
+  assert.deepStrictEqual(C.validDietFlags(['pork','x']),['pork']);
+  const dd=C.dishDiet({diets:['halal'],flags:['meat'],kosherType:'bogus',certStatus:'certified',certifier:'  ABC ',certExpiry:'2027-01-01'});
+  assert.strictEqual(dd.kosherType,'');assert.strictEqual(dd.certifier,'ABC');
+  assert.strictEqual(C.certState({certStatus:'self'},'2026-12-19').status,'self');
+  assert.strictEqual(C.certState({certStatus:'certified',certExpiry:'2027-06-01'},'2026-12-19').status,'certified');
+  assert.strictEqual(C.certState({certStatus:'certified',certExpiry:'2027-01-05'},'2026-12-19').status,'expiring');
+  assert.strictEqual(C.certState({certStatus:'certified',certExpiry:'2026-12-01'},'2026-12-19').status,'expired');
+  assert.strictEqual(C.certState({certStatus:'none'},'2026-12-19').status,'none');});
+t('v19 cert alerts sorted expired first',()=>{
+  const a=C.certAlerts([{name:'A',certStatus:'certified',certExpiry:'2027-01-02'},{name:'B',certStatus:'certified',certExpiry:'2026-12-01'},{name:'C',certStatus:'self'}],'2026-12-19');
+  assert.strictEqual(a.length,2);assert.strictEqual(a[0].dish.name,'B');});
+t('v19 filterDiet halal/kosher/vegan/avoid/certifiedOnly',()=>{
+  const ds=[{name:'Hummus',diets:['halal','kosher','vegan'],flags:[],certStatus:'self'},
+            {name:'Fish',diets:['halal','kosher'],flags:[],certStatus:'certified',certExpiry:'2027-06-01'},
+            {name:'Pork',diets:[],flags:['pork','meat'],certStatus:'none'},
+            {name:'Cake',diets:['vegetarian'],flags:['gelatin','dairy'],certStatus:'none'}];
+  assert.strictEqual(C.filterDiet(ds,{diets:['halal']},'2026-12-19').length,2);
+  assert.strictEqual(C.filterDiet(ds,{diets:['vegan']},'2026-12-19').length,1);
+  assert.strictEqual(C.filterDiet(ds,{avoidFlags:['pork','gelatin']},'2026-12-19').length,2);
+  const co=C.filterDiet(ds,{diets:['kosher'],certifiedOnly:true},'2026-12-19');
+  assert.strictEqual(co.length,1);assert.strictEqual(co[0].name,'Fish');});
+t('v19 flag detection trilingual suggestion only',()=>{
+  assert.ok(C.detectDietFlags('pork sausage, red wine').includes('pork'));
+  assert.ok(C.detectDietFlags('pork sausage, red wine').includes('alcohol'));
+  assert.ok(C.detectDietFlags('لحم خنزير ونبيذ').includes('pork'));
+  assert.ok(C.detectDietFlags('בשר חזיר ויין').includes('alcohol'));
+  assert.ok(C.detectDietFlags('chicken and cheese').includes('meat'));
+  assert.ok(C.detectDietFlags('chicken and cheese').includes('dairy'));
+  assert.deepStrictEqual(C.detectDietFlags('tahini lemon parsley'),[]);});
+t('v19 menu decode keeps diet, search + ask diet',()=>{
+  const m=C.decodeMenu(C.encodeMenu({name:'Demo',dishes:[{name:'Fish',price:'1',allergens:[],diets:['halal','bogus'],flags:['meat'],kosherType:'pareve',certStatus:'certified',certifier:'ABC',certExpiry:'2027-01-01'}]}));
+  assert.deepStrictEqual(m.dishes[0].diets,['halal']);assert.strictEqual(m.dishes[0].certifier,'ABC');
+  assert.strictEqual(C.searchDishes([{name:'Fish',diets:['halal']}],'حلال').length,1);
+  assert.strictEqual(C.searchDishes([{name:'Fish',diets:['kosher'],certifier:'ABC'}],'כשר').length,1);
+  assert.strictEqual(C.askIntent('which dishes are halal?').intent,'diet');
+  assert.strictEqual(C.askIntent('מה כשר?').intent,'diet');});
+t('v19 welcome table badge + cert suggestion + checklist items',()=>{
+  const st={checks:{},temps:[],equipment:[],expiry:[],game:{},dishes:[{name:'Hummus',diets:['halal','vegan'],certStatus:'self'}]};
+  assert.ok(C.earnedBadges(st,'2026-12-19').find(b=>b.id==='welcome-table').earned);
+  const total=Object.values(C.CHECKS).reduce((a,c)=>a+c.length,0);assert.strictEqual(total,18);
+  const st2={mode:'business',equipment:[],temps:[],checks:{},expiry:[],fitness:[],cooking:[],staff:[],allergenChanges:[],game:{challengeDone:{}},settings:{},dishes:[{name:'Fish',diets:['kosher'],certStatus:'certified',certExpiry:'2026-12-01'}]};
+  assert.ok(C.smartSuggestions(st2,'2026-12-19',10).some(x=>x.id==='diet'));});
+console.log('v19 core additions passed');
