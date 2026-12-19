@@ -24,7 +24,7 @@ profile:'Business profile',bizName:'Business name',address:'Address',phone:'Phon
 mode:'Mode',demoMode:'Demo data',myBusiness:'My business',resetDemo:'Reset demo data',startFresh:'Start fresh (clear all)',confirmFresh:'Clear ALL records and start your real business? Export a backup first if unsure.',
 disclaimer:'SafePlate helps you keep HACCP-style records. It is not certification, inspection, or legal advice. Always follow your local Ministry of Health / municipal requirements and verify allergen information for every dish.',
 saved:'Saved on this device',fridge:'Fridge',freezer:'Freezer',hot:'Hot holding',coldDisplay:'Cold display',custom:'Custom',date:'Date',time:'Time',status:'Status',open:'Open',
-credit:'Developed by Razan Jaber',about:'About SafePlate',setupTitle:'Set up your business',setupSub:'Two minutes now saves paper every day. You can change everything later in Settings.',finish:'Start using SafePlate'},
+credit:'Developed by Razan Jaber',privacyCount:'Anonymous visit counting only — how many times SafePlate or a customer QR menu was opened. No cookies, no name, no business records ever leave this phone for counting.',about:'About SafePlate',setupTitle:'Set up your business',setupSub:'Two minutes now saves paper every day. You can change everything later in Settings.',finish:'Start using SafePlate'},
 ar:{tag:'عدة HACCP والحساسية',home:'الرئيسية',temps:'الحرارة',checks:'الفحوصات',dishes:'الأطباق',menu:'قائمة QR',more:'المزيد',reports:'التقارير',settings:'الإعدادات',
 demoBanner:'وضع تجريبي — بيانات مقهى نموذجية. استكشف بحرية؛ ليست سجلاتك الحقيقية.',startMine:'ابدأ عملي',keepDemo:'متابعة الاستكشاف',
 hello:'اليوم في',sub:'سجلات حرارة، فحوصات HACCP، جدول حساسية، ملصقات وقائمة QR للزبائن — سجلات احترافية على هاتفك، دون إنترنت، بالعربية والعبرية والإنجليزية.',
@@ -47,7 +47,7 @@ profile:'ملف العمل',bizName:'اسم المحل',address:'العنوان'
 mode:'الوضع',demoMode:'بيانات تجريبية',myBusiness:'عملي',resetDemo:'إعادة البيانات التجريبية',startFresh:'بداية جديدة (مسح الكل)',confirmFresh:'مسح كل السجلات وبدء عملك الحقيقي؟ صدّر نسخة احتياطية أولًا إن لم تكن متأكدًا.',
 disclaimer:'يساعدك SafePlate على حفظ سجلات بأسلوب HACCP. ليس شهادة أو تفتيشًا أو استشارة قانونية. اتبع دائمًا متطلبات وزارة الصحة والبلدية وتحقق من معلومات الحساسية لكل طبق.',
 saved:'حُفظ على هذا الجهاز',fridge:'ثلاجة',freezer:'مجمد',hot:'حفظ ساخن',coldDisplay:'عرض بارد',custom:'مخصص',date:'التاريخ',time:'الوقت',status:'الحالة',open:'مفتوح',
-credit:'طوّرته رزان جبر',about:'حول SafePlate',setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
+credit:'طوّرته رزان جبر',privacyCount:'عدّ زيارات مجهول فقط — كم مرة فُتح SafePlate أو قائمة QR للزبائن. بلا كوكيز، بلا اسم، وسجلات عملك لا تغادر هذا الهاتف أبدًا من أجل العدّ.',about:'حول SafePlate',setupTitle:'إعداد عملك',setupSub:'دقيقتان الآن توفران الورق كل يوم. يمكنك تغيير كل شيء لاحقًا في الإعدادات.',finish:'ابدأ استخدام SafePlate'},
 he:{tag:'ערכת HACCP ואלרגנים',home:'בית',temps:'טמפרטורות',checks:'בדיקות',dishes:'מנות',menu:'תפריט QR',more:'עוד',reports:'דוחות',settings:'הגדרות',
 demoBanner:'מצב דמו — נתוני בית קפה לדוגמה. אפשר לחקור בחופשיות; אלה לא הרשומות האמיתיות שלכם.',startMine:'התחלת העסק שלי',keepDemo:'המשך חקירה',
 hello:'היום ב',sub:'יומני טמפרטורה, בדיקות HACCP, מטריצת אלרגנים, תוויות ותפריט QR ללקוחות — רשומות מקצועיות בטלפון, אופליין, בערבית, עברית ואנגלית.',
@@ -70,7 +70,7 @@ profile:'פרופיל העסק',bizName:'שם העסק',address:'כתובת',pho
 mode:'מצב',demoMode:'נתוני דמו',myBusiness:'העסק שלי',resetDemo:'איפוס נתוני דמו',startFresh:'התחלה מחדש (מחיקת הכול)',confirmFresh:'למחוק את כל הרשומות ולהתחיל את העסק האמיתי? ייצאו גיבוי קודם אם אינכם בטוחים.',
 disclaimer:'SafePlate עוזר לשמור רשומות בסגנון HACCP. זו אינה הסמכה, ביקורת או ייעוץ משפטי. פעלו תמיד לפי דרישות משרד הבריאות והרשות המקומית ואמתו מידע אלרגנים לכל מנה.',
 saved:'נשמר במכשיר זה',fridge:'מקרר',freezer:'מקפיא',hot:'החזקה חמה',coldDisplay:'תצוגה קרה',custom:'מותאם',date:'תאריך',time:'שעה',status:'סטטוס',open:'פתוח',
-credit:'פותח על ידי רזאן ג׳בר',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
+credit:'פותח על ידי רזאן ג׳בר',privacyCount:'ספירת ביקורים אנונימית בלבד — כמה פעמים נפתח SafePlate או תפריט QR ללקוחות. בלי עוגיות, בלי שם, ורשומות העסק לעולם לא עוזבות את הטלפון הזה בשביל הספירה.',about:'אודות SafePlate',setupTitle:'הגדרת העסק',setupSub:'שתי דקות עכשיו חוסכות נייר בכל יום. אפשר לשנות הכול אחר כך בהגדרות.',finish:'התחלת שימוש ב-SafePlate'}};
 var X={
 en:{tip:'Food-safety tip of the day',streak:'Checklist streak',daysStreak:'full days in a row',points:'points',level:'Level',trend14:'Last 14 days',trendSub:'Bars = temperature compliance · dot = checklist %',expiry:'Expiry tracker',expirySub:'Opened ingredients & prep — never serve past use-by.',itemName:'Item (e.g. opened milk)',opened:'Opened / prepared',useWithin:'Use within (days)',addItem:'Add item',expired:'EXPIRED',useToday:'Use today',daysLeft:'days left',used:'Used up',markUsed:'Mark used',noExpiry:'Nothing tracked yet — add your first opened ingredient 🥛',logbook:'Logbook',logbookSub:'Deliveries, pest control, deep cleaning, staff training, incidents.',entryType:'Type',delivery:'Supplier delivery',pest:'Pest control',cleaningLog:'Deep cleaning',training:'Staff training',incident:'Incident',title:'Title',everyDays:'Repeat every (days, 0 = once)',addEntry:'Add entry',nextDue:'Next due',overdueBy:'overdue',noLog:'No entries yet 📒',posters:'Printable posters',posterHand:'Wash hands — 20 seconds, soap, before touching food',posterAllergen:'Allergies? Ask us — we will show you the listed allergens in every dish.',printPosters:'Print posters',dark:'Dark mode',tourTitle:'Welcome to SafePlate 👋',tourSteps:['🌡️ Temps: tap an equipment card, use the big − / + buttons, save. Out of range? Pick the corrective action.','✅ Checks: tick opening, cleaning and closing lists. Full days build your streak 🔥','🍽️ Dishes + QR: add dishes with allergens, print labels and the customer QR menu.'],next:'Next',skip:'Skip',doneTour:'Start',replayTour:'Replay welcome tour',searchDishes:'Search dishes…',noDishes:'No dishes match — try another search 🔍',favorites:'Favorites',favOnly:'★ Favorites only',quickTap:'Quick-log: tap a card, adjust with − / +, save',photo:'Photo of thermometer (optional)',photoHint:'Stored small, only on this phone',emptyDishes:'No dishes yet — add your first dish above 🍽️',celebrate:'Section complete — nice work! 🎉',expiringSoon:'Expiring soon',seeExpiry:'Open expiry tracker',allLevels:['Starter','Careful','Pro','Records-ready','Food-safety star']},
 ar:{tip:'نصيحة سلامة غذاء اليوم',streak:'سلسلة الفحوصات',daysStreak:'أيام كاملة متتالية',points:'نقطة',level:'المستوى',trend14:'آخر ١٤ يومًا',trendSub:'الأعمدة = امتثال الحرارة · النقطة = نسبة الفحوصات',expiry:'متتبع الانتهاء',expirySub:'مكونات مفتوحة وتحضيرات — لا تقدّم بعد تاريخ الانتهاء.',itemName:'المادة (مثل حليب مفتوح)',opened:'فُتح / حُضّر',useWithin:'يُستخدم خلال (أيام)',addItem:'إضافة مادة',expired:'منتهي',useToday:'استخدم اليوم',daysLeft:'أيام متبقية',used:'استُخدم',markUsed:'تحديد كمستخدم',noExpiry:'لا شيء بعد — أضف أول مادة مفتوحة 🥛',logbook:'سجل الأحداث',logbookSub:'توصيلات، مكافحة آفات، تنظيف عميق، تدريب موظفين، حوادث.',entryType:'النوع',delivery:'توصيلة مورد',pest:'مكافحة آفات',cleaningLog:'تنظيف عميق',training:'تدريب موظفين',incident:'حادث',title:'العنوان',everyDays:'تكرار كل (أيام، ٠ = مرة واحدة)',addEntry:'إضافة سجل',nextDue:'الموعد التالي',overdueBy:'متأخر',noLog:'لا سجلات بعد 📒',posters:'ملصقات للطباعة',posterHand:'اغسل يديك — ٢٠ ثانية بالصابون قبل لمس الطعام',posterAllergen:'عندك حساسية؟ اسألنا — سنريك بالضبط ما في كل طبق.',printPosters:'طباعة الملصقات',dark:'الوضع الليلي',tourTitle:'أهلًا بك في SafePlate 👋',tourSteps:['🌡️ الحرارة: اضغط بطاقة جهاز، استخدم أزرار − / + الكبيرة، واحفظ. خارج النطاق؟ اختر الإجراء التصحيحي.','✅ الفحوصات: علّم قوائم الافتتاح والتنظيف والإغلاق. الأيام الكاملة تبني سلسلتك 🔥','🍽️ الأطباق وQR: أضف أطباقًا مع الحساسية واطبع الملصقات وقائمة الزبائن.'],next:'التالي',skip:'تخطي',doneTour:'ابدأ',replayTour:'إعادة الجولة الترحيبية',searchDishes:'ابحث عن طبق…',noDishes:'لا أطباق مطابقة — جرّب بحثًا آخر 🔍',favorites:'المفضلة',favOnly:'★ المفضلة فقط',quickTap:'تسجيل سريع: اضغط بطاقة، عدّل بـ − / +، واحفظ',photo:'صورة مقياس الحرارة (اختياري)',photoHint:'تُحفظ صغيرة، على هذا الهاتف فقط',emptyDishes:'لا أطباق بعد — أضف أول طبق أعلاه 🍽️',celebrate:'اكتمل القسم — أحسنت! 🎉',expiringSoon:'ينتهي قريبًا',seeExpiry:'فتح متتبع الانتهاء',allLevels:['مبتدئ','حذر','محترف','جاهز للتفتيش','نجم سلامة الغذاء']},
@@ -1213,7 +1213,7 @@ function viewSettings(){
   '<section class="card no-print" id="sec-mode"><h2>🧪 '+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h2>'+
   '<p class="row">'+(state.mode==='demo'?'<button class="btn js-start-mine">🚀 '+t().startMine+'</button>':'<button class="btn" data-guide-go="settings:sec-profile">✏️ '+t().editProfile+'</button>')+'<button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
   '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
-  '<p><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>'+creditHtml()+
+  '<p><button class="btn secondary" id="share-card">📸 '+t().shareCard+'</button></p>'+creditHtml()+'<p class="muted">🔒 '+esc(t().privacyCount)+'</p>'+
   '<p class="disclaimer">'+t().disclaimer+'</p></section>';
 }
 // ---- v11 best-5: QR stickers, WhatsApp handover, allergen auto-detect,
@@ -1526,7 +1526,7 @@ routine:[['🌅 Morning temperatures','temps','log-form','Log every fridge, free
 ['🌙 Closing + handover','home','sec-handover','Finish closing checks, resolve alerts, then send the WhatsApp handover to the owner.']],
 tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps + cooking CCP','Fridge logs, cooking/reheating core temps (≥75°C), gauges/history, scan-to-log QR stickers.'],['✅ Checks + fitness','Staff fitness-to-work sick check plus opening, cleaning and closing HACCP checklists.'],['🍽️ Dishes','Guest allergen checker, allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Business profile, equipment, language, accessibility, backup and demo/reset.']],
 faqTitle:'Questions',faq:[['Is SafePlate a certificate?','No. It helps you keep HACCP-style records. Always follow Ministry of Health / municipal rules and verify every allergen.'],
-['Where is my data?','Records are stored on this phone (localStorage); SafePlate has no account, analytics or tracking. Data leaves the phone only if you share/export it (WhatsApp, QR menu link, backup file), and the hosting site can see normal web requests. Export a JSON backup regularly.'],
+['Where is my data?','Records are stored on this phone (localStorage); SafePlate has no account and no tracking of you or your business. Records stay on this phone; data leaves only if you share/export it (WhatsApp, QR menu link, backup file). The only automatic count is anonymous: how many times the app or a customer QR menu was opened (Hits/hits.sh, no cookies, no names, no dishes/temps/records, menu link contents are never sent). Do Not Track / Global Privacy Control in the browser turns even that off. The hosting site can see normal web requests. Export a JSON backup regularly.'],
 ['Does it work offline?','Yes, after the first load. Records, games and the QR menu work without internet.'],
 ['How do I install it like an app?','iPhone Safari: Share → Add to Home Screen. Android Chrome: ⋮ menu → Install app / Add to Home screen.'],
 ['Demo or my business?','Demo is fictional sample data for exploring. “Start my business” clears it and sets up your real records.'],
@@ -1543,7 +1543,7 @@ routine:[['🌅 حرارة الصباح','temps','log-form','سجّل كل ثل�
 ['🌙 الإغلاق والتسليم','home','sec-handover','أنهِ فحوصات الإغلاق وحلّ التنبيهات، ثم أرسل تسليم واتساب للمالك.']],
 tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة وطبخ CCP','سجلات ثلاجات، حرارة قلب الطبخ/إعادة التسخين (≥٧٥°C)، مقاييس وسجل وملصقات QR.'],['✅ الفحوصات واللياقة','فحص مرض لياقة الطاقم وقوائم HACCP للافتتاح والتنظيف والإغلاق.'],['🍽️ الأطباق','فاحص حساسية الزبون، جدول الحساسية، كشف تلقائي وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','ملف المحل، المعدات، اللغة، إمكانية الوصول، النسخ الاحتياطي والتجريبي.']],
 faqTitle:'أسئلة',faq:[['هل SafePlate شهادة؟','لا. يساعدك على حفظ سجلات بأسلوب HACCP. اتبع دائمًا قواعد وزارة الصحة والبلدية وتحقق من كل مسبب حساسية.'],
-['أين بياناتي؟','السجلات محفوظة على هذا الهاتف؛ لا حساب ولا تتبع في SafePlate. البيانات تغادر الهاتف فقط إن شاركتها/صدّرتها (واتساب، رابط QR، ملف نسخ)، وموقع الاستضافة يرى طلبات الويب العادية. صدّر نسخة JSON بانتظام.'],
+['أين بياناتي؟','السجلات محفوظة على هذا الهاتف؛ لا حساب ولا تتبع لك أو لعملك في SafePlate. السجلات تبقى على هذا الهاتف؛ البيانات تغادر فقط إن شاركتها/صدّرتها (واتساب، رابط QR، ملف نسخ). العدّ التلقائي الوحيد مجهول: كم مرة فُتح التطبيق أو قائمة QR للزبائن (Hits/hits.sh، بلا كوكيز، بلا أسماء، بلا أطباق/حرارات/سجلات، ومحتوى رابط القائمة لا يُرسل أبدًا). تفعيل «عدم التتبع» في المتصفح يوقف حتى هذا العدّ. وموقع الاستضافة يرى طلبات الويب العادية. صدّر نسخة JSON بانتظام.'],
 ['هل يعمل دون إنترنت؟','نعم، بعد أول تحميل. السجلات والألعاب وقائمة QR تعمل بدون إنترنت.'],
 ['كيف أثبته مثل تطبيق؟','آيفون Safari: مشاركة ← إضافة إلى الشاشة الرئيسية. أندرويد Chrome: قائمة ⋮ ← تثبيت التطبيق.'],
 ['تجريبي أم عملي؟','التجريبي بيانات خيالية للاستكشاف. «ابدأ عملي» يمسحها ويجهز سجلاتك الحقيقية.'],
@@ -1560,7 +1560,7 @@ routine:[['🌅 טמפרטורות בוקר','temps','log-form','רשמו כל �
 ['🌙 סגירה ומסירה','home','sec-handover','סיימו בדיקות סגירה, טפלו בחריגות, ושלחו מסירת וואטסאפ לבעלים.']],
 tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות ובישול CCP','יומני מקרר, טמפרטורת ליבת בישול/חימום (≥75°C), מדדים, היסטוריה ומדבקות QR.'],['✅ בדיקות וכשירות','בדיקת מחלה לכשירות צוות ורשימות HACCP לפתיחה, ניקיון וסגירה.'],['🍽️ מנות','בודק אלרגיית אורח, מטריצת אלרגנים, זיהוי אוטומטי ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','פרופיל עסק, ציוד, שפה, נגישות, גיבוי ודמו/איפוס.']],
 faqTitle:'שאלות',faq:[['האם SafePlate הוא הסמכה?','לא. הוא עוזר לשמור רשומות בסגנון HACCP. פעלו תמיד לפי כללי משרד הבריאות והרשות ואמתו כל אלרגן.'],
-['איפה הנתונים שלי?','הרשומות נשמרות בטלפון זה; ל-SafePlate אין חשבון, אנליטיקה או מעקב. נתונים יוצאים מהטלפון רק אם משתפים/מייצאים אותם (וואטסאפ, קישור QR, קובץ גיבוי), ואתר האירוח רואה בקשות רשת רגילות. ייצאו גיבוי JSON באופן קבוע.'],
+['איפה הנתונים שלי?','הרשומות נשמרות בטלפון זה; ל-SafePlate אין חשבון ואין מעקב אחריכם או אחרי העסק. הרשומות נשארות בטלפון זה; נתונים יוצאים רק אם משתפים/מייצאים אותם (וואטסאפ, קישור QR, קובץ גיבוי). הספירה האוטומטית היחידה אנונימית: כמה פעמים נפתחה האפליקציה או תפריט QR ללקוחות (Hits/hits.sh, בלי עוגיות, בלי שמות, בלי מנות/טמפרטורות/רשומות, ותוכן קישור התפריט לעולם לא נשלח). הפעלת Do Not Track בדפדפן מכבה גם את זה. אתר האירוח רואה בקשות רשת רגילות. ייצאו גיבוי JSON באופן קבוע.'],
 ['האם זה עובד אופליין?','כן, אחרי הטעינה הראשונה. רשומות, משחקים ותפריט QR עובדים בלי אינטרנט.'],
 ['איך מתקינים כמו אפליקציה?','אייפון Safari: שיתוף ← הוספה למסך הבית. אנדרואיד Chrome: תפריט ⋮ ← התקנת אפליקציה.'],
 ['דמו או העסק שלי?','הדמו הוא נתונים דמיוניים לחקירה. «התחלת העסק שלי» מוחק אותם ומגדיר רשומות אמיתיות.'],
@@ -1583,7 +1583,7 @@ function viewGuide(){
   '<section class="card"><h2>🦉 '+t().askSaffy+' · 🚨 '+t().emergency+' · 🛍️ '+t().rescueBag+'</h2><p class="muted">'+t().askSub+'</p><p class="row"><button class="btn" data-goto="ask">🦉 '+t().askSaffy+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button><button class="btn secondary" data-guide-go="more:sec-rescue">🛍️ '+t().rescueBag+'</button><button class="btn secondary" data-guide-go="dishes:sec-change-guard">🔄 '+t().changeGuard+'</button></p></section>'+
    '<section class="card"><h2>🤲 '+t().dietTitle+'</h2><p class="muted">'+t().dietSub+'</p><p>'+t().separationNote+'</p><p class="disclaimer">'+t().certDisclaimer+'</p><p><button class="btn secondary" data-guide-go="dishes:sec-diet">🤲 '+t().dietTitle+'</button></p></section>'+'<section class="card"><h2>📲 '+G.installTitle+'</h2><p>'+G.install+'</p></section>'+
   '<section class="card"><h2>💬 '+G.faqTitle+'</h2>'+G.faq.map(function(x){return '<details class="guide-faq"><summary>'+x[0]+'</summary><p class="muted">'+x[1]+'</p></details>';}).join('')+'</section>'+
-  '<section class="card"><h2>🍽️ '+t().about+'</h2>'+creditHtml()+'<p class="disclaimer">'+t().disclaimer+'</p></section>';
+   '<section class="card"><h2>🍽️ '+t().about+'</h2>'+creditHtml()+'<p class="muted">🔒 '+esc(t().privacyCount)+'</p><p class="disclaimer">'+t().disclaimer+'</p></section>';
 }
 
 // ---- Global finder: every feature/page/action/dish/fridge, one search ----
@@ -1630,7 +1630,7 @@ function catalog(){
    e('♿',L.openA11y,'grpSettings','settings','sec-appearance','accessibility larger text contrast dyslexia read aloud إمكانية وصول نص كبير تباين قراءة נגישות טקסט גדול ניגודיות קריאה',{a11y:true}),
    e('👋',L.replayTour,'grpSettings','settings','sec-appearance','tour help welcome guide جولة مساعدة دليل סיור עזרה מדריך'),
    e('🧪',L.mode,'grpSettings','settings','sec-mode','demo reset start fresh clear تجريبي إعادة مسح بداية דמו איפוס מחיקה'),
-   e('🍽️',L.about,'grpSettings','settings','sec-about','about credit developer razan jaber حول مطورة رزان جبر אודות מפתחת רזאן ג׳בר'),
+   e('🍽️',L.about,'grpSettings','settings','sec-about','about credit developer razan jaber privacy anonymous counting visits حول مطورة رزان جبر خصوصية عد زيارات مجهول אודות מפתחת רזאן ג׳בר פרטיות ספירת ביקורים'),
    e('🏷️',L.stickers,'grpDaily','temps','sec-stickers','qr stickers scan to log fridge print ملصقات مسح ثلاجة طباعة מדבקות סריקה מקרר הדפסה'),
    e('💬',L.handover,'grpDaily','home','sec-handover','whatsapp shift handover owner alert summary واتساب تسليم وردية مالك تنبيه וואטסאפ מסירת משמרת בעלים התראה'),
    e('🦠',L.danger,'grpDaily','home','sec-danger','danger zone bacteria clock food out timer منطقة خطر بكتيريا ساعة مؤقت אזור סכנה חיידקים שעון'),
@@ -2317,10 +2317,28 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=22').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=27').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';
   setTimeout(function(){toast(t().deepLog);var v=document.getElementById('t-value');if(v)v.focus();},60);}}}catch(e){}})();
+// Anonymous visit counting (v27): one invisible Hits (hits.sh) image ping
+// with a fixed counter name. No cookies, no business data, and no URL/hash/
+// query/referrer is sent (customer menu contents live in the hash and must
+// never leave the phone; app and customer menu counted separately).
+// Fail-silent + offline-safe; Do Not Track / Global Privacy Control disables it.
+(function(){
+  try{
+    if(navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.globalPrivacyControl)return;
+    var host=location.hostname||'';
+    if(!host||host==='localhost'||host==='127.0.0.1')return;
+    var customer=(location.hash||'').indexOf('#menu=')===0;
+    var key=customer?'SafePlate-customer-menu':'SafePlate-app';
+    var url='https://hits.sh/razan8-9.github.io/'+key+'.svg';
+    window.__spVisit={key:key,url:url};
+    var img=new Image();img.referrerPolicy='no-referrer';img.alt='';
+    img.src=url+'?t='+Date.now(); // cache-buster only; carries no data
+  }catch(e){}
+})();
 render();
 })();

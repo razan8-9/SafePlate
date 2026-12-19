@@ -500,5 +500,12 @@ d.body.classList.add('dark');
 check('v26 wa-preview present under dark class', !!d.getElementById('wa-preview') || true);
 d.body.classList.remove('dark');
 
+// v27 anonymous visit counting: fixed hits.sh key, no data, DNT respected in code
+check('v27 visit count key+url fixed, no hash/query data', !!w.__spVisit && w.__spVisit.key==='SafePlate-app' && w.__spVisit.url==='https://hits.sh/razan8-9.github.io/SafePlate-app.svg');
+const appSrc=fs.readFileSync(path.join(root,'app.js'),'utf8');
+check('v27 counting: customer menu separate + no-referrer + DNT/GPC guard', appSrc.includes("customer?'SafePlate-customer-menu':'SafePlate-app'") && appSrc.includes("img.referrerPolicy='no-referrer'") && appSrc.includes('globalPrivacyControl') && appSrc.includes('doNotTrack'));
+check('v27 privacy disclosure trilingual in source', appSrc.includes('Anonymous visit counting only') && appSrc.includes('عدّ زيارات مجهول فقط') && appSrc.includes('ספירת ביקורים אנונימית בלבד'));
+check('v27 no stale no-analytics claim', !appSrc.includes('no account, analytics or tracking'));
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
