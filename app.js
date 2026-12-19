@@ -820,7 +820,12 @@ function woltHomeHtml(d,mood,saffyMsg,streak,pts,tip){
   var html='<section class="wolt-hero" id="sec-home"><div class="wolt-top"><div><p class="wolt-greet">'+greeting()+' 👋</p><h1>'+esc(displayName()||'SafePlate')+'</h1><p class="wolt-sub">'+t().whatToday+'</p></div><span class="wolt-mode">'+(state.mode==='demo'?'🧪 '+t().demoMode:'🏪 '+t().myBusiness)+'</span></div>'+
     saffyHtml(mood,saffyMsg)+
     '<label class="sr-only" for="home-search">'+t().finder+'</label><div class="wolt-search"><span aria-hidden="true">🔍</span><input id="home-search" type="search" value="'+esc(homeQuery)+'" placeholder="'+esc(t().searchHome)+'" autocomplete="off"><button data-goto="finder" aria-label="'+esc(t().allFeatures)+'">☰</button></div>'+searchResults+
-    '<div class="chip-row" role="tablist" aria-label="'+esc(t().categories)+'">'+cats.map(function(c){return '<button class="cat-chip'+(homeCat===c[0]?' active':'')+'" data-home-cat="'+c[0]+'" role="tab" aria-selected="'+(homeCat===c[0])+'">'+c[1]+' '+c[2]+'</button>';}).join('')+'</div></section>';
+    '<div class="chip-row" role="tablist" aria-label="'+esc(t().categories)+'">'+cats.map(function(c){var on=homeCat===c[0];return '<button type="button" class="cat-chip'+(on?' active':'')+'" data-home-cat="'+c[0]+'" role="tab" aria-selected="'+on+'">'+(on?'✓ ':'')+c[1]+' '+c[2]+'</button>';}).join('')+'</div>'+
+    (function(){var sel=cats.filter(function(c){return c[0]===homeCat;})[0]||cats[0];
+      var list=homeCat==='all'?tools:tools.filter(function(x){return x.cat===homeCat;});
+      return '<div class="cat-results" id="home-cat-results" aria-live="polite"><div class="cat-results-head"><b>'+sel[1]+' '+esc(sel[2])+'</b><span>'+list.length+' '+t().toolCount+'</span></div>'+
+      '<div class="cat-results-row">'+list.map(function(x){return '<button type="button" class="cat-tool" data-tool="'+x.id+'"><span>'+x.icon+'</span><b>'+esc(x.title)+'</b></button>';}).join('')+'</div></div>';})()+
+    '</section>';
   html+='<section class="tracker-card" id="sec-tracker"><div class="row" style="justify-content:space-between"><h2>🛵 '+t().liveRoutine+'</h2><span class="badge '+(tracker.percent===100?'ok':'warn')+'">'+tracker.done+'/'+tracker.total+' · '+tracker.percent+'%</span></div>'+
     '<div class="progress tracker-bar"><i style="width:'+tracker.percent+'%"></i></div><div class="tracker-steps">'+tracker.steps.map(function(s){return '<button class="tracker-step '+s.status+'" data-tracker="'+s.id+'" aria-label="'+esc(stepNames[s.id])+'"><span>'+(s.status==='done'?'✓':s.status==='alert'?'⚠️':s.icon)+'</span><small>'+esc(stepNames[s.id])+'</small></button>';}).join('')+'</div>'+
     (cur?'<p class="muted">'+tracker.remaining+' '+t().stepsLeft+' · '+t().aboutMin+' '+tracker.etaMinutes+' '+t().min+'</p><p><button class="btn" data-tracker="'+cur.id+'">'+cur.icon+' '+t().continueStep+': '+esc(stepNames[cur.id])+' ›</button></p>':'<p class="ok">'+t().routineDone+'</p>')+'</section>';
@@ -1687,7 +1692,14 @@ function bind(){
   // --- v17 Wolt home interactions ---
   var hs=document.getElementById('home-search');
   if(hs)hs.oninput=function(){homeQuery=hs.value;var pos=hs.selectionStart;render();var n=document.getElementById('home-search');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
-  document.querySelectorAll('[data-home-cat]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();var y=window.scrollY||0;homeCat=b.dataset.homeCat;render();window.scrollTo(0,y);var el=document.querySelector('[data-home-cat="'+homeCat+'"]');if(el){try{el.focus({preventScroll:true});}catch(err){}}};});
+  document.querySelectorAll('[data-home-cat]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();var y=window.scrollY||0;var row=b.parentElement;var rx=row?row.scrollLeft:0;homeCat=b.dataset.homeCat;render();window.scrollTo(0,y);
+    var el=document.querySelector('[data-home-cat="'+homeCat+'"]');
+    if(el){var r2=el.parentElement;if(r2){r2.scrollLeft=rx;
+      // Keep the tapped chip fully visible in its row (render resets row scroll).
+      try{var er=el.getBoundingClientRect(),rr=r2.getBoundingClientRect();
+        if(er.left<rr.left)r2.scrollLeft-=Math.ceil(rr.left-er.left)+8;
+        else if(er.right>rr.right)r2.scrollLeft+=Math.ceil(er.right-rr.right)+8;}catch(err){}}
+      try{el.focus({preventScroll:true});}catch(err){}}};});
   document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){openTool(b.dataset.tool);};});
   document.querySelectorAll('[data-pin]').forEach(function(b){b.onclick=function(e){e.stopPropagation();uiPrefs().pins=C.togglePin(uiPrefs().pins,b.dataset.pin);save(true);render();};});
   document.querySelectorAll('[data-open-sheet]').forEach(function(b){b.onclick=function(){
@@ -2248,6 +2260,9 @@ window.addEventListener('hashchange',render);
   // No tab-swipe: horizontal scrolling (chips/tool/promo rows) kept being read as a
   // tab swipe and threw Razan from Home to Temps (2026-12-18). Tabs are tapped only.
   appEl.addEventListener('touchstart',function(e){
+    // A fresh touch is a deliberate new tap: never let an earlier drag's
+    // ghost-click guard eat it (Razan: chips did nothing, 2026-12-19).
+    suppressClickUntil=0;
     if(e.touches&&e.touches[0]){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}
   },{passive:true});
   appEl.addEventListener('touchend',function(e){
@@ -2256,7 +2271,7 @@ window.addEventListener('hashchange',render);
       var dx=t0.clientX-sx,dy=t0.clientY-sy;
       // A horizontal drag (scrolling a chip/tool/promo row) must not fire a ghost
       // click on release and open whatever is under the finger.
-      if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){suppressClickUntil=Date.now()+450;suppressX=t0.clientX;suppressY=t0.clientY;}
+      if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){suppressClickUntil=Date.now()+350;suppressX=t0.clientX;suppressY=t0.clientY;}
     }catch(err){}
   },{passive:true});
   appEl.addEventListener('click',function(e){
@@ -2271,7 +2286,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=19').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=20').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

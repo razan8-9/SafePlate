@@ -438,3 +438,18 @@ body.a11y-contrast .tool-card,body.a11y-contrast .cat-card,body.a11y-contrast .t
 @media (prefers-reduced-motion:reduce){.cat-card,.tool-card,.promo-card,.dish-card{transition:none}}
 html.a11y-motion .cat-card,html.a11y-motion .tool-card,html.a11y-motion .promo-card,html.a11y-motion .dish-card{transition:none!important;transform:none!important}
 @media print{.diet-filter{display:none!important}}
+
+/* ---- v20 chip results: tapping a category shows its tools immediately ---- */
+.cat-chip{transition:background .15s ease,color .15s ease,transform .1s ease;-webkit-tap-highlight-color:transparent}
+.cat-chip:active{transform:scale(.96)}
+.cat-chip.active{box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.cat-results{margin-top:10px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:10px 12px 12px}
+.cat-results-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#fff;margin-bottom:8px}
+.cat-results-head span{opacity:.85;font-size:.85rem;font-weight:700}
+.cat-results-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.cat-results-row::-webkit-scrollbar{display:none}
+.cat-tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:86px;max-width:118px;min-height:64px;padding:9px 10px;border:0;border-radius:14px;background:#fff;color:#0b3d2e;-webkit-tap-highlight-color:transparent}
+.cat-tool span{font-size:1.35rem;line-height:1}
+.cat-tool b{font-size:.78rem;line-height:1.15;text-align:center}
+.cat-tool:active{transform:scale(.96)}
+@media print{.cat-results{display:none!important}}

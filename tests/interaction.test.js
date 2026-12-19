@@ -361,6 +361,39 @@ check('v18 plain-area swipe no longer switches tab', !!d.querySelector('.wolt-he
 clickTab('home');
 
 
+// --- v20 chip tap must visibly work (Razan: pressing chips did nothing) ---
+clickTab('home');
+const tapTouch=(el,x,y)=>{touch(el,'touchstart',x,y);touch(el,'touchend',x+3,y+2);
+  el.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:x+3,clientY:y+2}));};
+// Real finger tap (touchstart/touchend/click, tiny movement) on Daily safety
+tapTouch(dailyChip(),200,200);
+check('v20 real touch tap activates chip', dailyChip().classList.contains('active') && dailyChip().getAttribute('aria-selected')==='true');
+check('v20 tap shows tools immediately under chips', !!d.getElementById('home-cat-results') &&
+  d.getElementById('home-cat-results').textContent.includes('Daily safety') &&
+  d.querySelectorAll('#home-cat-results .cat-tool').length>=6 &&
+  d.querySelectorAll('.cat-card').length===1 && !!d.querySelector('.wolt-hero'));
+// Swipe the chip row, then IMMEDIATELY tap a chip near the lift point:
+// the old ghost guard ate this deliberate tap for 450ms.
+touch(dailyChip(),'touchstart',320,200); touch(dailyChip(),'touchend',190,204);
+tapTouch(d.querySelector('[data-home-cat="food"]'),195,204);
+check('v20 swipe then immediate tap still works', d.querySelector('[data-home-cat="food"]').classList.contains('active') &&
+  d.getElementById('home-cat-results').textContent.includes('Food'));
+// Ghost click with NO new touch after a drag is still swallowed
+touch(d.querySelector('[data-home-cat="food"]'),'touchstart',320,200);
+touch(d.querySelector('[data-home-cat="food"]'),'touchend',190,204);
+d.querySelector('[data-home-cat="daily"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:192,clientY:204}));
+check('v20 ghost click after drag still suppressed', d.querySelector('[data-home-cat="food"]').classList.contains('active'));
+// All restores everything, results panel lists all tools
+tapTouch(d.querySelector('[data-home-cat="all"]'),120,200);
+check('v20 All chip restores categories + all tools panel', d.querySelectorAll('.cat-card').length===7 &&
+  d.querySelector('[data-home-cat="all"]').classList.contains('active') &&
+  d.querySelectorAll('#home-cat-results .cat-tool').length>=20);
+// A tool inside the results panel actually opens
+d.querySelector('#home-cat-results [data-tool="temps"]').click();
+check('v20 results-panel tool opens', !!d.getElementById('log-form'));
+clickTab('home');
+
+
 // ---- v19 halal/kosher ----
 clickTab('home');
 check('v19 inclusive category + diet tool on home', !!d.querySelector('[data-home-cat="inclusive"]') && app().includes('Halal'));
