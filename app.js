@@ -86,6 +86,11 @@ en:{finder:'Find anything',finderSub:'Everything in SafePlate in one place — s
 ar:{finder:'ابحث عن أي شيء',finderSub:'كل شيء في SafePlate في مكان واحد — ابحث بالعربية أو العبرية أو الإنجليزية، اضغط، وتصل فورًا. بدون تدوير بين التبويبات.',searchAll:'ابحث عن ميزة أو طبق أو ثلاجة… مثل: ملصقات، labels, גיבוי',allFeatures:'كل الميزات',noResults:'لا نتائج — جرّب كلمة أخرى 🔍',results:'نتيجة',language:'اللغة',appearance:'المظهر والصوت',grpDaily:'كل يوم',grpFood:'الطعام والزبائن',grpFun:'لعب وتدريب',grpReports:'تقارير وسجلات',grpSettings:'الإعدادات',alertsTitle:'تنبيهات مفتوحة',trendTitle:'اتجاه ١٤ يومًا',staffTitle:'أحرف الموظفين',openA11y:'خيارات إمكانية الوصول',finderBtn:'ابحث في SafePlate',settingsBtn:'فتح الإعدادات'},
 he:{finder:'חיפוש הכול',finderSub:'כל SafePlate במקום אחד — חפשו בעברית, ערבית או אנגלית, לחצו, והגעתם. בלי לחפש בין לשוניות.',searchAll:'חיפוש תכונה, מנה או מקרר… למשל: תוויות, labels, ثلاجة',allFeatures:'כל התכונות',noResults:'אין תוצאות — נסו מילה אחרת 🔍',results:'תוצאות',language:'שפה',appearance:'מראה וצליל',grpDaily:'כל יום',grpFood:'מזון ולקוחות',grpFun:'משחק והדרכה',grpReports:'דוחות ורשומות',grpSettings:'הגדרות',alertsTitle:'חריגות פתוחות',trendTitle:'מגמת 14 ימים',staffTitle:'ראשי תיבות צוות',openA11y:'אפשרויות נגישות',finderBtn:'חיפוש ב-SafePlate',settingsBtn:'פתיחת הגדרות'}};
 ['en','ar','he'].forEach(function(l){Object.keys(N[l]).forEach(function(k){I[l][k]=N[l][k];});});
+var Q={
+en:{switchTool:'Switch tool',switchSub:'Tap any tool — no need to go Home first. Recent and pinned tools are at the top.',switchBtn:'Switch tool: open any tool without going Home',switchShort:'Tools'},
+ar:{switchTool:'بدّل الأداة',switchSub:'اضغط أي أداة — بدون رجوع للرئيسية. الأدوات الأخيرة والمثبتة في الأعلى.',switchBtn:'بدّل الأداة: افتح أي أداة بدون رجوع للرئيسية',switchShort:'أدوات'},
+he:{switchTool:'החלפת כלי',switchSub:'לחצו על כל כלי — בלי לחזור לבית. כלים אחרונים ונעוצים למעלה.',switchBtn:'החלפת כלי: פתיחת כל כלי בלי לחזור לבית',switchShort:'כלים'}};
+['en','ar','he'].forEach(function(l){Object.keys(Q[l]).forEach(function(k){I[l][k]=Q[l][k];});});
 
 var A11Y={
 en:{title:'Accessibility',text:'Larger text',contrast:'High contrast',motion:'Reduce motion',dyslexia:'Dyslexia-friendly spacing',targets:'Bigger touch targets',focus:'Strong focus highlight',read:'Read this screen aloud',stop:'Stop reading',close:'Close',normal:'Normal',large:'Large',xlarge:'Extra large',open:'Open accessibility options'},
@@ -846,10 +851,30 @@ function woltHomeHtml(d,mood,saffyMsg,streak,pts,tip){
     ['temps','checks','guest','qr','ask','emergency'].map(function(id){return toolCard(toolById(id));}).join('')+'</div></section>';
   return html;
 }
+function switchChip(tool){return '<button type="button" class="switch-chip" data-tool="'+tool.id+'"><span class="switch-chip-ic" aria-hidden="true">'+tool.icon+'</span><span class="switch-chip-label">'+esc(tool.title)+'</span></button>';}
+function quickSwitchHtml(){
+  return '<button type="button" id="switch-fab" data-open-switch="1" aria-label="'+esc(t().switchBtn)+'" aria-haspopup="dialog" title="'+esc(t().switchTool)+'"><span class="switch-fab-ic" aria-hidden="true">⇆</span><span>'+esc(t().switchShort)+'</span></button>';
+}
+function switchSheetBody(){
+  var cats=[['daily','🌡️',t().catDaily],['food','🥜',t().catFood],['inclusive','🤲',t().catInclusive],['customers','📱',t().catCustomers],['fun','🎮',t().catFun],['reports','📊',t().catReports],['emergency','🚨',t().catEmergency]];
+  var recent=uiPrefs().recent.map(toolById).filter(Boolean).slice(0,6);
+  var pins=uiPrefs().pins.map(toolById).filter(Boolean);
+  var body='<p class="muted">'+esc(t().switchSub)+'</p>';
+  if(recent.length)body+='<h3 class="switch-head">🕘 '+esc(t().recent)+'</h3><div class="switch-row">'+recent.map(switchChip).join('')+'</div>';
+  if(pins.length)body+='<h3 class="switch-head">★ '+esc(t().pinned)+'</h3><div class="switch-row">'+pins.map(switchChip).join('')+'</div>';
+  cats.forEach(function(c){
+    var list=toolDefs().filter(function(x){return x.cat===c[0];});
+    if(list.length)body+='<h3 class="switch-head">'+c[1]+' '+esc(c[2])+'</h3><div class="switch-row">'+list.map(switchChip).join('')+'</div>';
+  });
+  return body;
+}
 function sheetHtml(){
   if(!sheetState)return '';
   var title='',body='';
-  if(sheetState.type==='cat'){
+  if(sheetState.type==='switch'){
+    title='⇆ '+t().switchTool;
+    body=switchSheetBody();
+  }else if(sheetState.type==='cat'){
     var names={daily:t().catDaily,food:t().catFood,inclusive:t().catInclusive,customers:t().catCustomers,fun:t().catFun,reports:t().catReports,emergency:t().catEmergency};
     title=names[sheetState.cat]||t().categories;
     body='<div class="sheet-tools">'+toolDefs().filter(function(x){return x.cat===sheetState.cat;}).map(function(x){return toolCard(x);}).join('')+'</div>';
@@ -1554,6 +1579,7 @@ function viewGuide(){
   G.routine.map(function(r,i){return '<div class="guide-step'+(guideDone[i]?' done':'')+'"><label class="check guide-check"><input type="checkbox" data-guide-step="'+i+'" '+(guideDone[i]?'checked':'')+'><span><b>'+r[0]+'</b><br><span class="muted">'+r[3]+'</span></span></label><button class="btn secondary small" data-guide-go="'+r[1]+':'+r[2]+'">'+G.open+' ›</button></div>';}).join('')+
   (doneCount===G.routine.length?'<p class="ok">✓ '+G.routineDone+'</p>':'')+'</section>'+
   '<section class="card"><h2>🧭 '+G.tabsTitle+'</h2><div class="guide-tabs">'+G.tabs.map(function(x){return '<div class="guide-tab"><b>'+x[0]+'</b><span class="muted">'+x[1]+'</span></div>';}).join('')+'</div></section>'+
+  '<section class="card"><h2>⇆ '+t().switchTool+'</h2><p class="muted">'+t().switchSub+'</p><p><button class="btn" data-open-switch="1">⇆ '+t().switchTool+'</button></p></section>'+
   '<section class="card"><h2>🦉 '+t().askSaffy+' · 🚨 '+t().emergency+' · 🛍️ '+t().rescueBag+'</h2><p class="muted">'+t().askSub+'</p><p class="row"><button class="btn" data-goto="ask">🦉 '+t().askSaffy+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button><button class="btn secondary" data-guide-go="more:sec-rescue">🛍️ '+t().rescueBag+'</button><button class="btn secondary" data-guide-go="dishes:sec-change-guard">🔄 '+t().changeGuard+'</button></p></section>'+
    '<section class="card"><h2>🤲 '+t().dietTitle+'</h2><p class="muted">'+t().dietSub+'</p><p>'+t().separationNote+'</p><p class="disclaimer">'+t().certDisclaimer+'</p><p><button class="btn secondary" data-guide-go="dishes:sec-diet">🤲 '+t().dietTitle+'</button></p></section>'+'<section class="card"><h2>📲 '+G.installTitle+'</h2><p>'+G.install+'</p></section>'+
   '<section class="card"><h2>💬 '+G.faqTitle+'</h2>'+G.faq.map(function(x){return '<details class="guide-faq"><summary>'+x[0]+'</summary><p class="muted">'+x[1]+'</p></details>';}).join('')+'</section>'+
@@ -1626,7 +1652,8 @@ function catalog(){
    e('🛵',L.liveRoutine,'grpDaily','home','sec-tracker','live routine tracker progress steps متتبع روتين مباشر خطوات מעקב שגרה חי צעדים'),
    e('🔁',L.repeatTitle,'grpDaily','home','sec-repeat','repeat yesterday reorder routine measure again كرر مبارح روتين قياس חזרה אתמול שגרה מדידה'),
    e('★',L.pinned,'grpDaily','home',null,'pinned favourites favorites recent tools مفضلة مثبتة مؤخرا מועדפים נעוצים אחרונים'),
-   e('✨',L.forYou,'grpDaily','home',null,'for you smart suggestions recommended إلك اقتراحات ذكية בשבילכם הצעות חכמות')
+   e('✨',L.forYou,'grpDaily','home',null,'for you smart suggestions recommended إلك اقتراحات ذكية בשבילכם הצעות חכמות'),
+   e('⇆',L.switchTool,'grpDaily','home',null,'switch tool quick change navigate jump tools without home بدّل أداة تبديل سريع أدوات بدون رئيسية החלפת כלי מעבר מהיר כלים בלי בית',{switchTool:true})
   ];
   state.dishes.forEach(function(d){
     items.push(e('🍽️',d.name,'grpFood','dishes','sec-matrix','dish '+(d.desc||'')+' '+(d.allergens||[]).join(' '),{dish:d.name}));
@@ -1666,6 +1693,7 @@ function goToItem(it){
   if(it.dish)dishQuery=it.dish;
   if(it.eq)pendingEq=it.eq;
   if(it.a11y)a11yOpen=true;
+  if(it.switchTool){sheetState={type:'switch'};render();return;}
   tab=it.tab||'home';
   pendingAnchor=it.anchor||null;
   render();
@@ -1702,6 +1730,9 @@ function bind(){
       try{el.focus({preventScroll:true});}catch(err){}}};});
   document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){openTool(b.dataset.tool);};});
   document.querySelectorAll('[data-pin]').forEach(function(b){b.onclick=function(e){e.stopPropagation();uiPrefs().pins=C.togglePin(uiPrefs().pins,b.dataset.pin);save(true);render();};});
+  document.querySelectorAll('[data-open-switch]').forEach(function(b){b.onclick=function(){
+    sheetState={type:'switch'};render();
+    var c=document.getElementById('sheet-close');if(c)c.focus();};});
   document.querySelectorAll('[data-open-sheet]').forEach(function(b){b.onclick=function(){
     var v=b.dataset.openSheet;sheetState=v==='repeat'?{type:'repeat'}:{type:'cat',cat:v.split(':')[1]};render();
     var c=document.getElementById('sheet-close');if(c)c.focus();};});
@@ -2244,7 +2275,7 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+a11yHtml()+sheetHtml();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+a11yHtml()+quickSwitchHtml()+sheetHtml();
   if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
   bind();celebrateProgress();
   if(pendingEq){var sel=document.getElementById('t-eq');if(sel)sel.value=pendingEq;pendingEq='';}
@@ -2286,7 +2317,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=20').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=22').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

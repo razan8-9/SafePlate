@@ -466,3 +466,20 @@ body.a11y-targets .cat-chip{min-height:64px}
 body.a11y-contrast .cat-chip{border-color:#fff;border-width:2px}
 @media (prefers-reduced-motion:reduce){.cat-chip{transition:none}}
 html.a11y-motion .cat-chip{transition:none!important;transform:none!important}
+
+/* ---- v22 quick switch: jump between tools from any tab, no Home trip ---- */
+#switch-fab{position:fixed;inset-inline-start:14px;bottom:96px;z-index:65;display:inline-flex;align-items:center;gap:8px;min-height:58px;padding-block:8px;padding-inline-start:9px;padding-inline-end:20px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#0b3d2e,#0f766e);color:#fff;font-weight:900;font-size:1rem;box-shadow:0 10px 28px rgba(11,61,46,.38);-webkit-tap-highlight-color:transparent}
+#switch-fab:active{transform:scale(.96)}
+.switch-fab-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.24);font-size:1.3rem;line-height:1}
+@media(min-width:900px){#switch-fab{bottom:24px}}
+.switch-head{margin:16px 0 8px;font-size:.98rem}
+.switch-row{display:flex;flex-wrap:wrap;gap:8px}
+.switch-chip{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding-block:7px;padding-inline-start:8px;padding-inline-end:17px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;line-height:1.15;text-align:start;-webkit-tap-highlight-color:transparent}
+.switch-chip-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(15,118,110,.14);font-size:1.2rem;line-height:1}
+.switch-chip:hover,.switch-chip:focus-visible{border-color:var(--accent)}
+.switch-chip:active{transform:scale(.96)}
+body.a11y-targets #switch-fab,body.a11y-targets .switch-chip{min-height:62px}
+body.a11y-contrast #switch-fab{border-width:3px}
+@media (prefers-reduced-motion:reduce){#switch-fab,.switch-chip{transition:none}}
+html.a11y-motion #switch-fab,html.a11y-motion .switch-chip{transition:none!important;transform:none!important}
+@media print{#switch-fab{display:none!important}}

@@ -404,6 +404,31 @@ tapTouch(d.querySelector('[data-home-cat="all"]'),120,200);
 clickTab('home');
 
 
+// v22 quick switch: jump between tools from any tab, no Home trip
+clickTab('temps');
+check('v22 switch button present on temps tab', !!d.getElementById('switch-fab'));
+d.getElementById('switch-fab').click();
+check('v22 switch sheet lists grouped tools', !!d.querySelector('.bottom-sheet') &&
+  d.querySelector('.bottom-sheet').textContent.includes('Switch tool') &&
+  d.querySelectorAll('.switch-chip').length>=25 &&
+  !!d.querySelector('.switch-chip[data-tool="labels"] .switch-chip-ic'));
+d.querySelector('.switch-chip[data-tool="labels"]').click();
+check('v22 one tap jumps temps -> labels, sheet closed', !!d.getElementById('sec-labels') && !d.querySelector('.bottom-sheet'));
+check('v22 switch button present on dishes tab', !!d.getElementById('switch-fab'));
+d.getElementById('switch-fab').click();
+check('v22 recent tools shown at top of switcher', d.querySelector('.bottom-sheet').textContent.includes('Recently used') &&
+  d.querySelector('.switch-chip').dataset.tool==='labels');
+d.querySelector('.switch-chip[data-tool="checks"]').click();
+check('v22 one tap jumps dishes -> checks', !!d.getElementById('sec-checks-opening') && !!d.getElementById('switch-fab'));
+d.querySelector('[data-goto="guide"]').click();
+check('v22 help explains switch + button opens it', app().includes('Switch tool') && !!d.querySelector('[data-open-switch]'));
+d.querySelector('main [data-open-switch]').click();
+check('v22 help switch button opens sheet', !!d.querySelector('.bottom-sheet'));
+d.getElementById('sheet-close').click();
+check('v22 sheet closes, stays on guide', !d.querySelector('.bottom-sheet') && app().includes('How SafePlate works'));
+clickTab('home');
+
+
 // ---- v19 halal/kosher ----
 clickTab('home');
 check('v19 inclusive category + diet tool on home', !!d.querySelector('[data-home-cat="inclusive"]') && app().includes('Halal'));
