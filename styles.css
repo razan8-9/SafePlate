@@ -838,3 +838,23 @@ body.a11y-contrast .wa-preview{background:#ffffff;color:#000000;border-color:#55
 body.a11y-contrast.dark .wa-preview{background:#000000;color:#ffffff;border-color:#ccc}
 body.a11y-contrast.dark .guest-result.conflict,body.a11y-contrast.dark .guest-result.clear{background:#000000;color:#ffffff}
 body.a11y-contrast.dark a,body.a11y-contrast.dark .price,body.a11y-contrast.dark .ok,body.a11y-contrast.dark .bad,body.a11y-contrast.dark .warn-t{color:#ffffff}
+/* v29 organized UI: one Settings button, settings hub, one attention banner */
+.settings-btn{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:9px 18px;border-radius:999px;border:1px solid rgba(201,147,39,.65);background:linear-gradient(140deg,#0b6b5c,#07332a);color:#fff;font-weight:800;font-size:.95rem;box-shadow:0 6px 16px rgba(7,51,42,.22);flex:none}
+.settings-btn.active{outline:2px solid rgba(242,193,78,.9);outline-offset:2px}
+.settings-btn:active{transform:scale(.97)}
+body.dark .settings-btn{border-color:rgba(242,193,78,.7)}
+.settings-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.settings-jump .pill{min-height:44px;padding:9px 14px;font-weight:700}
+#sec-saffy .hub-grid{margin-bottom:6px}
+#sec-a11y{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+#sec-language .langs button{min-height:48px;padding:10px 20px;font-size:1rem}
+.hub-wide{grid-column:1/-1}
+.banner.attention{display:block}
+.attn-title{display:block;margin-bottom:8px}
+.attn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(0,0,0,.08)}
+.attn-row:first-of-type{border-top:0}
+body.a11y-contrast .settings-btn{background:#000;color:#fff;border-color:#000}
+body.a11y-contrast.dark .settings-btn{background:#fff;color:#000;border-color:#fff}
+body.a11y-motion .settings-btn{transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.settings-btn{transition:none}}
+@media print{.settings-btn,.settings-jump{display:none!important}}

@@ -96,6 +96,11 @@ var A11Y={
 en:{title:'Accessibility',text:'Larger text',contrast:'High contrast',motion:'Reduce motion',dyslexia:'Dyslexia-friendly spacing',targets:'Bigger touch targets',focus:'Strong focus highlight',read:'Read this screen aloud',stop:'Stop reading',close:'Close',normal:'Normal',large:'Large',xlarge:'Extra large',open:'Open accessibility options'},
 ar:{title:'إمكانية الوصول',text:'نص أكبر',contrast:'تباين عالٍ',motion:'تقليل الحركة',dyslexia:'تباعد مناسب لعسر القراءة',targets:'أزرار لمس أكبر',focus:'إبراز تركيز قوي',read:'اقرأ هذه الشاشة بصوت عالٍ',stop:'إيقاف القراءة',close:'إغلاق',normal:'عادي',large:'كبير',xlarge:'كبير جدًا',open:'فتح خيارات إمكانية الوصول'},
 he:{title:'נגישות',text:'טקסט גדול יותר',contrast:'ניגודיות גבוהה',motion:'הפחתת תנועה',dyslexia:'ריווח ידידותי לדיסלקציה',targets:'מטרות מגע גדולות',focus:'הדגשת מיקוד חזקה',read:'קריאת המסך בקול',stop:'עצירת קריאה',close:'סגירה',normal:'רגיל',large:'גדול',xlarge:'גדול מאוד',open:'פתיחת אפשרויות נגישות'}};
+var V29={
+en:{hubSub:'Language, appearance, Saffy, help, accessibility, business and backup — everything in one place.',langAppearance:'Language & appearance',saffyHelp:'Saffy, help & accessibility',businessData:'Business & data',attention:'Needs attention',settingsJump:'Settings sections'},
+ar:{hubSub:'اللغة والمظهر وصافي والمساعدة وإمكانية الوصول والعمل والنسخ الاحتياطي — كل شيء في مكان واحد.',langAppearance:'اللغة والمظهر',saffyHelp:'صافي والمساعدة وإمكانية الوصول',businessData:'العمل والبيانات',attention:'يحتاج انتباه',settingsJump:'أقسام الإعدادات'},
+he:{hubSub:'שפה, מראה, סאפי, עזרה, נגישות, עסק וגיבוי — הכול במקום אחד.',langAppearance:'שפה ומראה',saffyHelp:'סאפי, עזרה ונגישות',businessData:'עסק ונתונים',attention:'דורש תשומת לב',settingsJump:'מקטעי הגדרות'}};
+['en','ar','he'].forEach(function(l){Object.keys(V29[l]).forEach(function(k){I[l][k]=V29[l][k];});});
 function a11y(){if(!state.settings.a11y||typeof state.settings.a11y!=='object')state.settings.a11y={};return state.settings.a11y;}
 function applyA11y(){
   var a=a11y(),b=document.body;if(!b||!b.classList)return;
@@ -104,16 +109,23 @@ function applyA11y(){
   if(document.documentElement.style)document.documentElement.style.fontSize=a.text===2?'20px':a.text===1?'18px':'';
 }
 var a11yOpen=false;
-function a11yHtml(){
+function a11yControlsHtml(){
   var L=A11Y[state.lang]||A11Y.en,a=a11y();
   var tog=function(key,label){return '<button class="a11y-row" data-a11y="'+key+'" aria-pressed="'+(!!a[key])+'"><span>'+label+'</span><span class="a11y-state">'+(a[key]?'✓ ON':'○ OFF')+'</span></button>';};
-  return '<button id="a11y-fab" aria-label="'+L.open+'" aria-expanded="'+a11yOpen+'" title="'+L.title+'">♿</button>'+
-  (a11yOpen?'<div class="a11y-panel" role="dialog" aria-label="'+L.title+'"><div class="row" style="justify-content:space-between"><h2>♿ '+L.title+'</h2><button class="btn secondary small" id="a11y-close" aria-label="'+L.close+'">✕</button></div>'+
-  '<div class="a11y-row"><span>'+L.text+'</span><span class="row" style="gap:4px">'+
+  return '<div class="a11y-row"><span>'+L.text+'</span><span class="row" style="gap:4px">'+
   [[0,L.normal],[1,L.large],[2,L.xlarge]].map(function(o){return '<button class="pill '+((a.text||0)===o[0]?'on':'')+'" data-a11y-text="'+o[0]+'" aria-pressed="'+((a.text||0)===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>'+
   tog('contrast',L.contrast)+tog('motion',L.motion)+tog('dyslexia',L.dyslexia)+tog('targets',L.targets)+tog('focus',L.focus)+
   '<p><button class="btn" id="a11y-read" style="width:100%">🔊 '+L.read+'</button></p>'+
-  '<p><button class="btn secondary" id="a11y-stop" style="width:100%">⏹ '+L.stop+'</button></p></div>':'');
+  '<p><button class="btn secondary" id="a11y-stop" style="width:100%">⏹ '+L.stop+'</button></p>';
+}
+function a11yHtml(){
+  // v29: in the main app accessibility lives inside Settings (one hub, no
+  // floating button). Customer menu / setup have no Settings, so they keep
+  // the ♿ button + panel.
+  var L=A11Y[state.lang]||A11Y.en;
+  return '<button id="a11y-fab" aria-label="'+L.open+'" aria-expanded="'+a11yOpen+'" title="'+L.title+'">♿</button>'+
+  (a11yOpen?'<div class="a11y-panel" role="dialog" aria-label="'+L.title+'"><div class="row" style="justify-content:space-between"><h2>♿ '+L.title+'</h2><button class="btn secondary small" id="a11y-close" aria-label="'+L.close+'">✕</button></div>'+
+  a11yControlsHtml()+'</div>':'');
 }
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -352,11 +364,13 @@ function langsHtml(){
 }
 function creditHtml(){return '<p class="credit">🍽️ '+esc(t().credit)+'</p>';}
 function renderChrome(customer){
-  var tools=customer?'':'<div class="row" style="gap:6px"><button class="icon-btn" data-goto="finder" aria-label="'+esc(t().finderBtn)+'" title="'+esc(t().finder)+'">🔍</button><button class="icon-btn" data-goto="ask" aria-label="'+esc(t().askSaffy)+'" title="'+esc(t().askSaffy)+'">🦉</button><button class="icon-btn" data-goto="guide" aria-label="'+esc(g().helpBtn)+'" title="'+esc(g().help)+'">❓</button><button class="icon-btn" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'" title="'+esc(t().settings)+'">⚙️</button></div>';
+  // v29 organized chrome: logo + one ⚙️ Settings button. Language, dark
+  // mode, Ask Saffy, Help, Finder and accessibility all live in Settings.
+  var settingsBtn=customer?'':'<button class="settings-btn'+(tab==='settings'?' active':'')+'" data-goto="settings" aria-label="'+esc(t().settingsBtn)+'">⚙️ <span>'+esc(t().settings)+'</span></button>';
   document.getElementById('sidebar').innerHTML=brandHtml()+'<nav>'+navHtml()+
-    (customer?'':'<button data-goto="ask" class="'+(tab==='ask'?'active':'')+'"><span class="ic">🦉</span>'+t().askSaffy+'</button><button data-goto="finder" class="'+(tab==='finder'?'active':'')+'"><span class="ic">🔍</span>'+t().allFeatures+'</button><button data-goto="guide" class="'+(tab==='guide'?'active':'')+'"><span class="ic">❓</span>'+g().help+'</button><button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
-    '</nav><div class="side-foot">'+langsHtml()+'<p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
-  document.getElementById('topbar').innerHTML=brandHtml()+'<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'+tools+langsHtml()+'</div>';
+    (customer?'':'<button data-goto="settings" class="'+(tab==='settings'?'active':'')+'"><span class="ic">⚙️</span>'+t().settings+'</button>')+
+    '</nav><div class="side-foot"><p>'+esc(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+(customer?'':creditHtml())+'</div>';
+  document.getElementById('topbar').innerHTML=brandHtml()+settingsBtn;
   var tabs=document.getElementById('tabs');
   tabs.style.display=customer?'none':'';
   tabs.innerHTML=navHtml();
@@ -834,21 +848,12 @@ function woltHomeHtml(d,mood,saffyMsg,streak,pts,tip){
   html+='<section class="tracker-card" id="sec-tracker"><div class="row" style="justify-content:space-between"><h2>🛵 '+t().liveRoutine+'</h2><span class="badge '+(tracker.percent===100?'ok':'warn')+'">'+tracker.done+'/'+tracker.total+' · '+tracker.percent+'%</span></div>'+
     '<div class="progress tracker-bar"><i style="width:'+tracker.percent+'%"></i></div><div class="tracker-steps">'+tracker.steps.map(function(s){return '<button class="tracker-step '+s.status+'" data-tracker="'+s.id+'" aria-label="'+esc(stepNames[s.id])+'"><span>'+(s.status==='done'?'✓':s.status==='alert'?'⚠️':s.icon)+'</span><small>'+esc(stepNames[s.id])+'</small></button>';}).join('')+'</div>'+
     (cur?'<p class="muted">'+tracker.remaining+' '+t().stepsLeft+' · '+t().aboutMin+' '+tracker.etaMinutes+' '+t().min+'</p><p><button class="btn" data-tracker="'+cur.id+'">'+cur.icon+' '+t().continueStep+': '+esc(stepNames[cur.id])+' ›</button></p>':'<p class="ok">'+t().routineDone+'</p>')+'</section>';
-  html+='<div class="promo-row" aria-label="SafePlate highlights">'+
-    '<button class="promo p-amber" data-tool="challenge"><span>⭐</span><b>'+t().promoChallenge+'</b><small>'+esc(C.dailyChallenge(todayStr())[state.lang]||C.dailyChallenge(todayStr()).en)+'</small></button>'+
-    '<button class="promo p-teal" data-tool="badges"><span>🔥</span><b>'+t().promoStreak+': '+streak+'</b><small>⭐ '+pts.points+' · '+t().level+' '+pts.level+'</small></button>'+
-    '<button class="promo p-green" data-tool="rescue"><span>🛍️</span><b>'+t().promoRescue+'</b><small>'+esc(t().descRescue)+'</small></button>'+
-    '<button class="promo p-purple" data-tool="ask"><span>🦉</span><b>'+t().promoTip+'</b><small>'+esc(tip[state.lang]||tip.en)+'</small></button></div>';
   html+='<section class="wolt-section"><div class="section-head"><h2>✨ '+t().forYou+'</h2><span>'+t().smartSub+'</span></div><div class="tool-row">'+
     suggestions.map(function(s){var tool=toolById(suggestMap[s.id]);return tool?toolCard(tool,reasonText(s.reason)):'';}).join('')+'</div></section>';
   html+='<section class="repeat-card" id="sec-repeat"><div class="repeat-ic">🔁</div><div class="grow"><h2>'+t().repeatTitle+'</h2><p>'+t().repeatSub+'</p><p class="muted">'+repeat.units.length+' 🌡️ · '+repeat.pendingUnits+' '+t().stepsLeft+' · ✅ '+repeat.yesterdayChecksPercent+'% → '+repeat.todayChecksPercent+'%</p></div><button class="btn" data-open-sheet="repeat">🔁 '+t().repeatBtn+'</button></section>';
   if(pins.length)html+='<section class="wolt-section"><div class="section-head"><h2>★ '+t().pinned+'</h2></div><div class="tool-row">'+pins.map(function(x){return toolCard(x);}).join('')+'</div></section>';
-  else html+='<section class="wolt-section"><div class="section-head"><h2>★ '+t().pinned+'</h2><span>'+t().pinHint+'</span></div></section>';
+
   if(recent.length)html+='<section class="wolt-section"><div class="section-head"><h2>🕘 '+t().recent+'</h2></div><div class="tool-row">'+recent.map(function(x){return toolCard(x);}).join('')+'</div></section>';
-  html+='<section class="wolt-section"><div class="section-head"><h2>🍽️ '+t().categories+'</h2></div><div class="cat-grid">'+
-    visibleCats.map(function(c){var n=tools.filter(function(x){return x.cat===c[0];}).length;return '<button class="cat-card" data-open-sheet="cat:'+c[0]+'"><span>'+c[1]+'</span><b>'+c[2]+'</b><small>'+n+' '+t().toolCount+' ›</small></button>';}).join('')+'</div></section>';
-  html+='<section class="wolt-section"><div class="section-head"><h2>⚡ '+t().quickActions+'</h2></div><div class="tool-row">'+
-    ['temps','checks','guest','qr','ask','emergency'].map(function(id){return toolCard(toolById(id));}).join('')+'</div></section>';
   return html;
 }
 function switchChip(tool){return '<button type="button" class="switch-chip" data-tool="'+tool.id+'"><span class="switch-chip-ic" aria-hidden="true">'+tool.icon+'</span><span class="switch-chip-label">'+esc(tool.title)+'</span></button>';}
@@ -900,11 +905,13 @@ function viewHome(){
   var html='';
   html+=setupCardHtml();
   var pendingCh=C.pendingChanges(state.allergenChanges,state.staff);
-  if(pendingCh.length)html+='<div class="banner alert"><span class="grow">🔄 <b>'+t().changeBanner+'</b> ('+pendingCh.length+')</span><button class="btn small" data-guide-go="dishes:sec-change-guard">'+t().iRead+'</button></div>';
   var certAl=C.certAlerts(state.dishes,todayStr());
-  if(certAl.length)html+='<div class="banner alert"><span class="grow">📜 <b>'+t().certAlerts+':</b> '+certAl.map(function(a){return esc(a.dish.name);}).join(', ')+'</span><button class="btn small" data-guide-go="dishes:sec-diet">'+t().dietTitle+'</button></div>';
+  var attn=[];
+  if(pendingCh.length)attn.push('<div class="attn-row"><span class="grow">🔄 <b>'+t().changeBanner+'</b> ('+pendingCh.length+')</span><button class="btn small" data-guide-go="dishes:sec-change-guard">'+t().iRead+'</button></div>');
+  if(certAl.length)attn.push('<div class="attn-row"><span class="grow">📜 <b>'+t().certAlerts+':</b> '+certAl.map(function(a){return esc(a.dish.name);}).join(', ')+'</span><button class="btn small" data-guide-go="dishes:sec-diet">'+t().dietTitle+'</button></div>');
   if(C.backupDue(state.settings.lastBackup,todayStr(),state.settings.backupEveryDays)&&state.mode!=='demo')
-    html+='<div class="banner info"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="settings">'+t().backupNow+'</button></div>';
+    attn.push('<div class="attn-row"><span class="grow">💾 '+t().backupDue+'</span><button class="btn secondary small" data-goto="settings">'+t().backupNow+'</button></div>');
+  if(attn.length)html+='<section class="banner alert attention" aria-label="'+esc(t().attention)+'"><b class="attn-title">⚠️ '+t().attention+'</b>'+attn.join('')+'</section>';
   var mood=d.openAlerts.length?'worried':(overdue.length?'happy':'celebrate');
   var saffyMsg=d.openAlerts.length?t().saffyAlert:(overdue.length?t().saffyTodo:t().saffyDone);
   var streak0=C.checkStreak(state.checks,todayStr()),pts0=C.points(state),tip0=C.tipOfDay(todayStr());
@@ -1189,27 +1196,32 @@ function viewMore(){
 
 function hubCardsHtml(){
   return '<div class="hub-grid no-print">'+
-  '<button class="hub-card" data-goto="finder"><span>🔍</span><b>'+t().allFeatures+'</b><small>'+t().finderSub+'</small></button>'+
-  '<button class="hub-card" data-goto="guide"><span>❓</span><b>'+g().help+'</b><small>'+g().title+' · '+g().routineTitle+' · '+g().faqTitle+'</small></button>'+
-  '<button class="hub-card" data-goto="ask"><span>🦉</span><b>'+t().askSaffy+'</b><small>'+t().askSub+'</small></button>'+'<button class="hub-card" data-guide-go="dishes:sec-diet"><span>🤲</span><b>'+t().dietTitle+'</b><small>'+t().descDiet+'</small></button>'+'<button class="hub-card" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+t().profile+' · '+t().equipment+' · '+t().language+' · '+t().dark+'</small></button></div>';
+  '<button class="hub-card hub-wide" data-goto="settings"><span>⚙️</span><b>'+t().settings+'</b><small>'+esc(t().hubSub)+'</small></button></div>';
 }
 function viewSettings(){
-  return '<section class="card hero" id="sec-settings"><h1>⚙️ '+t().settings+'</h1><p class="muted">'+esc(displayName())+' · '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p></section>'+setupCardHtml()+
-  '<section class="card no-print" id="sec-language"><h2>🌐 '+t().language+'</h2>'+langsHtml()+'</section>'+
+  var jump=[['sec-language','🌐 '+t().langAppearance],['sec-saffy','🦉 '+t().saffyHelp],['sec-profile','🏪 '+t().profile],['sec-equipment','🧊 '+t().equipment],['sec-backup','💾 '+t().exportTitle],['sec-about','🍽️ '+t().about]];
+  return '<section class="card hero" id="sec-settings"><h1>⚙️ '+t().settings+'</h1><p>'+esc(t().hubSub)+'</p><p class="muted">'+esc(displayName())+' · '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</p>'+
+  '<nav class="settings-jump" aria-label="'+esc(t().settingsJump)+'">'+jump.map(function(j){return '<button class="pill" data-guide-go="settings:'+j[0]+'">'+j[1]+'</button>';}).join('')+'</nav></section>'+
+  '<section class="card no-print" id="sec-language"><h2>🌐 '+t().langAppearance+'</h2><h3>'+t().language+'</h3>'+langsHtml()+
+  '<div id="sec-appearance"><h3>🎨 '+t().appearance+'</h3><p class="row">'+
+  '<button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
+  '<button class="btn secondary" id="sound-toggle" aria-pressed="'+!!state.settings.sound+'">🔊 '+t().sound+': '+(state.settings.sound?'✓ ON':'○ OFF')+'</button></p></div></section>'+
+  '<section class="card no-print" id="sec-saffy"><h2>🦉 '+t().saffyHelp+'</h2><div class="hub-grid">'+
+  '<button class="hub-card" data-goto="ask"><span>🦉</span><b>'+t().askSaffy+'</b><small>'+t().askSub+'</small></button>'+
+  '<button class="hub-card" data-goto="guide"><span>❓</span><b>'+g().help+'</b><small>'+g().title+' · '+g().routineTitle+' · '+g().faqTitle+'</small></button>'+
+  '<button class="hub-card" data-goto="finder"><span>🔍</span><b>'+t().allFeatures+'</b><small>'+t().finderSub+'</small></button>'+
+  '<button class="hub-card" id="tour-replay"><span>👋</span><b>'+t().replayTour+'</b><small>'+t().tourTitle+'</small></button></div>'+
+  '<div id="sec-a11y"><h3>♿ '+(A11Y[state.lang]||A11Y.en).title+'</h3>'+a11yControlsHtml()+'</div></section>'+
+  setupCardHtml()+
   '<section class="card no-print" id="sec-profile"><h2>🏪 '+t().profile+'</h2>'+profileForm('p')+'<p><button class="btn" id="save-profile">💾 '+t().save+'</button></p></section>'+
   '<section class="card no-print" id="sec-equipment"><h2>🧊 '+t().equipment+'</h2>'+equipmentEditor()+'<p class="row"><button class="btn secondary" id="add-eq">➕ '+t().addEquipment+'</button><button class="btn" id="save-eq">💾 '+t().save+'</button></p></section>'+
-  '<section class="card no-print" id="sec-appearance"><h2>🎨 '+t().appearance+'</h2><p class="row">'+
-  '<button class="btn secondary" id="dark-toggle" aria-pressed="'+!!state.settings.dark+'">🌙 '+t().dark+': '+(state.settings.dark?'✓ ON':'○ OFF')+'</button>'+
-  '<button class="btn secondary" id="sound-toggle" aria-pressed="'+!!state.settings.sound+'">🔊 '+t().sound+': '+(state.settings.sound?'✓ ON':'○ OFF')+'</button>'+
-  '<button class="btn secondary" id="a11y-open">♿ '+t().openA11y+'</button>'+
-   '<button class="btn secondary" id="tour-replay">👋 '+t().replayTour+'</button>'+'<button class="btn secondary" data-goto="guide">❓ '+g().help+'</button></p></section>'+
-  '<section class="card no-print" id="sec-backup"><h2>💾 '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
+  '<section class="card no-print" id="sec-backup"><h2>💾 '+t().businessData+' · '+t().exportTitle+'</h2><p class="muted">'+t().exportSub+'</p>'+
   '<p class="muted">'+t().lastBackup+': '+esc(state.settings.lastBackup||t().never)+'</p>'+
   '<p class="row"><button class="btn" id="download">⬇️ '+t().download+'</button><button class="btn secondary" data-goto="more">🖨️ '+t().printPack+'</button></p>'+
   '<label>'+t().import+'</label><input type="file" id="import" accept="application/json"></section>'+
   dietSectionHtml()+'<section class="card no-print" id="sec-safety-targets"><h2>🎯 '+t().safetyTargets+'</h2><p class="muted">'+t().safetyTargetsSub+'</p>'+
   '<p>🍳 <b>'+t().cookTarget+': ≥75°C</b></p><p>🤒 '+t().fitHint+'</p><p>🚨 '+t().guestNote+'</p>'+
-  '<p class="row"><button class="btn secondary" data-goto="temps">🍳 '+t().cooking+'</button><button class="btn secondary" data-goto="checks">🤒 '+t().fitness+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button><button class="btn secondary" data-guide-go="dishes:sec-change-guard">🔄 '+t().changeGuard+'</button><button class="btn secondary" data-goto="ask">🦉 '+t().askSaffy+'</button></p></section>'+
+  '<p class="row"><button class="btn secondary" data-goto="temps">🍳 '+t().cooking+'</button><button class="btn secondary" data-goto="checks">🤒 '+t().fitness+'</button><button class="btn secondary" data-goto="dishes">🚨 '+t().guestCheck+'</button><button class="btn secondary" data-guide-go="more:sec-emergency">🚨 '+t().emergency+'</button><button class="btn secondary" data-guide-go="dishes:sec-change-guard">🔄 '+t().changeGuard+'</button></p></section>'+
   '<section class="card no-print" id="sec-mode"><h2>🧪 '+t().mode+': '+(state.mode==='demo'?t().demoMode:t().myBusiness)+'</h2>'+
   '<p class="row">'+(state.mode==='demo'?'<button class="btn js-start-mine">🚀 '+t().startMine+'</button>':'<button class="btn" data-guide-go="settings:sec-profile">✏️ '+t().editProfile+'</button>')+'<button class="btn secondary" id="reset-demo">'+t().resetDemo+'</button><button class="btn warn" id="start-fresh">'+t().startFresh+'</button></p></section>'+
   '<section class="card no-print" id="sec-about"><h2>🍽️ '+t().about+'</h2><p>'+esc(t().tag)+'</p>'+
@@ -1524,7 +1536,7 @@ routine:[['🌅 Morning temperatures','temps','log-form','Log every fridge, free
 ['🍽️ Dishes, allergens & guests','dishes','sec-guest-checker','Guest allergy? Use the red/green checker before serving. Keep dishes updated; Saffy suggests allergens — you confirm.'],
 ['📱 Customer QR menu','menu','sec-qr','Print the table tent or share the link. Customers filter dishes by allergen themselves.'],
 ['🌙 Closing + handover','home','sec-handover','Finish closing checks, resolve alerts, then send the WhatsApp handover to the owner.']],
-tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps + cooking CCP','Fridge logs, cooking/reheating core temps (≥75°C), gauges/history, scan-to-log QR stickers.'],['✅ Checks + fitness','Staff fitness-to-work sick check plus opening, cleaning and closing HACCP checklists.'],['🍽️ Dishes','Guest allergen checker, allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Business profile, equipment, language, accessibility, backup and demo/reset.']],
+tabsTitle:'What each tab does',tabs:[['🏠 Home','Today at a glance: what is missing, alerts, streak, points and Saffy’s advice.'],['🌡️ Temps + cooking CCP','Fridge logs, cooking/reheating core temps (≥75°C), gauges/history, scan-to-log QR stickers.'],['✅ Checks + fitness','Staff fitness-to-work sick check plus opening, cleaning and closing HACCP checklists.'],['🍽️ Dishes','Guest allergen checker, allergen matrix, ingredient auto-detect and printable use-by labels.'],['📱 QR Menu','Customer allergen menu encoded in the link — no server or account.'],['••• More','Reports, inspection pack, expiry, logbook, posters, games and badges.'],['🔍 Find anything','Search every feature, dish or fridge in Arabic, Hebrew or English.'],['⚙️ Settings','Everything in one place: language, dark mode, Ask Saffy, help, finder, accessibility, business profile, equipment, backup and demo/reset.']],
 faqTitle:'Questions',faq:[['Is SafePlate a certificate?','No. It helps you keep HACCP-style records. Always follow Ministry of Health / municipal rules and verify every allergen.'],
 ['Where is my data?','Records are stored on this device (localStorage); SafePlate has no account and no tracking of you or your business. Records stay on this device; data leaves only if you share/export it (WhatsApp, QR menu link, backup file). The only automatic count is anonymous: how many times the app or a customer QR menu was opened (Hits/hits.sh, no cookies, no names, no dishes/temps/records, menu link contents are never sent). Do Not Track / Global Privacy Control in the browser turns even that off. The hosting site can see normal web requests. Export a JSON backup regularly.'],
 ['Does it work offline?','Yes, after the first load. Records, games and the QR menu work without internet.'],
@@ -1541,7 +1553,7 @@ routine:[['🌅 حرارة الصباح','temps','log-form','سجّل كل ثل�
 ['🍽️ الأطباق والحساسية والزبائن','dishes','sec-guest-checker','حساسية زبون؟ استخدم فاحص الأحمر/الأخضر قبل التقديم. حدّث الأطباق؛ صافي يقترح وأنت تؤكد.'],
 ['📱 قائمة QR للزبائن','menu','sec-qr','اطبع بطاقة الطاولة أو شارك الرابط. الزبائن يفلترون الأطباق حسب الحساسية بأنفسهم.'],
 ['🌙 الإغلاق والتسليم','home','sec-handover','أنهِ فحوصات الإغلاق وحلّ التنبيهات، ثم أرسل تسليم واتساب للمالك.']],
-tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة وطبخ CCP','سجلات ثلاجات، حرارة قلب الطبخ/إعادة التسخين (≥٧٥°C)، مقاييس وسجل وملصقات QR.'],['✅ الفحوصات واللياقة','فحص مرض لياقة الطاقم وقوائم HACCP للافتتاح والتنظيف والإغلاق.'],['🍽️ الأطباق','فاحص حساسية الزبون، جدول الحساسية، كشف تلقائي وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','ملف المحل، المعدات، اللغة، إمكانية الوصول، النسخ الاحتياطي والتجريبي.']],
+tabsTitle:'ماذا يفعل كل تبويب؟',tabs:[['🏠 الرئيسية','اليوم بنظرة: ما الناقص، التنبيهات، السلسلة، النقاط ونصيحة صافي.'],['🌡️ الحرارة وطبخ CCP','سجلات ثلاجات، حرارة قلب الطبخ/إعادة التسخين (≥٧٥°C)، مقاييس وسجل وملصقات QR.'],['✅ الفحوصات واللياقة','فحص مرض لياقة الطاقم وقوائم HACCP للافتتاح والتنظيف والإغلاق.'],['🍽️ الأطباق','فاحص حساسية الزبون، جدول الحساسية، كشف تلقائي وملصقات انتهاء للطباعة.'],['📱 قائمة QR','قائمة حساسية للزبائن مشفرة داخل الرابط — بدون خادم أو حساب.'],['••• المزيد','تقارير، ملف تفتيش، انتهاء، سجل أحداث، بوسترات، ألعاب وشارات.'],['🔍 ابحث عن أي شيء','ابحث عن أي ميزة أو طبق أو ثلاجة بالعربية أو العبرية أو الإنجليزية.'],['⚙️ الإعدادات','كل شيء في مكان واحد: اللغة، الوضع الليلي، اسأل صافي، المساعدة، البحث، إمكانية الوصول، ملف المحل، المعدات، النسخ الاحتياطي والتجريبي.']],
 faqTitle:'أسئلة',faq:[['هل SafePlate شهادة؟','لا. يساعدك على حفظ سجلات بأسلوب HACCP. اتبع دائمًا قواعد وزارة الصحة والبلدية وتحقق من كل مسبب حساسية.'],
 ['أين بياناتي؟','السجلات محفوظة على هذا الجهاز؛ لا حساب ولا تتبع لك أو لعملك في SafePlate. السجلات تبقى على هذا الجهاز؛ البيانات تغادر فقط إن شاركتها/صدّرتها (واتساب، رابط QR، ملف نسخ). العدّ التلقائي الوحيد مجهول: كم مرة فُتح التطبيق أو قائمة QR للزبائن (Hits/hits.sh، بلا كوكيز، بلا أسماء، بلا أطباق/حرارات/سجلات، ومحتوى رابط القائمة لا يُرسل أبدًا). تفعيل «عدم التتبع» في المتصفح يوقف حتى هذا العدّ. وموقع الاستضافة يرى طلبات الويب العادية. صدّر نسخة JSON بانتظام.'],
 ['هل يعمل دون إنترنت؟','نعم، بعد أول تحميل. السجلات والألعاب وقائمة QR تعمل بدون إنترنت.'],
@@ -1558,7 +1570,7 @@ routine:[['🌅 טמפרטורות בוקר','temps','log-form','רשמו כל �
 ['🍽️ מנות, אלרגנים ואורחים','dishes','sec-guest-checker','אלרגיית אורח? השתמשו בבודק האדום/ירוק לפני ההגשה. עדכנו מנות; סאפי מציע ואתם מאשרים.'],
 ['📱 תפריט QR ללקוחות','menu','sec-qr','הדפיסו מעמד שולחן או שתפו קישור. הלקוחות מסננים מנות לפי אלרגיה בעצמם.'],
 ['🌙 סגירה ומסירה','home','sec-handover','סיימו בדיקות סגירה, טפלו בחריגות, ושלחו מסירת וואטסאפ לבעלים.']],
-tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות ובישול CCP','יומני מקרר, טמפרטורת ליבת בישול/חימום (≥75°C), מדדים, היסטוריה ומדבקות QR.'],['✅ בדיקות וכשירות','בדיקת מחלה לכשירות צוות ורשימות HACCP לפתיחה, ניקיון וסגירה.'],['🍽️ מנות','בודק אלרגיית אורח, מטריצת אלרגנים, זיהוי אוטומטי ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','פרופיל עסק, ציוד, שפה, נגישות, גיבוי ודמו/איפוס.']],
+tabsTitle:'מה כל לשונית עושה?',tabs:[['🏠 בית','היום במבט: מה חסר, חריגות, רצף, נקודות והעצה של סאפי.'],['🌡️ טמפרטורות ובישול CCP','יומני מקרר, טמפרטורת ליבת בישול/חימום (≥75°C), מדדים, היסטוריה ומדבקות QR.'],['✅ בדיקות וכשירות','בדיקת מחלה לכשירות צוות ורשימות HACCP לפתיחה, ניקיון וסגירה.'],['🍽️ מנות','בודק אלרגיית אורח, מטריצת אלרגנים, זיהוי אוטומטי ותוויות תפוגה להדפסה.'],['📱 תפריט QR','תפריט אלרגנים ללקוחות מקודד בקישור — בלי שרת או חשבון.'],['••• עוד','דוחות, תיק ביקורת, תפוגה, יומן, כרזות, משחקים ותגים.'],['🔍 חיפוש הכול','חפשו כל תכונה, מנה או מקרר בערבית, עברית או אנגלית.'],['⚙️ הגדרות','הכול במקום אחד: שפה, מצב כהה, שאלו את סאפי, עזרה, חיפוש, נגישות, פרופיל עסק, ציוד, גיבוי ודמו/איפוס.']],
 faqTitle:'שאלות',faq:[['האם SafePlate הוא הסמכה?','לא. הוא עוזר לשמור רשומות בסגנון HACCP. פעלו תמיד לפי כללי משרד הבריאות והרשות ואמתו כל אלרגן.'],
 ['איפה הנתונים שלי?','הרשומות נשמרות במכשיר זה; ל-SafePlate אין חשבון ואין מעקב אחריכם או אחרי העסק. הרשומות נשארות במכשיר זה; נתונים יוצאים רק אם משתפים/מייצאים אותם (וואטסאפ, קישור QR, קובץ גיבוי). הספירה האוטומטית היחידה אנונימית: כמה פעמים נפתחה האפליקציה או תפריט QR ללקוחות (Hits/hits.sh, בלי עוגיות, בלי שמות, בלי מנות/טמפרטורות/רשומות, ותוכן קישור התפריט לעולם לא נשלח). הפעלת Do Not Track בדפדפן מכבה גם את זה. אתר האירוח רואה בקשות רשת רגילות. ייצאו גיבוי JSON באופן קבוע.'],
 ['האם זה עובד אופליין?','כן, אחרי הטעינה הראשונה. רשומות, משחקים ותפריט QR עובדים בלי אינטרנט.'],
@@ -1627,7 +1639,7 @@ function catalog(){
    e('🌐',L.language,'grpSettings','settings','sec-language','language english arabic hebrew لغة عربي عبري إنجليزي שפה עברית ערבית אנגלית'),
    e('🌙',L.dark,'grpSettings','settings','sec-appearance','dark mode night theme وضع ليلي داكن מצב כהה לילה'),
    e('🔊',L.sound,'grpSettings','settings','sec-appearance','sound effects audio صوت مؤثرات צליל קול'),
-   e('♿',L.openA11y,'grpSettings','settings','sec-appearance','accessibility larger text contrast dyslexia read aloud إمكانية وصول نص كبير تباين قراءة נגישות טקסט גדול ניגודיות קריאה',{a11y:true}),
+   e('♿',L.openA11y,'grpSettings','settings','sec-a11y','accessibility larger text contrast dyslexia read aloud إمكانية وصول نص كبير تباين قراءة נגישות טקסט גדול ניגודיות קריאה',{a11y:true}),
    e('👋',L.replayTour,'grpSettings','settings','sec-appearance','tour help welcome guide جولة مساعدة دليل סיור עזרה מדריך'),
    e('🧪',L.mode,'grpSettings','settings','sec-mode','demo reset start fresh clear تجريبي إعادة مسح بداية דמו איפוס מחיקה'),
    e('🍽️',L.about,'grpSettings','settings','sec-about','about credit developer razan jaber privacy anonymous counting visits حول مطورة رزان جبر خصوصية عد زيارات مجهول אודות מפתחת רזאן ג׳בר פרטיות ספירת ביקורים'),
@@ -2275,7 +2287,7 @@ function renderInner(){
   var app=document.getElementById('app');
   if(menu){app.innerHTML=viewCustomer(menu)+a11yHtml();bind();return;}
   if(setupMode){app.innerHTML=viewSetup()+a11yHtml();bind();return;}
-  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+a11yHtml()+quickSwitchHtml()+sheetHtml();
+  app.innerHTML=(tab==='home'?viewHome():tab==='temps'?viewTemps():tab==='checks'?viewChecks():tab==='dishes'?viewDishes():tab==='menu'?viewMenu():tab==='play'?viewPlay():tab==='finder'?viewFinder():tab==='settings'?viewSettings():tab==='guide'?viewGuide():tab==='ask'?viewAsk():viewMore())+tourHtml()+quickSwitchHtml()+sheetHtml();
   if(app.classList){app.classList.remove('tab-enter');void app.offsetWidth;app.classList.add('tab-enter');}
   bind();celebrateProgress();
   if(pendingEq){var sel=document.getElementById('t-eq');if(sel)sel.value=pendingEq;pendingEq='';}
@@ -2317,7 +2329,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     try{if(sessionStorage.getItem('sp-sw-reloaded'))return;sessionStorage.setItem('sp-sw-reloaded','1');}catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js?v=28').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=29').then(function(reg){if(reg.update)reg.update();}).catch(function(){});
 }
 (function(){try{var m=location.search.match(/[?&]log=([^&]+)/);if(m){var id=decodeURIComponent(m[1]);
   if(state.equipment.some(function(e){return e.id===id;})){tab='temps';pendingEq=id;pendingAnchor='log-form';

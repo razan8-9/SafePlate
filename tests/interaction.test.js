@@ -12,12 +12,15 @@ w.eval(fs.readFileSync(path.join(root,'core.js'),'utf8'));
 w.eval(fs.readFileSync(path.join(root,'app.js'),'utf8'));
 const d=w.document, app=()=>d.getElementById('app').innerHTML;
 const clickTab=t=>{d.querySelector(`#tabs [data-tab="${t}"]`).click();};
+const gotoSettings=()=>d.querySelector('#topbar [data-goto="settings"]').click();
+const setLang=l=>{gotoSettings();d.querySelector(`#sec-language [data-lang="${l}"]`).click();};
+const gotoViaSettings=t=>{gotoSettings();d.querySelector(`#sec-saffy [data-goto="${t}"]`).click();};
 check('boots + tour shows first run', w.__spBooted===true && app().includes('tour-card'));
 check('home: tip+streak+trend+expiry alert', app().includes('tip') && app().includes('🔥') && app().includes('trend') && app().includes('Cream cheese'));
-check('a11y fab present with aria-label', !!d.getElementById('a11y-fab') && d.getElementById('a11y-fab').getAttribute('aria-label').length>3);
+check('v29 no floating a11y/lang buttons on home, one settings button', !d.getElementById('a11y-fab') && !d.querySelector('#topbar [data-lang]') && d.querySelectorAll('#topbar button').length===1 && !!d.querySelector('#topbar .settings-btn'));
 d.getElementById('tour-next').click(); check('tour advances', app().includes('2 / 3'));
 d.getElementById('tour-skip').click(); check('tour dismissed + persisted', !app().includes('tour-card') && JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.tourSeen===true);
-d.getElementById('a11y-fab').click(); check('a11y panel opens', !!d.querySelector('.a11y-panel'));
+gotoSettings(); check('v29 a11y controls inline in settings hub', !!d.getElementById('sec-a11y') && !!d.querySelector('#sec-a11y [data-a11y="contrast"]') && !!d.getElementById('sec-saffy') && !!d.querySelector('#sec-saffy [data-goto="ask"]'));
 d.querySelector('[data-a11y="contrast"]').click();
 check('contrast class + persisted', d.body.classList.contains('a11y-contrast') && JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.a11y.contrast===true);
 d.querySelector('[data-a11y-text="2"]').click();
@@ -25,7 +28,7 @@ check('extra-large text applied', d.documentElement.style.fontSize==='20px');
 d.querySelector('[data-a11y="dyslexia"]').click(); d.querySelector('[data-a11y="targets"]').click(); d.querySelector('[data-a11y="motion"]').click(); d.querySelector('[data-a11y="focus"]').click();
 check('dyslexia+targets+motion+focus classes', ['a11y-dyslexia','a11y-targets','a11y-motion','a11y-focus'].every(c=>d.body.classList.contains(c)));
 check('read-aloud button present', !!d.getElementById('a11y-read'));
-d.getElementById('a11y-close').click(); check('a11y panel closes', !d.querySelector('.a11y-panel'));
+clickTab('home'); check('v29 back home, still no a11y fab', !!d.querySelector('.wolt-hero') && !d.getElementById('a11y-fab'));
 clickTab('temps');
 check('temps: sparkline+stepper+presets+photo', app().includes('spark') && !!d.querySelector('[data-step]') && !!d.querySelector('[data-preset]') && !!d.getElementById('t-photo'));
 d.querySelector('[data-preset="8"]').click(); check('preset sets value', d.getElementById('t-value').value==='8');
@@ -47,14 +50,14 @@ d.getElementById('x-name').value='Opened yogurt'; d.getElementById('add-expiry')
 check('expiry item added', app().includes('Opened yogurt'));
 d.getElementById('lb-title').value='Fridge deep clean'; d.getElementById('add-log').click();
 check('logbook entry added', app().includes('Fridge deep clean'));
-check('more hub cards finder+settings', !!d.querySelector('[data-goto="finder"]') && !!d.querySelector('[data-goto="settings"]'));
+check('v29 more hub is one settings card', d.querySelectorAll('.hub-card').length===1 && !!d.querySelector('.hub-card[data-goto="settings"]'));
 d.querySelector('#topbar [data-goto="settings"]').click();
 check('settings page: profile+equipment+language+backup+about', app().includes('Business profile') && !!d.getElementById('sec-equipment') && !!d.getElementById('sec-language') && !!d.getElementById('download') && app().includes('Developed by Razan Jaber'));
 d.getElementById('dark-toggle').click(); check('dark mode class', d.body.classList.contains('dark'));
 // Arabic RTL + a11y labels
-d.querySelector('#topbar [data-lang="ar"]').click();
+setLang('ar');
 check('arabic RTL + credit + a11y arabic', d.documentElement.dir==='rtl' && app().includes('رزان جبر'));
-d.getElementById('a11y-fab').click(); check('a11y panel arabic', d.querySelector('.a11y-panel').innerHTML.includes('إمكانية الوصول'));
+check('v29 a11y arabic inline in settings', d.getElementById('sec-a11y').innerHTML.includes('إمكانية الوصول') && !!d.querySelector('#sec-language [data-lang="he"]'));
 
 // --- v7 fun layer (language is Arabic here; use ids/classes) ---
 clickTab('home');
@@ -99,18 +102,18 @@ d.getElementById('sound-toggle').click();
 check('sound on persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).settings.sound===true);
 check('credit still present', app().includes('رزان جبر'));
 // --- v9 finder (Arabic UI here) ---
-d.querySelector('#topbar [data-goto="finder"]').click();
+gotoViaSettings('finder');
 check('finder directory grouped, many items', !!d.getElementById('finder-search') && d.querySelectorAll('[data-find]').length>=35);
 const fsearch=q=>{const el=d.getElementById('finder-search');el.value=q;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
 fsearch('ملصقات'); check('finder arabic search finds labels', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('مصمم')));
 [...d.querySelectorAll('[data-find]')].find(b=>b.textContent.includes('مصمم')).click(); check('finder tap navigates to labels section', !!d.getElementById('sec-labels'));
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('גיבוי');
+gotoViaSettings('finder'); fsearch('גיבוי');
 check('finder hebrew search finds backup', d.querySelectorAll('[data-find]').length>=1);
 d.querySelector('[data-find]').click(); check('finder backup -> settings backup section', !!d.getElementById('sec-backup'));
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('hummus');
+gotoViaSettings('finder'); fsearch('hummus');
 check('finder finds dish by name', d.querySelectorAll('[data-find]').length>=1);
 d.querySelector('[data-find]').click(); check('finder dish -> matrix filtered', !!d.getElementById('sec-matrix') && d.querySelector('.matrix-table').innerHTML.includes('Hummus'));
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('zzzzqq');
+gotoViaSettings('finder'); fsearch('zzzzqq');
 check('finder no results message', d.querySelectorAll('[data-find]').length===0);
 
 // --- v11 best-5 (Arabic UI here; use ids/classes) ---
@@ -138,7 +141,7 @@ d.querySelector('[data-play="inspector"]').click();
 check('v11 inspector starts with timer + options', !!d.getElementById('inspector-timer') && d.querySelectorAll('[data-inspector-answer]').length>=3);
 for(let r=0;r<5;r++){ d.querySelector('[data-inspector-answer]').click(); check('inspector answered '+(r+1), !!d.getElementById('game-next')); d.getElementById('game-next').click(); }
 check('v11 inspector finished + plays persisted', app().includes('/ 5') && JSON.parse(w.localStorage.getItem('safeplate-v2')).game.plays>=1);
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('واتساب');
+gotoViaSettings('finder'); fsearch('واتساب');
 check('v11 finder finds whatsapp handover', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('💬')));
 fsearch('بكتيريا');
 check('v11 finder finds danger clock', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🦠')));
@@ -146,21 +149,21 @@ fsearch('inspector');
 check('v11 finder finds mock inspector', d.querySelectorAll('[data-find]').length>=1);
 
 // --- v12 help/guide (Arabic UI here) ---
-check('v12 topbar help button present', !!d.querySelector('#topbar [data-goto="guide"]'));
-d.querySelector('#topbar [data-goto="guide"]').click();
+check('v29 topbar has only settings (help inside it)', !d.querySelector('#topbar [data-goto="guide"]') && d.querySelectorAll('#topbar button').length===1);
+gotoViaSettings('guide');
 check('v12 guide arabic: title+routine+faq+credit', app().includes('كيف يعمل SafePlate') && app().includes('روتينك اليومي') && d.querySelectorAll('[data-guide-step]').length===6 && d.querySelectorAll('.guide-faq').length===8 && app().includes('رزان جبر'));
 const gs=d.querySelector('[data-guide-step="0"]'); gs.checked=true; gs.dispatchEvent(new w.Event('change'));
 check('v12 guide routine tick updates progress', app().includes('1/6'));
 d.querySelector('[data-guide-go="temps:log-form"]').click();
 check('v12 guide jump opens temps log form', !!d.getElementById('log-form'));
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('مساعدة');
+gotoViaSettings('finder'); fsearch('مساعدة');
 check('v12 finder finds help guide', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('❓')));
 d.querySelector('#topbar [data-goto="settings"]').click();
 check('v12 settings has help button', !!d.querySelector('[data-goto="guide"]'));
-d.querySelector('#topbar [data-lang="he"]').click();
-d.querySelector('#topbar [data-goto="guide"]').click();
+setLang('he');
+gotoViaSettings('guide');
 check('v12 guide hebrew + credit', app().includes('איך SafePlate עובד') && app().includes('רזאן ג׳בר'));
-d.querySelector('#topbar [data-lang="en"]').click();
+setLang('en'); gotoViaSettings('guide');
 check('v12 guide english', app().includes('How SafePlate works') && app().includes('Developed by Razan Jaber'));
 
 
@@ -200,7 +203,7 @@ d.getElementById('add-cooking').click();
 check('v13 cooking safe log persisted', JSON.parse(w.localStorage.getItem('safeplate-v2')).cooking.some(l=>l.dish==='Safe soup'&&l.value===80&&l.status==='ok'));
 clickTab('more');
 check('v13 inspection pack has cooking+fitness tables', app().includes('Cooking &amp; reheating CCP') && app().includes('Staff fitness-to-work'));
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('guest allergy');
+gotoViaSettings('finder'); fsearch('guest allergy');
 check('v13 finder finds guest checker', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚨')));
 fsearch('fitness sick');
 check('v13 finder finds fitness log', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🤒')));
@@ -252,7 +255,7 @@ check('v14 rescue bag created + persisted + whatsapp share', app().includes('Tes
 const collectBtn=d.querySelector('[data-collect-bag]');
 if(collectBtn)collectBtn.click();
 check('v14 rescue bag collected', JSON.parse(w.localStorage.getItem('safeplate-v2')).rescueBags.some(b=>b.title==='Test rescue bag'&&b.status==='collected'));
-d.querySelector('#topbar [data-goto="ask"]').click();
+gotoViaSettings('ask');
 check('v14 ask saffy chat + chips', !!d.getElementById('ask-input') && d.querySelectorAll('[data-ask-chip]').length>=5);
 d.getElementById('ask-input').value='Is the fridge at 7 degrees OK?';
 d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
@@ -264,7 +267,7 @@ d.getElementById('ask-input').value='sesame';
 d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
 check('v14 ask allergen dishes answer', app().includes('Hummus'));
 check('v14 asks persisted for badge', JSON.parse(w.localStorage.getItem('safeplate-v2')).game.asks>=3);
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('emergency epipen');
+gotoViaSettings('finder'); fsearch('emergency epipen');
 check('v14 finder finds emergency card', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚨')));
 fsearch('rescue bag');
 check('v14 finder finds rescue bag', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🛍️')));
@@ -279,7 +282,7 @@ clickTab('home');
 check('v16 demo home shows prominent start card', !!d.getElementById('sec-start-business') && !!d.getElementById('start-mine'));
 d.querySelector('#topbar [data-goto="settings"]').click();
 check('v16 demo settings shows start card + mode start button', !!d.getElementById('sec-start-business') && d.querySelectorAll('.js-start-mine').length>=2);
-d.querySelector('#topbar [data-goto="finder"]').click(); fsearch('setup');
+gotoViaSettings('finder'); fsearch('setup');
 check('v16 finder finds start/setup', [...d.querySelectorAll('[data-find]')].some(b=>b.textContent.includes('🚀')||b.textContent.includes('🏪')));
 clickTab('home');
 d.getElementById('start-mine').click();
@@ -297,17 +300,17 @@ check('v16 reset to demo restores start card', !!d.getElementById('start-mine') 
 // --- v17 Wolt-style home ---
 clickTab('home');
 check('v17 wolt hero search chips promos tracker repeat', !!d.querySelector('.wolt-hero') && !!d.getElementById('home-search') &&
-  d.querySelectorAll('[data-home-cat]').length===8 && d.querySelectorAll('.promo').length===4 &&
+  d.querySelectorAll('[data-home-cat]').length===8 && d.querySelectorAll('.promo').length===0 &&
   !!d.getElementById('sec-tracker') && d.querySelectorAll('[data-tracker]').length>=7 && !!d.getElementById('sec-repeat'));
-check('v17 smart pinned recent category sections', app().includes('For you') && app().includes('Pinned favourites') && d.querySelectorAll('.cat-card').length===7);
+check('v29 home deduped: for-you, no promo/cat-grid/quick-actions', app().includes('For you') && d.querySelectorAll('.cat-card').length===0 && !app().includes('Quick actions'));
 const hs=d.getElementById('home-search');hs.value='labels';hs.dispatchEvent(new w.Event('input',{bubbles:true}));
 check('v17 home search finds labels inline', !!d.getElementById('home-search-results') && d.getElementById('home-search-results').textContent.toLowerCase().includes('label'));
 const hs2=d.getElementById('home-search');hs2.value='';hs2.dispatchEvent(new w.Event('input',{bubbles:true}));
 d.querySelector('[data-home-cat="food"]').click();
-check('v17 category chip filters category cards', d.querySelectorAll('.cat-card').length===1 && d.querySelector('.cat-card').textContent.includes('Food'));
+check('v17 category chip filters results panel', d.getElementById('home-cat-results').textContent.includes('Food'));
 d.querySelector('[data-home-cat="all"]').click();
-d.querySelector('[data-open-sheet="cat:daily"]').click();
-check('v17 category bottom sheet with tools', !!d.querySelector('.bottom-sheet') && d.querySelectorAll('.sheet-tools .tool-card').length>=6);
+d.getElementById('switch-fab').click();
+check('v29 switch sheet with grouped tools', !!d.querySelector('.bottom-sheet') && d.querySelectorAll('.switch-chip').length>=20);
 d.getElementById('sheet-close').click();
 check('v17 sheet closes', !d.querySelector('.bottom-sheet'));
 const pinBtn=d.querySelector('[data-pin="temps"]');pinBtn.click();
@@ -326,9 +329,9 @@ d.getElementById('sheet-close').click();
 d.querySelector('[data-tracker="temps"]').click();
 check('v17 tracker step jumps to temps', !!d.getElementById('log-form'));
 clickTab('home');
-d.querySelector('#topbar [data-lang="ar"]').click();
+setLang('ar'); clickTab('home');
 check('v17 Arabic wolt home RTL labels', d.documentElement.dir==='rtl' && app().includes('متتبع الروتين المباشر') && app().includes('كرر مبارح'));
-d.querySelector('#topbar [data-lang="en"]').click();
+setLang('en'); clickTab('home');
 
 
 // --- v18 chip tap / horizontal touch must not swipe tabs (Razan bug 2026-12-18) ---
@@ -344,16 +347,16 @@ touch(dailyChip(),'touchend',180,205); // dx=-120: would have swiped Home -> Tem
 check('v18 horizontal touch on chip does not change tab', !!d.querySelector('.wolt-hero') && !d.getElementById('log-form'));
 // Ghost click right after that drag is swallowed (chip not activated by release)
 dailyChip().dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:180,clientY:205}));
-check('v18 ghost click after chip drag suppressed', d.querySelectorAll('.cat-card').length===7);
+check('v18 ghost click after chip drag suppressed', !d.querySelector('[data-home-cat="daily"]').classList.contains('active'));
 // Plain tap on chip filters in place, stays on Home
 dailyChip().click();
-check('v18 chip tap filters in place on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===1);
+check('v18 chip tap filters in place on home', !!d.querySelector('.wolt-hero') && !!d.getElementById('home-cat-results'));
 d.querySelector('[data-home-cat="all"]').click();
-check('v18 All chip restores categories on home', !!d.querySelector('.wolt-hero') && d.querySelectorAll('.cat-card').length===7);
+check('v18 All chip restores categories on home', !!d.querySelector('.wolt-hero') && d.getElementById('home-cat-results').textContent.includes('28'));
 // Horizontal drag on a promo/tool row button also cannot swipe
-const promo=d.querySelector('.promo');
+const promo=d.querySelector('.chip-row');
 touch(promo,'touchstart',320,300); touch(promo,'touchend',190,305);
-check('v18 horizontal touch on promo row does not change tab', !!d.querySelector('.wolt-hero'));
+check('v18 horizontal touch on chip row does not change tab', !!d.querySelector('.wolt-hero'));
 // Tab-swipe removed entirely: even a plain-area horizontal swipe stays on Home
 const hero=d.querySelector('.wolt-hero');
 touch(hero,'touchstart',320,400); touch(hero,'touchend',200,405);
@@ -371,7 +374,7 @@ check('v20 real touch tap activates chip', dailyChip().classList.contains('activ
 check('v20 tap shows tools immediately under chips', !!d.getElementById('home-cat-results') &&
   d.getElementById('home-cat-results').textContent.includes('Daily safety') &&
   d.querySelectorAll('#home-cat-results .cat-tool').length>=6 &&
-  d.querySelectorAll('.cat-card').length===1 && !!d.querySelector('.wolt-hero'));
+  d.querySelectorAll('.cat-card').length===0 && !!d.querySelector('.wolt-hero'));
 // Swipe the chip row, then IMMEDIATELY tap a chip near the lift point:
 // the old ghost guard ate this deliberate tap for 450ms.
 touch(dailyChip(),'touchstart',320,200); touch(dailyChip(),'touchend',190,204);
@@ -385,7 +388,7 @@ d.querySelector('[data-home-cat="daily"]').dispatchEvent(new w.MouseEvent('click
 check('v20 ghost click after drag still suppressed', d.querySelector('[data-home-cat="food"]').classList.contains('active'));
 // All restores everything, results panel lists all tools
 tapTouch(d.querySelector('[data-home-cat="all"]'),120,200);
-check('v20 All chip restores categories + all tools panel', d.querySelectorAll('.cat-card').length===7 &&
+check('v20 All chip restores categories + all tools panel', d.querySelectorAll('.cat-card').length===0 &&
   d.querySelector('[data-home-cat="all"]').classList.contains('active') &&
   d.querySelectorAll('#home-cat-results .cat-tool').length>=20);
 // A tool inside the results panel actually opens
@@ -420,7 +423,7 @@ check('v22 recent tools shown at top of switcher', d.querySelector('.bottom-shee
   d.querySelector('.switch-chip').dataset.tool==='labels');
 d.querySelector('.switch-chip[data-tool="checks"]').click();
 check('v22 one tap jumps dishes -> checks', !!d.getElementById('sec-checks-opening') && !!d.getElementById('switch-fab'));
-d.querySelector('[data-goto="guide"]').click();
+gotoViaSettings('guide');
 check('v22 help explains switch + button opens it', app().includes('Switch tool') && !!d.querySelector('[data-open-switch]'));
 d.querySelector('main [data-open-switch]').click();
 check('v22 help switch button opens sheet', !!d.querySelector('.bottom-sheet'));
@@ -459,7 +462,7 @@ d.querySelector('[data-certified-only]').click();
 check('v19 certified-only shows certified fish', d.getElementById('sec-menu').textContent.includes('Grilled fish') && !d.getElementById('sec-menu').textContent.includes('Hummus'));
 clickTab('checks');
 check('v19 separation + cert checklist items', d.querySelectorAll('[data-check]').length===18);
-d.querySelector('#topbar [data-goto="ask"]').click();
+gotoViaSettings('ask');
 d.getElementById('ask-input').value='which dishes are halal?';
 d.getElementById('ask-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
 check('v19 Ask Saffy halal answer', /Self-declared|إعلان ذاتي|הצהרה עצמית/.test(app()));
@@ -474,20 +477,20 @@ check('v23 empty state styled hook', !!d.querySelector('.empty-state'));
 clickTab('home');
 
 // v24 restaurants + catering in who-is-it-for (EN/AR/HE)
-d.querySelector('#topbar [data-goto="guide"]').click();
+gotoViaSettings('guide');
 check('v24 guide EN names restaurants + caterers', app().includes('Restaurants, cafés') && app().includes('caterers'));
-d.querySelector('#topbar [data-lang="ar"]').click();
+setLang('ar'); gotoViaSettings('guide');
 check('v24 guide AR names restaurants', app().includes('للمطاعم والكافيهات والمخابز'));
-d.querySelector('#topbar [data-lang="he"]').click();
+setLang('he'); gotoViaSettings('guide');
 check('v24 guide HE names restaurants', app().includes('למסעדות, בתי קפה ומאפיות'));
-d.querySelector('#topbar [data-lang="en"]').click();
+setLang('en');
 clickTab('home');
 
 // v25 contrast audit: hero dark bg wins over card cream, white text only on dark
 const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
 check('v25 card.hero contrast override present + last', css.includes('.card.hero,body.dark .card.hero{') && css.lastIndexOf('.card.hero')>css.indexOf('/* cards: warm glass'));
 check('v25 promo light ends darkened + dark banner text', css.includes('.p-amber{background:linear-gradient(140deg,#7c2d12') && css.includes('body.dark .banner{color:#12241d}'));
-d.querySelector('#topbar [data-goto="guide"]').click();
+gotoViaSettings('guide');
 check('v25 guide hero card present (hebrew-safe structure)', !!d.querySelector('.card.hero h1'));
 
 // v26 dark-mode contrast: wa-preview + guest/badges/prices pinned per mode
@@ -514,5 +517,12 @@ check('v28 device wording EN/AR/HE in data copy', appSrc.includes('Records are s
 check('v28 no phone-as-device storage wording left', !/this phone|your phone|lost phone|هذا الهاتف|هاتفك|בטלפון זה|הטלפון הזה|בטלפון(?![^']*קרש)/.test(appSrc) && !indexSrc.includes('this phone'));
 check('v28 phone fields kept (profile + WhatsApp number)', appSrc.includes("phone:'Phone'") && appSrc.includes("phone:'الهاتف'") && appSrc.includes("phone:'טלפון'") && appSrc.includes("ownerPhone:'Owner WhatsApp number'"));
 
+// v29 organized UI: settings hub is the one place; home banners merged
+gotoSettings();
+check('v29 settings hub sections all present', ['sec-language','sec-appearance','sec-saffy','sec-a11y','sec-profile','sec-equipment','sec-backup','sec-about'].every(id=>!!d.getElementById(id)) && !!d.getElementById('dark-toggle') && d.querySelectorAll('#sec-language [data-lang]').length===3);
+check('v29 settings jump nav + saffy/help/finder cards', d.querySelectorAll('.settings-jump .pill').length===6 && !!d.querySelector('#sec-saffy [data-goto="ask"]') && !!d.querySelector('#sec-saffy [data-goto="guide"]') && !!d.querySelector('#sec-saffy [data-goto="finder"]'));
+clickTab('home');
+check('v29 home: max one attention banner, no promos', d.querySelectorAll('.banner.attention').length<=1 && d.querySelectorAll('.promo').length===0 && !d.getElementById('a11y-fab'));
+check('v29 sidebar has no language buttons', !d.querySelector('#sidebar [data-lang]'));
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
