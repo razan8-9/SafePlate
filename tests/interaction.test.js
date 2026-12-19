@@ -507,5 +507,12 @@ check('v27 counting: customer menu separate + no-referrer + DNT/GPC guard', appS
 check('v27 privacy disclosure trilingual in source', appSrc.includes('Anonymous visit counting only') && appSrc.includes('عدّ زيارات مجهول فقط') && appSrc.includes('ספירת ביקורים אנונימית בלבד'));
 check('v27 no stale no-analytics claim', !appSrc.includes('no account, analytics or tracking'));
 
+// v28 wording: device (not phone) for this-device/storage copy, trilingual;
+// phone-number fields and literal phone-hygiene wording stay untouched.
+const indexSrc=fs.readFileSync(path.join(root,'index.html'),'utf8');
+check('v28 device wording EN/AR/HE in data copy', appSrc.includes('Records are stored on this device') && appSrc.includes('Records stay on this device') && appSrc.includes('السجلات محفوظة على هذا الجهاز') && appSrc.includes('הרשומות נשמרות במכשיר זה') && indexSrc.includes('your saved records stay on this device'));
+check('v28 no phone-as-device storage wording left', !/this phone|your phone|lost phone|هذا الهاتف|هاتفك|בטלפון זה|הטלפון הזה|בטלפון(?![^']*קרש)/.test(appSrc) && !indexSrc.includes('this phone'));
+check('v28 phone fields kept (profile + WhatsApp number)', appSrc.includes("phone:'Phone'") && appSrc.includes("phone:'الهاتف'") && appSrc.includes("phone:'טלפון'") && appSrc.includes("ownerPhone:'Owner WhatsApp number'"));
+
 console.log(fail?fail+' interaction tests FAILED':n+' interaction tests passed');
 process.exit(fail?1:0);
