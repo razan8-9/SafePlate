@@ -392,6 +392,16 @@ check('v20 All chip restores categories + all tools panel', d.querySelectorAll('
 d.querySelector('#home-cat-results [data-tool="temps"]').click();
 check('v20 results-panel tool opens', !!d.getElementById('log-form'));
 clickTab('home');
+// v21 circular pill chips: icon disc + label, active white with circular check
+check('v21 chips are circular pills with icon disc + label', [...d.querySelectorAll('.cat-chip')].every(c=>c.querySelector('.cat-chip-ic')&&c.querySelector('.cat-chip-label')) &&
+  fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('.cat-chip{display:inline-flex') &&
+  fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('border-radius:999px'));
+tapTouch(dailyChip(),200,200);
+check('v21 active chip keeps check + tools panel', dailyChip().classList.contains('active') &&
+  !!dailyChip().querySelector('.cat-chip-check') && dailyChip().textContent.includes('✓') &&
+  !!d.getElementById('home-cat-results'));
+tapTouch(d.querySelector('[data-home-cat="all"]'),120,200);
+clickTab('home');
 
 
 // ---- v19 halal/kosher ----
